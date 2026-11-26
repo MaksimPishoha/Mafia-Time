@@ -1095,6 +1095,20 @@ body.onb-on { overflow: hidden; }
 .ttp-ach b { display: block; font-size: 14px; font-weight: 600; }
 .ttp-ach span { display: block; font-size: 13px; color: var(--ttp-muted); line-height: 1.35; }
 .ttp-ach.ttp-locked { opacity: .5; }
+/* Ігри й досягнення — рядок на гру, натиснув — розгорнувся */
+.ttp-acc { padding: 4px 16px; }
+.ttp-acc-i + .ttp-acc-i, .ttp-acc-idle { border-top: 1px solid var(--ttp-line2); }
+.ttp-acc-b { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 8px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.ttp-acc-b b { flex: none; font-size: 15px; font-weight: 600; }
+.ttp-acc-s { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: flex-end; gap: 8px; text-align: right; }
+.ttp-acc-s .ttp-cap { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ttp-acc-c { flex: none; width: 8px; height: 8px; border-right: 2px solid var(--ttp-muted); border-bottom: 2px solid var(--ttp-muted); transform: rotate(45deg) translateY(-2px); transition: transform .2s; }
+.ttp-acc-on .ttp-acc-c { transform: rotate(-135deg) translateY(-2px); }
+.ttp-acc-body { padding: 2px 0 12px; }
+.ttp-acc-bar { flex: none; width: 44px; height: 6px; border-radius: 3px; background: var(--ttp-line2); overflow: hidden; }
+.ttp-acc-bar span { display: block; height: 100%; background: var(--ttp-gold); border-radius: 3px; }
+.ttp-acc-idle { padding: 12px 0; }
+@media (prefers-reduced-motion: reduce) { .ttp-acc-c { transition: none; } }
 .ttp-ach .ttp-ok { margin-left: auto; flex: none; color: var(--ttp-gold); font-size: 16px; }
 
 /* гардероб: редактор персонажа v3 */
@@ -2676,7 +2690,7 @@ body.tts .mt-demo { margin: 12px 16px 0; }
     var showMoney = opts.money !== false, donate = supportUrl(opts.support), inGame = opts.inGame;
     // solo — стіл показує розділи своїми вкладками (opts.section): перемикачів зверху немає, розділ міняє view.show()
     var solo = pub ? true : isTab(opts.section === "stock" ? "stash" : opts.section);
-    var state = { tab: pub ? "profile" : tabName(solo ? opts.section : opts.tab), wsub: "look", pick: "", l3: null, l3cat: "face", busy: false,
+    var state = { acc: {}, accTouched: {}, tab: pub ? "profile" : tabName(solo ? opts.section : opts.tab), wsub: "look", pick: "", l3: null, l3cat: "face", busy: false,
       showChar: false, photoBad: false, editBio: false, bioDraft: "" };
 
     function isTab(t) { return TABS.some(function (x) { return x[0] === t; }); }
@@ -2855,26 +2869,53 @@ body.tts .mt-demo { margin: 12px 16px 0; }
     function dossierView() {
       var blocks = dossierBlocks();
       if (!blocks.length) return "";
-      return '<div class="ttp-label ttp-mt">Досьє</div>' + blocks.map(function (b) {
+      function inner(b) {
         var t = pairs(b.tiles, 6), rows = pairs(b.rows, 30);
-        return '<div class="ttp-card ttp-dossier"><div class="ttp-st-head"><b>' + esc(b.title) + '</b></div>' + (t.length ? tiles({ tiles: t }) : "") +
-          (rows.length ? '<div class="ttp-drows">' + rows.map(function (r) {
-            return '<div class="ttp-drow"><span>' + esc(r[0]) + '</span><b>' + esc(typeof r[1] === "number" ? num(r[1]) : r[1]) + '</b></div>';
-          }).join("") + '</div>' : "") + '</div>';
-      }).join("");
+        return (t.length ? tiles({ tiles: t }) : "") + (rows.length ? '<div class="ttp-drows">' + rows.map(function (r) {
+          return '<div class="ttp-drow"><span>' + esc(r[0]) + '</span><b>' + esc(typeof r[1] === "number" ? num(r[1]) : r[1]) + '</b></div>';
+        }).join("") + '</div>' : "");
+      }
+      // перший блок (головні цифри) — повністю; решта (сторони, ролі…) — рядками, що розгортаються
+      var h = '<div class="ttp-label ttp-mt">Досьє</div><div class="ttp-card ttp-dossier"><div class="ttp-st-head"><b>' + esc(blocks[0].title) + '</b></div>' + inner(blocks[0]) + '</div>';
+      if (blocks.length > 1) h += '<div class="ttp-card ttp-acc ttp-dossier">' + blocks.slice(1).map(function (b, i) {
+        return accRow("d:" + i + ":" + b.title, b.title, "", inner(b));
+      }).join("") + '</div>';
+      return h;
+    }
+    // Ігри й досягнення — по рядку на гру з підсумком; натиснув — рядок розгортається (ігор стає більше — профіль
+    // не розростається). Ігри без жодної партії — одним рядком «Ще не грав: …». Одна гра з партіями — одразу відкрита.
+    function accRow(key, title, side, body) {
+      var on = !!state.acc[key];
+      return '<div class="ttp-acc-i' + (on ? " ttp-acc-on" : "") + '"><button class="ttp-acc-b" type="button" data-ttp-acc="' + esc(key) + '" aria-expanded="' + on + '">' +
+        '<b>' + esc(title) + '</b><span class="ttp-acc-s">' + side + '</span><i class="ttp-acc-c" aria-hidden="true"></i></button>' +
+        (on ? '<div class="ttp-acc-body">' + body + '</div>' : "") + '</div>';
+    }
+    function tileWord(t) { return esc(typeof t[1] === "number" ? num(t[1]) : t[1]) + ' ' + esc(String(t[0]).toLowerCase()); }
+    function accDefault(list, pre) {   // одна гра з партіями (чи одна картка) — розгорнута одразу, якщо гравець ще не чіпав
+      if (state.accTouched[pre] || list.length !== 1) return;
+      state.acc[pre + list[0].game] = true;
     }
     function gamesView(ach, first) {
       var h = "", stats = D.stats || [];
-      if (stats.length) h += '<div class="ttp-label' + (first ? "" : " ttp-mt") + '">Ігри</div>' + stats.map(function (g) {
-        return '<div class="ttp-card"><div class="ttp-st-head"><b>' + esc(g.title) + '</b>' + (g.played ? "" : '<span class="ttp-cap">ще не було ігор</span>') + '</div>' + tiles(g) + '</div>';
-      }).join("");
-      h += '<div class="ttp-label ttp-achsec' + (stats.length || !first ? " ttp-mt" : "") + '">Досягнення</div>' + ach.map(function (a) {
-        var head = '<div class="ttp-st-head"><b>' + esc(a.title) + '</b><span class="ttp-cap">' + (a.total ? num(a.got) + ' з ' + num(a.total) : "отримано: " + num(a.got)) + '</span></div>';
+      var played = stats.filter(function (g) { return g.played; }), idle = stats.filter(function (g) { return !g.played; });
+      if (!dossierBlocks().length) accDefault(played, "g:");   // є досьє гри — ті самі цифри вже над «Іграми»
+      if (stats.length) {
+        h += '<div class="ttp-label' + (first ? "" : " ttp-mt") + '">Ігри</div><div class="ttp-card ttp-acc">' + played.map(function (g) {
+          return accRow("g:" + g.game, g.title, '<span class="ttp-cap">' + (g.tiles || []).slice(0, 2).map(tileWord).join(" · ") + '</span>', tiles(g));
+        }).join("");
+        if (idle.length) h += '<div class="ttp-acc-idle ttp-cap">' + (played.length ? "Ще не грав: " : "Ще не було ігор: ") + idle.map(function (g) { return esc(g.title); }).join(", ") + '</div>';
+        h += '</div>';
+      }
+      accDefault(ach.filter(function (a) { return (Number(a.got) || 0) > 0; }), "a:");
+      h += '<div class="ttp-label ttp-achsec' + (stats.length || !first ? " ttp-mt" : "") + '">Досягнення</div><div class="ttp-card ttp-acc">' + ach.map(function (a) {
+        var got = Number(a.got) || 0, total = Number(a.total) || 0;
+        var side = '<span class="ttp-cap">' + (total ? num(got) + ' з ' + num(total) : "отримано: " + num(got)) + '</span>' +
+          (total ? '<span class="ttp-acc-bar" aria-hidden="true"><span style="width:' + Math.max(0, Math.min(100, Math.round(got * 100 / total))) + '%"></span></span>' : "");
         var list = (a.list || []).map(function (x) {
           return '<div class="ttp-ach ' + (x[3] ? "ttp-done" : "ttp-locked") + '"><div class="ttp-ic" aria-hidden="true">' + esc(x[0]) + '</div><div><b>' + esc(x[1]) + '</b><span>' + esc(x[2]) + '</span></div>' + (x[3] ? '<span class="ttp-ok" aria-label="Отримано">✓</span>' : "") + '</div>';
         }).join("");
-        return '<div class="ttp-card">' + head + (list || '<div class="ttp-cap">' + (pub ? "Відкритих досягнень поки немає." : "Повний список досягнень — у вікні самої гри.") + '</div>') + '</div>';
-      }).join("");
+        return accRow("a:" + a.game, a.title, side, list || '<div class="ttp-cap">' + (pub ? "Відкритих досягнень поки немає." : "Повний список досягнень — у вікні самої гри.") + '</div>');
+      }).join("") + '</div>';
       return h;
     }
     // дві колонки на ПК (ttp-2col): ліворуч персонаж і гаманець, праворуч решта; на телефоні — одна колонка
@@ -3131,6 +3172,10 @@ body.tts .mt-demo { margin: 12px 16px 0; }
       if (a("bio") === "cancel") { state.editBio = false; haptic(); return render(); }
       if (a("bio") === "save") return bioSave();
       if (a("ht")) { haptic(); return aboutPost({ ht: D.me.ht ? 0 : 1 }, false); }
+      if (a("acc")) { var k = a("acc"); state.acc[k] = !state.acc[k]; state.accTouched[k.slice(0, 2)] = true; haptic(); render();
+        var bs = root.querySelectorAll("[data-ttp-acc]");
+        for (var bi = 0; bi < bs.length; bi++) if (bs[bi].getAttribute("data-ttp-acc") === k) { if (bs[bi].focus) bs[bi].focus({ preventScroll: true }); break; }
+        return; }
       if (a("tab")) { haptic(); return setTab(a("tab")); }
       if (a("go") === "stash") { haptic(); return setTab("stash"); }
       if (a("go") === "ach") { var sec = root.querySelector(".ttp-achsec"); if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
