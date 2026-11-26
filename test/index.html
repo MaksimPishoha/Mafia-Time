@@ -312,6 +312,7 @@ body.t2-on { overscroll-behavior: none; }
 .nt-h { align-self: flex-start; font-size: 13px; color: var(--muted); font-weight: 600; }
 .nt-roles { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; max-height: 176px; overflow-y: auto; }
 .nt-r { min-height: 32px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line2); background: var(--card); color: var(--soft); font: inherit; font-size: 12.5px; cursor: pointer; }
+.nt-prof { width: 100%; }
 .nt-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; }
 .nt-foot .btn { flex: none; min-width: 120px; }
 .t2-modal.rc { flex-direction: column; gap: 16px; z-index: 56; }
@@ -853,6 +854,385 @@ body.onb-on { overflow: hidden; }
   .duo.stash .sitems { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 </style>
+<!-- Спільні модулі ядра Time Town: рамка вікна TTShell і профіль TTProfile. Сторінка живе на GitHub Pages, тому модулі
+     вбудовані сюди. Копії ядра (timetown_core/webapp) байт-у-байт — оновлює webapp/build.py, тест звіряє. Руками не правити. -->
+<style>
+/*TTSHELL-CSS*//* Спільна «рамка» вікон Time Town (tt-shell.js): кольори, шрифти, кнопки, шапка-небо з містом, нижня панель.
+ * Одна копія на всі Mini App — лежить у ядрі, вікна беруть її з /town/tt-shell.css. Як підключити — TOWN-PROFILE.md.
+ * Усі класи — з префіксом tts-, усі правила — всередині .tts (клас ставить TTShell.mount на свій корінь, зазвичай body).
+ * Токени кольорів — ті самі назви, що у вікні Мафії (--bg, --card, --line, --gold…): сторінка гри малює ними своє.
+ * Акцент гри — --accent (за замовчуванням золото): ним гра фарбує лише СВОЮ зону; рамка, панель, шапка й кнопки — однакові. */
+.tts {
+  --bg: #0F1220; --card: #171B2B; --inset: #121626; --deep: #0B0E1A; --line: #272C40; --line2: #1F2436; --chip: #262B40;
+  --text: #ECE7DA; --muted: #9A95A3; --soft: #C9C3B8; --gold: #E2BE6A; --gold2: #F2D28E; --goldbg: #262019; --lamp: #F5A65B;
+  --green: #7FC9A0; --red: #C0453A; --ink: #1A1407; --night: #8FB2F5;
+  --accent: var(--gold); --accent-ink: var(--ink);
+  --serif: 'Playfair Display', Georgia, serif;
+  --num: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --tts-safe-top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));
+  --tts-head-h: 72px;
+  --tts-nav-h: calc(58px + env(safe-area-inset-bottom, 0px));
+  --tts-nav-bg: rgba(15,18,32,.94); --tts-pill-bg: rgba(15,18,32,.72); --tts-toast-bg: #2B2519;
+  color-scheme: dark; background: var(--bg); color: var(--text); font-family: var(--sans);
+  -webkit-tap-highlight-color: transparent;
+}
+.tts.tts-at-night { --tts-nav-bg: rgba(10,13,22,.94); }
+.tts.tts-light {
+  --bg: #F4F1EA; --card: #FFFFFF; --inset: #EFEBE2; --deep: #E9E4D9; --line: #D9D2C3; --line2: #E6E0D3; --chip: #EAE4D7;
+  --text: #1F2230; --muted: #6F6A78; --soft: #4A4656; --gold: #D3A53C; --gold2: #8A6417; --goldbg: #F6ECD3; --lamp: #D9822B;
+  --green: #2F8F62; --red: #B33A30; --ink: #1A1407; --night: #3D63B8;
+  --tts-nav-bg: rgba(250,248,243,.95); --tts-toast-bg: #FFF8E6;
+  color-scheme: light;
+}
+.tts.tts-no-nav { --tts-nav-h: 0px; }
+.tts .tts-head, .tts .tts-head *, .tts .tts-nav, .tts .tts-nav *, .tts .tts-btn, .tts .tts-chip, .tts .tts-pill, .tts .tts-toast { box-sizing: border-box; }
+.tts [hidden].tts-nav, .tts [hidden].tts-back, .tts [hidden].tts-head { display: none; }
+
+/* вміст між шапкою й панеллю */
+.tts .tts-body { max-width: 640px; margin: 0 auto; padding-bottom: var(--tts-nav-h); }
+.tts .tts-body.tts-wide { max-width: none; }
+
+/* кнопки: основна (золота), другорядна (картка), чип */
+.tts .tts-btn { min-height: 46px; padding: 8px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--text);
+  font: 600 15px/1.2 var(--sans); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-align: center; }
+.tts .tts-btn.tts-primary { background: var(--gold); color: var(--ink); border-color: var(--gold); }
+.tts .tts-btn.tts-accent { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.tts .tts-btn.tts-block { display: flex; width: 100%; }
+.tts .tts-btn:disabled { background: var(--line); color: var(--muted); border-color: var(--line); cursor: default; }
+.tts .tts-btn:active:not(:disabled) { transform: scale(.98); }
+.tts .tts-chip { min-height: 36px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line2); background: var(--card); color: var(--muted);
+  font: 600 13px/1.2 var(--sans); cursor: pointer; white-space: nowrap; }
+.tts .tts-chip.tts-on { background: var(--chip); color: var(--text); border-color: var(--line); }
+.tts .tts-btn:focus-visible, .tts .tts-chip:focus-visible, .tts .tts-nav-b:focus-visible, .tts .tts-back:focus-visible { outline: 2px solid var(--gold2); outline-offset: 2px; }
+
+/* пігулки валют: 💵 · 💎 · 🪙 */
+.tts .tts-pill { display: inline-flex; align-items: center; gap: 5px; min-height: 28px; padding: 3px 9px; border-radius: 999px; background: var(--tts-pill-bg);
+  border: 1px solid #272C40; font: 600 13px/1.2 var(--num); font-variant-numeric: tabular-nums; white-space: nowrap; color: #C9C3B8;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.tts .tts-pill.tts-money { color: #F2D28E; }
+.tts .tts-pill.tts-gems { color: #8FB2F5; }
+
+/* шапка: смуга неба з містом і вежею-годинником (як у вікні Мафії); текст поверх неба — завжди світлий */
+.tts .tts-head { position: relative; overflow: hidden; padding-top: var(--tts-safe-top); color: #ECE7DA; }
+.tts .tts-head-in { position: relative; z-index: 1; min-height: var(--tts-head-h); max-width: 640px; margin: 0 auto; padding: 0 16px; display: flex; align-items: center; gap: 10px; }
+.tts .tts-head-t { flex: 1 1 0; min-width: 0; }
+.tts .tts-title { margin: 0; font-family: var(--serif); font-size: 22px; font-weight: 800; letter-spacing: -.01em; line-height: 1.15; text-shadow: 0 1px 14px rgba(9,12,24,.9); overflow-wrap: anywhere; }
+.tts .tts-sub { font-size: 13px; color: #C9C3B8; margin-top: 2px; text-shadow: 0 1px 10px rgba(9,12,24,.9); }
+.tts .tts-sub:empty { display: none; }
+.tts .tts-head-r { flex: 0 1 auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; }
+.tts .tts-head-r:empty { display: none; }
+.tts .tts-back { flex: none; width: 40px; height: 40px; padding: 0 2px 3px 0; border-radius: 50%; border: 1px solid #272C40; background: rgba(15,18,32,.72); color: #ECE7DA;
+  font: 600 24px/1 var(--sans); cursor: pointer; display: flex; align-items: center; justify-content: center; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.tts .tts-sky { position: absolute; inset: 0; overflow: hidden; pointer-events: none; background: linear-gradient(180deg, #4B3243 0%, #9C5B3B 42%, #DDA055 100%); }
+.tts .tts-sky::before, .tts .tts-dusk { content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; }
+.tts .tts-sky::before { background: linear-gradient(180deg, #060915 0%, #0E1530 60%, #1A2548 100%); }
+.tts .tts-dusk { background: linear-gradient(180deg, #0F1330 0%, #2E2850 36%, #7D4E4C 70%, #B4683F 100%); }
+.tts .tts-sky.tts-night::before, .tts .tts-sky.tts-eve .tts-dusk { opacity: 1; }
+.tts .tts-sky::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(15,18,32,.8) 0%, rgba(15,18,32,.4) 34%, rgba(15,18,32,0) 62%); }
+.tts .tts-sky.tts-night::after { background: linear-gradient(90deg, rgba(9,12,24,.8) 0%, rgba(9,12,24,.4) 34%, rgba(9,12,24,0) 62%); }
+.tts .tts-stars { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease;
+  background-image: radial-gradient(1.5px 1.5px at 8% 22%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 21% 48%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 37% 14%, #cfd9ff 50%, transparent 51%), radial-gradient(1px 1px at 52% 36%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 64% 12%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 78% 30%, #cfd9ff 50%, transparent 51%), radial-gradient(1px 1px at 91% 18%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 46% 8%, #fff 50%, transparent 51%); }
+.tts .tts-sky.tts-night .tts-stars { opacity: .75; }
+.tts .tts-sky.tts-eve .tts-stars { opacity: .35; }
+.tts .tts-moon, .tts .tts-sun { position: absolute; right: var(--tts-moon, 16%); top: 12px; width: 22px; height: 22px; border-radius: 50%;
+  transition: opacity 1.2s ease, transform 1.2s ease, right 1.1s cubic-bezier(.4, 0, .2, 1); }
+.tts .tts-moon { box-shadow: inset -7px -3px 0 0 #F1E3AE; opacity: 0; transform: translateY(18px); filter: drop-shadow(0 0 8px rgba(241,227,174,.45)); }
+.tts .tts-sky.tts-night .tts-moon { opacity: 1; transform: none; }
+.tts .tts-sky.tts-eve .tts-moon { opacity: .85; transform: translateY(5px); }
+.tts .tts-sun { background: radial-gradient(circle, #FFE9B0, #F2B755 60%, #D98A3A); box-shadow: 0 0 26px rgba(242,183,85,.6); }
+.tts .tts-sky.tts-night .tts-sun, .tts .tts-sky.tts-eve .tts-sun { opacity: 0; transform: translateY(18px); }
+/* місто не розтягується: масштаб від висоти, по ширині — з запасом і від середини (вежа завжди в центрі) */
+.tts .tts-city { position: absolute; left: 50%; bottom: -1px; transform: translateX(-50%); width: auto; min-width: 100%; max-width: none; height: 66%; display: block; }
+.tts .tts-c-far { fill: #643B2B; transition: fill 1.2s ease; }
+.tts .tts-c-near { fill: var(--bg); }
+.tts .tts-c-win rect { fill: #F2CF85; }
+.tts .tts-c-win { opacity: .12; transition: opacity 1.2s ease; }
+.tts .tts-clk { fill: #F2CF85; opacity: .4; transition: opacity 1.2s ease; }
+.tts .tts-clk-h { fill: none; stroke: #1A1407; stroke-width: 1.8; stroke-linecap: round; }
+.tts .tts-sky.tts-eve .tts-c-far { fill: #2C2947; }
+.tts .tts-sky.tts-eve .tts-c-win { opacity: .55; }
+.tts .tts-sky.tts-eve .tts-clk { opacity: .9; }
+.tts .tts-sky.tts-night .tts-c-far { fill: #172039; }
+.tts .tts-sky.tts-night .tts-c-win { opacity: .9; }
+.tts .tts-sky.tts-night .tts-clk { opacity: 1; }
+.tts .tts-c-win .tts-tw { animation: tts-wink 3.4s ease-in-out infinite alternate; }
+.tts .tts-c-win .tts-tw2 { animation: tts-wink 4.8s 1.2s ease-in-out infinite alternate; }
+@keyframes tts-wink { from { opacity: 1; } to { opacity: .2; } }
+
+/* нижня панель: 58 + безпечна зона; активна вкладка — текст --gold2, кольорова іконка, золота риска 30×2 зверху */
+.tts .tts-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; height: var(--tts-nav-h); padding-bottom: env(safe-area-inset-bottom, 0px); display: flex; justify-content: center;
+  background: var(--tts-nav-bg); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-top: 1px solid var(--line2); }
+.tts .tts-nav-b { position: relative; flex: 1; max-width: 150px; min-width: 0; min-height: 44px; margin: 0; padding: 0; border: 0; background: none; color: var(--muted);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; font: 600 11.5px/1.2 var(--sans); }
+.tts .tts-nav-i { position: relative; font-size: 20px; line-height: 1; filter: grayscale(.8); opacity: .65; transition: transform .2s, opacity .2s, filter .2s; }
+.tts .tts-nav-t { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tts .tts-nav-b.tts-on { color: var(--gold2); }
+.tts .tts-nav-b.tts-on .tts-nav-i { filter: none; opacity: 1; transform: translateY(-1px) scale(1.08); }
+.tts .tts-nav-b.tts-on::before { content: ""; position: absolute; top: -1px; left: 50%; width: 30px; height: 2px; margin-left: -15px; background: var(--gold); border-radius: 2px; }
+.tts .tts-dot { position: absolute; right: -8px; top: -3px; width: 9px; height: 9px; border-radius: 50%; background: var(--lamp); box-shadow: 0 0 0 2px var(--bg); animation: tts-dot 1.2s ease-in-out infinite; }
+.tts .tts-dot.tts-live { width: 7px; height: 7px; opacity: .8; animation: none; }
+@keyframes tts-dot { 50% { box-shadow: 0 0 0 2px var(--bg), 0 0 0 6px rgba(245,166,91,.3); } }
+
+.tts .tts-toast { position: fixed; left: 50%; bottom: calc(24px + var(--tts-nav-h)); transform: translateX(-50%); background: var(--tts-toast-bg); border: 1px solid var(--gold); color: var(--gold2);
+  padding: 10px 16px; border-radius: 12px; font-size: 13px; line-height: 1.4; max-width: 90vw; z-index: 40; text-align: center; }
+
+/* широкий екран (opts.wide, ПК від 900px): панель — збоку, як у вікні Мафії; вміст ширший; знизу місця під панель не треба */
+@media (min-width: 900px) {
+  .tts.tts-2col { --tts-nav-h: 0px; --tts-rail-w: 88px; }
+  .tts.tts-2col:not(.tts-no-nav) { padding-left: var(--tts-rail-w); }
+  .tts.tts-2col .tts-nav { top: 0; right: auto; width: var(--tts-rail-w); height: auto; flex-direction: column; justify-content: flex-start; gap: 4px;
+    border-top: 0; border-right: 1px solid var(--line2); padding: calc(14px + var(--tts-safe-top)) 0 14px; }
+  .tts.tts-2col .tts-nav-b { flex: none; width: 100%; max-width: none; height: 66px; }
+  .tts.tts-2col .tts-nav-b.tts-on::before { top: 50%; left: 0; width: 3px; height: 30px; margin: -15px 0 0; }
+  .tts.tts-2col .tts-body { max-width: 1180px; padding-left: 8px; padding-right: 8px; }
+  .tts.tts-2col .tts-head-in { max-width: 1180px; }
+  .tts.tts-2col .tts-toast { left: calc(50% + var(--tts-rail-w) / 2); }
+}
+
+/* профіль Time Town (town-profile.css) усередині рамки: ті самі кольори (і світла тема), місце під панель */
+.tts .ttp { --ttp-bg: var(--bg); --ttp-card: var(--card); --ttp-inset: var(--inset); --ttp-line: var(--line); --ttp-line2: var(--line2); --ttp-chip: var(--chip);
+  --ttp-text: var(--text); --ttp-muted: var(--muted); --ttp-soft: var(--soft); --ttp-gold: var(--gold); --ttp-gold2: var(--gold2); --ttp-ink: var(--ink);
+  --ttp-night: var(--night); --ttp-green: var(--green); --ttp-goldbg: var(--goldbg); --ttp-toast: var(--tts-toast-bg); --ttp-bottom: var(--tts-nav-h); }
+.tts.tts-light .ttp { color-scheme: light; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tts .tts-c-win .tts-tw, .tts .tts-c-win .tts-tw2, .tts .tts-dot { animation: none; }
+  .tts .tts-moon, .tts .tts-sun, .tts .tts-nav-i { transition: none; }
+}
+/*TTSHELL-CSS-END*/
+</style>
+<style>
+/*TTPROFILE-CSS*//* Єдиний профіль Time Town (town-profile.js): Профіль / Гардероб / Склад. Усі класи — з префіксом ttp-, усі правила — всередині .ttp:
+ * сторінки стола (body, html, її теги й класи) цей файл не зачіпає. Кольори — змінні --ttp-*: за замовчуванням
+ * нічна палітра Time Town (як у вікні Мафії); стіл може перевизначити їх на .ttp або передати theme у модуль.
+ * --ttp-bottom — скільки місця знизу зайняте меню стола (кнопка «Зберегти» й підказки стають над ним). */
+.ttp {
+  --ttp-bg: #0F1220; --ttp-card: #171B2B; --ttp-inset: #121626; --ttp-line: #272C40; --ttp-line2: #1F2436; --ttp-chip: #262B40;
+  --ttp-text: #ECE7DA; --ttp-muted: #9A95A3; --ttp-soft: #C9C3B8; --ttp-gold: #E2BE6A; --ttp-gold2: #F2D28E;
+  --ttp-ink: #1A1407; --ttp-night: #8FB2F5; --ttp-green: #7FC9A0; --ttp-goldbg: #262019; --ttp-toast: #2B2519;
+  --ttp-serif: 'Playfair Display', Georgia, serif;
+  --ttp-num: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark; color: var(--ttp-text); font-family: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  font-size: 15px; line-height: 1.4; text-align: left; max-width: 640px; margin: 0 auto;
+  -webkit-tap-highlight-color: transparent;
+}
+.ttp, .ttp *, .ttp *::before, .ttp *::after { box-sizing: border-box; }
+.ttp button { font: inherit; color: inherit; margin: 0; }
+.ttp button:focus-visible { outline: 2px solid var(--ttp-gold2); outline-offset: 2px; }
+.ttp p { margin: 0; }
+
+/* підвкладки */
+.ttp-tabs, .ttp-seg { display: flex; gap: 4px; margin: 12px 16px 0; padding: 4px; border-radius: 14px; background: var(--ttp-card); border: 1px solid var(--ttp-line2); }
+.ttp-tab { flex: 1; min-width: 0; min-height: 40px; padding: 6px 4px; border: 0; border-radius: 10px; background: none; color: var(--ttp-muted); font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ttp-tab.ttp-on { background: var(--ttp-chip); color: var(--ttp-gold2); }
+.ttp-in { animation: ttp-in .24s ease-out; }
+@keyframes ttp-in { from { opacity: 0; transform: translateY(8px); } }
+
+/* спільне */
+.ttp-section { padding: 14px 16px; }
+.ttp-label { font-family: var(--ttp-serif); font-size: 17px; font-weight: 700; line-height: 1.25; color: var(--ttp-text); margin: 0 0 10px; }
+.ttp-label.ttp-mt { margin-top: 22px; }
+.ttp-cap { font-size: 13px; color: var(--ttp-muted); line-height: 1.45; }
+.ttp-note { font-size: 13px; color: var(--ttp-muted); line-height: 1.5; margin-top: 10px; }
+.ttp-card { background: var(--ttp-card); border: 1px solid var(--ttp-line2); border-radius: 18px; padding: 14px 16px; }
+.ttp-card + .ttp-card { margin-top: 10px; }
+.ttp-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ttp-stat { background: var(--ttp-inset); border-radius: 12px; padding: 12px 6px; text-align: center; min-width: 0; }
+.ttp-stat b { display: block; font-size: 22px; font-weight: 600; line-height: 1.2; font-family: var(--ttp-num); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.ttp-stat span { display: block; font-size: 13px; line-height: 1.25; color: var(--ttp-muted); }
+.ttp-btn { width: 100%; min-height: 46px; padding: 8px 14px; border-radius: 12px; border: 1px solid var(--ttp-line); background: var(--ttp-card); font-weight: 600; font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; text-align: center; }
+.ttp-btn.ttp-primary { background: var(--ttp-gold); color: var(--ttp-ink); border-color: var(--ttp-gold); }
+.ttp-btn:disabled { background: var(--ttp-line); color: var(--ttp-muted); border-color: var(--ttp-line); cursor: default; }
+.ttp-btn:active:not(:disabled) { transform: scale(.98); }
+.ttp-pill { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 6px 14px; border-radius: 999px; background: var(--ttp-card); border: 1px solid var(--ttp-line); font-family: var(--ttp-num); font-variant-numeric: tabular-nums; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.ttp-pill.ttp-gold { color: var(--ttp-gold2); }
+.ttp-pill.ttp-night { color: var(--ttp-night); }
+.ttp-pill.ttp-game { color: var(--ttp-soft); }
+.ttp-toast { position: fixed; left: 50%; bottom: calc(24px + var(--ttp-bottom, 0px)); transform: translateX(-50%); background: var(--ttp-toast); border: 1px solid var(--ttp-gold); color: var(--ttp-gold2); padding: 10px 16px; border-radius: 12px; font-size: 13px; line-height: 1.4; max-width: 90vw; z-index: 10010; text-align: center; }
+.ttp-gate { min-height: 50vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 32px 24px; text-align: center; }
+.ttp-gate .ttp-em { font-size: 44px; line-height: 1; }
+.ttp-gate p { max-width: 320px; color: var(--ttp-soft); font-size: 15px; line-height: 1.5; }
+.ttp-gate .ttp-btn { width: auto; min-width: 200px; margin-top: 8px; }
+.ttp-h1 { margin: 10px 0 0; font-family: var(--ttp-serif); font-size: 22px; font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
+.ttp-gate .ttp-h1 { margin: 0; }
+.ttp-ic { flex: none; width: 40px; height: 40px; border-radius: 12px; background: var(--ttp-inset); border: 1px solid var(--ttp-line); display: flex; align-items: center; justify-content: center; font-size: 20px; line-height: 1; }
+.ttp-tx { flex: 1; min-width: 0; }
+.ttp-tx b { display: block; font-size: 15px; font-weight: 600; }
+.ttp-tx span { display: block; font-size: 13px; color: var(--ttp-muted); line-height: 1.4; margin-top: 2px; }
+.ttp-cnt { flex: none; min-width: 44px; text-align: right; font-family: var(--ttp-num); font-variant-numeric: tabular-nums; font-size: 18px; font-weight: 700; color: var(--ttp-gold2); white-space: nowrap; }
+
+/* профіль */
+.ttp-hero { display: flex; flex-direction: column; align-items: center; padding: 16px 16px 4px; gap: 6px; text-align: center; }
+.ttp-sub { font-size: 14px; color: var(--ttp-soft); }
+.ttp-patron { display: inline-block; margin-top: 4px; padding: 3px 10px; border-radius: 999px; font-size: 13px; color: var(--ttp-gold); border: 1px solid rgba(226,190,106,.6); background: rgba(226,190,106,.08); }
+.ttp-char { border-radius: 22px; padding: 4px; background: #2A2F3A; }
+.ttp-char-wrap { position: relative; margin: 6px 0 14px; }
+.ttp-lvl { position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); background: var(--ttp-gold); color: var(--ttp-ink); font-family: var(--ttp-num); font-variant-numeric: tabular-nums; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; white-space: nowrap; border: 2px solid var(--ttp-bg); }
+.ttp-ava { flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+.ttp-ava-in { width: 100%; height: 100%; border-radius: 50%; border: 3px solid var(--ttp-bg); background: var(--ttp-chip); display: flex; align-items: center; justify-content: center; font-family: var(--ttp-serif); font-weight: 700; overflow: hidden; }
+.ttp-tokens { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
+.ttp-token { width: 40px; height: 40px; border-radius: 12px; background: var(--ttp-card); border: 1px solid var(--ttp-line); display: flex; align-items: center; justify-content: center; font-size: 20px; line-height: 1; }
+.ttp-wallet { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 14px 16px 0; }
+.ttp-wcell { display: flex; flex-direction: column; align-items: center; gap: 1px; min-height: 44px; padding: 10px 6px; border-radius: 12px; background: var(--ttp-card); border: 0; cursor: pointer; }
+.ttp-wcell b { font-family: var(--ttp-num); font-variant-numeric: tabular-nums; font-size: 17px; font-weight: 600; }
+.ttp-wcell span { font-size: 13px; color: var(--ttp-muted); }
+.ttp-char svg { display: block; width: 100%; height: 100%; border-radius: 18px; background: var(--ttp-inset); }
+.ttp-xp { width: 100%; max-width: 420px; margin-top: 10px; }
+.ttp-bar { height: 8px; border-radius: 999px; background: var(--ttp-line2); overflow: hidden; }
+.ttp-bar > div { height: 100%; background: var(--ttp-gold); border-radius: 999px; }
+.ttp-xp-row { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--ttp-muted); margin-top: 8px; font-family: var(--ttp-num); font-variant-numeric: tabular-nums; }
+.ttp-bal { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; padding: 14px 16px 0; }
+.ttp-coin { display: flex; align-items: center; gap: 12px; }
+.ttp-coin + .ttp-coin { border-top: 1px solid var(--ttp-line2); margin-top: 10px; padding-top: 10px; }
+.ttp-bio { max-width: 340px; font-size: 15px; line-height: 1.45; font-style: italic; overflow-wrap: anywhere; }
+.ttp-st-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.ttp-st-head b { font-size: 15px; font-weight: 600; }
+.ttp-ach { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+.ttp-ach + .ttp-ach { border-top: 1px solid var(--ttp-line2); }
+.ttp-ach.ttp-done .ttp-ic { border-color: var(--ttp-gold); }
+.ttp-ach b { display: block; font-size: 14px; font-weight: 600; }
+.ttp-ach span { display: block; font-size: 13px; color: var(--ttp-muted); line-height: 1.35; }
+.ttp-ach.ttp-locked { opacity: .5; }
+.ttp-ach .ttp-ok { margin-left: auto; flex: none; color: var(--ttp-gold); font-size: 16px; }
+
+/* гардероб: редактор персонажа v3 */
+.ttp-sexrow { display: flex; align-items: center; gap: 8px; padding: 0 16px; margin-top: 14px; }
+.ttp-sexrow .ttp-cap { margin-right: 4px; }
+.ttp-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.ttp-chip { min-height: 36px; padding: 6px 14px; border-radius: 999px; background: var(--ttp-card); border: 1px solid var(--ttp-line2); color: var(--ttp-muted); font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.ttp-chip.ttp-on { background: var(--ttp-chip); color: var(--ttp-text); border-color: var(--ttp-line); }
+.ttp-chips.ttp-slots { padding: 0 16px; margin: 14px 0 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.ttp-chips.ttp-slots::-webkit-scrollbar { display: none; }
+.ttp-chips.ttp-slots .ttp-chip { flex: none; }
+.ttp-witem { background: var(--ttp-card); border: 2px solid transparent; border-radius: 14px; padding: 8px 6px 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; text-align: center; min-height: 44px; min-width: 0; }
+.ttp-witem.ttp-sel { border-color: var(--ttp-gold); }
+.ttp-thumb { width: 88px; max-width: 100%; height: 105px; border-radius: 12px; overflow: hidden; background: var(--ttp-inset); }
+.ttp-thumb svg { width: 100%; height: 100%; display: block; }
+.ttp-witem.ttp-locked .ttp-thumb { opacity: .45; }
+.ttp-witem.ttp-locked.ttp-sel .ttp-thumb { opacity: 1; }
+.ttp-n { font-size: 13px; font-weight: 600; line-height: 1.2; }
+.ttp-t { font-size: 12px; line-height: 1.25; }
+.ttp-sws { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; padding: 2px 0 14px; }
+.ttp-csw { flex: none; width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 3px solid var(--ttp-line); cursor: pointer; }
+.ttp-csw.ttp-on { border-color: var(--ttp-bg); box-shadow: 0 0 0 3px var(--ttp-gold); }
+.ttp-bottom { position: sticky; bottom: var(--ttp-bottom, 0px); z-index: 5; padding: 12px 16px; background: var(--ttp-bg); border-top: 1px solid var(--ttp-line2); }
+.ttp-reset { width: 100%; min-height: 44px; margin-top: 4px; background: none; border: 0; color: var(--ttp-soft); font-size: 14px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+/* гардероб: рамки й рівні */
+.ttp-frame { background: var(--ttp-card); border: 2px solid transparent; border-radius: 14px; padding: 12px 6px 10px; display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; min-width: 0; text-align: center; }
+.ttp-frame.ttp-sel { border-color: var(--ttp-gold); }
+.ttp-frame.ttp-locked { opacity: .55; }
+.ttp-lvcard { text-align: center; }
+.ttp-lvcard > b { display: block; font-family: var(--ttp-num); font-variant-numeric: tabular-nums; font-size: 34px; font-weight: 600; line-height: 1.2; color: var(--ttp-gold2); }
+.ttp-lvcard .ttp-xp { margin: 12px auto 0; }
+.ttp-rank { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 12px; background: var(--ttp-card); border: 1px solid transparent; margin-bottom: 6px; }
+.ttp-rank.ttp-me { background: var(--ttp-goldbg); border-color: var(--ttp-gold); color: var(--ttp-gold2); }
+.ttp-rank b { flex: 1; font-weight: 600; }
+.ttp-rank span { font-size: 13px; }
+.ttp-rl { width: 52px; font-size: 13px; color: var(--ttp-muted); font-family: var(--ttp-num); font-variant-numeric: tabular-nums; }
+.ttp-list { background: var(--ttp-card); border: 1px solid var(--ttp-line2); border-radius: 14px; overflow: hidden; }
+.ttp-li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 16px; font-size: 15px; }
+.ttp-li + .ttp-li { border-top: 1px solid var(--ttp-line2); }
+.ttp-li.ttp-locked { opacity: .6; }
+.ttp-li b { color: var(--ttp-gold2); }
+.ttp-li i { font-style: normal; font-weight: 700; color: var(--ttp-green); }
+
+/* склад: баланс, предмети з купівлею, підтримка */
+.ttp-balance, .ttp-support { border-radius: 20px; padding: 18px; }
+.ttp-balance b { display: block; font-family: var(--ttp-num); font-variant-numeric: tabular-nums; font-size: 28px; font-weight: 600; line-height: 1.25; color: var(--ttp-gold2); margin-bottom: 6px; }
+.ttp-support { margin-top: 22px; }
+.ttp-support .ttp-btn { margin-top: 12px; }
+.ttp-items { display: grid; gap: 8px; }
+.ttp-item { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border-radius: 12px; background: var(--ttp-card); }
+.ttp-e { flex: none; width: 34px; text-align: center; font-size: 26px; line-height: 1.15; }
+.ttp-item .ttp-cnt { min-width: 0; font-size: 15px; font-weight: 600; color: var(--ttp-gold); }
+.ttp-item.ttp-none .ttp-e, .ttp-item.ttp-none .ttp-tx > b { opacity: .55; }
+.ttp-item.ttp-none .ttp-cnt { color: var(--ttp-muted); }
+.ttp-buy { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 10px; }
+.ttp-buy .ttp-btn { width: auto; min-height: 40px; padding: 0 16px; font-size: 14px; }
+.ttp-use { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0; border: 0; background: none; color: var(--ttp-soft); font-size: 13px; cursor: pointer; }
+.ttp-use span { margin: 0; color: inherit; }
+.ttp-sw { flex: none; position: relative; width: 38px; height: 23px; border-radius: 999px; background: var(--ttp-chip); transition: background .2s; }
+.ttp-sw::after { content: ""; position: absolute; left: 3px; top: 3px; width: 17px; height: 17px; border-radius: 50%; background: var(--ttp-soft); transition: transform .2s, background .2s; }
+.ttp-sw.ttp-on { background: var(--ttp-gold); }
+.ttp-sw.ttp-on::after { transform: translateX(15px); background: var(--ttp-ink); }
+
+/* v4: фото Telegram ↔ персонаж (картка перевертається, як у вікні Мафії) */
+.ttp-flip { position: relative; display: block; width: 150px; height: 180px; padding: 0; border: 0; background: none; cursor: pointer; perspective: 800px; }
+.ttp-flip-in { position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .55s cubic-bezier(.2,.7,.2,1); }
+.ttp-flip.ttp-flipped .ttp-flip-in { transform: rotateY(180deg); }
+.ttp-flip:active .ttp-flip-in { scale: .97; }
+.ttp-face { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.ttp-face.ttp-back { transform: rotateY(180deg); }
+.ttp-flip-hint { font-size: 13px; color: var(--ttp-muted); margin-top: -6px; }
+.ttp-photo { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* v4: банер «Ти зараз у грі» */
+.ttp-ingame { display: flex; align-items: center; gap: 12px; margin: 14px 16px 0; padding: 12px 14px; border-radius: 16px; background: var(--ttp-goldbg); border: 1px solid rgba(226,190,106,.45); }
+.ttp-ingame .ttp-tx b { font-size: 16px; }
+.ttp-ingame .ttp-k { display: block; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ttp-gold2); margin: 0; }
+.ttp-ingame .ttp-btn { width: auto; flex: none; min-height: 42px; padding: 0 16px; }
+.ttp-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--ttp-green); box-shadow: 0 0 0 4px rgba(127,201,160,.18); }
+
+/* v4: «Про мене» з редагуванням і «ховати з топів» */
+.ttp-about-tx { font-size: 15px; line-height: 1.45; font-style: italic; overflow-wrap: anywhere; }
+.ttp-about .ttp-edit { margin-top: 12px; min-height: 42px; }
+.ttp-ta { display: block; width: 100%; min-height: 84px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--ttp-line); background: var(--ttp-inset); color: var(--ttp-text);
+  font: inherit; line-height: 1.45; resize: vertical; }
+.ttp-ta:focus { outline: 2px solid var(--ttp-gold2); outline-offset: 1px; }
+.ttp-count { margin-top: 6px; text-align: right; }
+.ttp-row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.ttp-about .ttp-ht { width: 100%; justify-content: space-between; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--ttp-line2); font-size: 14px; }
+.ttp-use:disabled { opacity: .6; cursor: default; }
+
+/* v4: досьє гри */
+.ttp-dossier .ttp-grid3 + .ttp-drows { margin-top: 10px; }
+.ttp-drow { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 8px 0; font-size: 14px; }
+.ttp-drow + .ttp-drow { border-top: 1px solid var(--ttp-line2); }
+.ttp-drow span { color: var(--ttp-soft); min-width: 0; overflow-wrap: anywhere; }
+.ttp-drow b { flex: none; font-family: var(--ttp-num); font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ttp-gold2); max-width: 60%; text-align: right; overflow-wrap: anywhere; }
+
+/* v4: дві колонки на ПК (opts.wide або всередині TTShell.mount({wide: true})) */
+@media (min-width: 900px) {
+  .ttp.ttp-2col { max-width: 1120px; }
+  .ttp.ttp-2col .ttp-narrow { max-width: 640px; margin: 0 auto; }
+  .ttp.ttp-2col .ttp-tabs { max-width: 608px; margin-left: auto; margin-right: auto; }
+  .ttp.ttp-2col .ttp-pw { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 0 24px; align-items: start; padding: 0 8px; }
+  .ttp.ttp-2col .ttp-pw-l { position: sticky; top: 12px; padding-bottom: 16px; }
+  .ttp.ttp-2col .ttp-pw-r .ttp-section { padding-top: 22px; }
+}
+
+/* на весь екран поверх стола (TTProfile.open) */
+.ttp-overlay { position: fixed; inset: 0; z-index: 10000; max-width: none; margin: 0; display: flex; flex-direction: column; background: var(--ttp-bg); }
+.ttp-ov-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 0 8px 0 16px;
+  padding-top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)); border-bottom: 1px solid var(--ttp-line2); }
+.ttp-ov-head b { font-family: var(--ttp-serif); font-size: 20px; font-weight: 700; }
+.ttp-ov-close { width: 44px; height: 44px; border: 0; border-radius: 12px; background: none; color: var(--ttp-soft); font-size: 20px; cursor: pointer; }
+.ttp-ov-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-bottom: env(safe-area-inset-bottom); }
+
+.ttp-overlay.ttp-ov-top { z-index: 10005; }
+
+@media (prefers-reduced-motion: reduce) { .ttp-in { animation: none; } .ttp-sw, .ttp-sw::after, .ttp-flip-in { transition: none; } }
+/*TTPROFILE-CSS-END*/
+</style>
+<style>
+/* ---------- вікно Мафії в рамці TTShell (своє вікно в Telegram) ---------- */
+/* «Гра»: у стола своя шапка (фаза, таймер, живі) — шапку рамки ховаємо; старе меню не потрібне */
+body.tts.mt-game > .tts-head { display: none; }
+body.tts > #nav { display: none; }
+body.tts #app { padding-bottom: var(--tts-nav-h); }
+body.tts .mt-demo { margin: 12px 16px 0; }
+@media (max-width: 899px) {
+  /* під час гри меню стискається до значків (як раніше), коли гравець пише в чат — ховається */
+  body.tts.nav-compact { --tts-nav-h: calc(42px + env(safe-area-inset-bottom, 0px)); }
+  body.tts.nav-compact .tts-nav-t { display: none; }
+  body.tts.nav-compact .tts-nav-b { min-height: 0; }
+  body.tts.kb { --tts-nav-h: 0px; }
+  body.tts.kb .tts-nav { display: none; }
+}
+@media (min-width: 900px) { body.tts.has-nav { --nav-w: var(--tts-rail-w, 88px); } }
+</style>
 </head>
 <body>
 <div class="wrap" id="game" hidden></div>
@@ -1386,6 +1766,1482 @@ body.onb-on { overflow: hidden; }
 })(typeof window !== "undefined" ? window : this);
 /*TTCHAR-END*/
 </script>
+<script>
+/*TTSHELL*//* Спільна «рамка» вікон Time Town: шапка-небо з містом і валютами, нижня панель, кнопки, кольори й шрифти.
+ * Одна копія на всі Mini App (стіл Мафії, Шпигуна, Gambit, Крокодила, Бункера, вікно бота Time Town) — лежить у
+ * ядрі, вікна беруть її з /town/tt-shell.js і /town/tt-shell.css. Як підключити — Time Town/core/TOWN-PROFILE.md.
+ *
+ * Правила модуля: одне глобальне ім'я — window.TTShell; жодних id у розмітці; класи лише з префіксом tts-;
+ * усе, що приходить від сторінки (назви, підписи, числа), перед показом проходить через esc().
+ *
+ *   TTShell.mount(opts) → shell
+ *     opts.root      куди ставити рамку (елемент або селектор; за замовчуванням document.body)
+ *     opts.body      готовий блок вмісту сторінки (інакше рамка створить свій: shell.body)
+ *     opts.tabs      [{id, icon, label}] — вкладки нижньої панелі (немає — панелі немає)
+ *     opts.tab       з якої вкладки почати
+ *     opts.onTab(id, prev)   гравець натиснув вкладку (рамка вже підсвітила її)
+ *     opts.title, opts.sub   назва й підзаголовок у шапці
+ *     opts.sky       "eve" (вечір, за замовчуванням) | "night" | "day"
+ *     opts.money     {money, gems, coins: [{emoji, balance, name, game}]} — пігулки 💵 · 💎 · 🪙 у шапці
+ *     opts.onBack    функція кнопки «‹» (немає — кнопки немає)
+ *     opts.accent    "#8E6BE8" — акцент гри (змінна --accent: ним гра фарбує лише свою зону); accentInk — колір тексту на ньому
+ *     opts.theme     "dark" (за замовчуванням) | "light"
+ *     opts.header    false — без шапки;  opts.fonts false — не підключати шрифти
+ *     opts.wide      true — широкий екран (ПК, від 900px): панель стає збоку, вміст ширшим; профіль TTProfile
+ *                    усередині сам стає у дві колонки (персонаж ліворуч, решта праворуч) — як у вікні Мафії
+ *   shell.body                    блок для вмісту сторінки
+ *   shell.setTab(id) / shell.tab()            підсвітити вкладку (onTab не викликає) / яка зараз
+ *   shell.setTabs(tabs)                       інший набір вкладок
+ *   shell.setTitle(title, sub)
+ *   shell.setSky(mode)                        день / вечір / ніч (місяць сам пливе від вкладки до вкладки)
+ *   shell.setMoney(me | null)                 оновити пігулки валют (те, що дає TTProfile onChange)
+ *   shell.setBack(fn | null)                  показати чи сховати «‹»
+ *   shell.setDot(id, "turn" | "live" | null)  крапка на вкладці: твій хід / гра йде
+ *   shell.setNav(visible)                     сховати панель (вхідний екран, клавіатура)
+ *   shell.setAccent(color, ink) / shell.setTheme("dark" | "light")
+ *   shell.setWide(on)                         увімкнути / вимкнути широкий вигляд (opts.wide)
+ *   shell.toast(text)
+ *   shell.destroy()
+ *   TTShell.fonts()    підключити Playfair Display + IBM Plex Sans (якщо сторінка ще не підключила)
+ *   TTShell.city()     SVG-силует міста з вежею-годинником (рядок)
+ *   TTShell.pills(me)  розмітка пігулок валют (рядок) — для власної шапки стола
+ */
+(function () {
+  "use strict";
+
+  var FONTS = "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap";
+  var SKY = ["day", "eve", "night"];
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function num(n) { return String(Math.round(Number(n)) || 0).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
+  function hex(v) { return typeof v === "string" && /^#[0-9a-f]{3,8}$/i.test(v) ? v : ""; }
+  function haptic() { try { var h = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.HapticFeedback; if (h) h.selectionChanged(); } catch (e) {} }
+
+  function fonts() {
+    try {
+      if (document.querySelector('link[href*="fonts.googleapis.com"][href*="Playfair"]')) return;
+      var link = document.createElement("link");
+      link.rel = "stylesheet"; link.href = FONTS;
+      document.head.appendChild(link);
+    } catch (e) {}
+  }
+
+  // Місто Time Town — той самий малюнок, що у вікні Мафії: силует у два шари, вежа з годинником посередині й вікна.
+  // Малюнок завжди однаковий (свій лічильник замість Math.random); стрілки показують час, коли вікно відкрили.
+  var _city = "";
+  function city() {
+    if (_city) return _city;
+    var seed = 20261114;
+    function rnd() { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }
+    var W = 3600, H = 120, C = W / 2, far = "", near = "", wins = "", winsA = "", winsB = "", x = -8, w, h, i, j;
+    while (x < W) {
+      w = 22 + Math.round(rnd() * 30); h = 44 + Math.round(rnd() * 44);
+      far += "M" + x + " " + H + "V" + (H - h) + (rnd() < .3 ? "h" + Math.round(w / 2) + "v-7h" + (w - Math.round(w / 2)) : "h" + w) + "V" + H + "Z";
+      x += w + (rnd() < .35 ? 4 : 0);
+    }
+    x = -4;
+    while (x < W) {
+      w = 26 + Math.round(rnd() * 34); h = 20 + Math.round(rnd() * 42);
+      if (x + w > C - 30 && x < C + 30) { x = C + 32; continue; }   // місце для вежі з годинником
+      near += "M" + x + " " + H + "V" + (H - h) + "h" + w + "V" + H + "Z";
+      for (i = x + 5; i < x + w - 6; i += 8) for (j = H - h + 6; j < H - 6; j += 10) {
+        var r = rnd();
+        var rect = '<rect x="' + i + '" y="' + j + '" width="3.4" height="4.6"/>';
+        if (r < .1) winsA += rect; else if (r < .2) winsB += rect; else if (r < .42) wins += rect;   // частина вікон блимає
+      }
+      x += w + (rnd() < .4 ? 5 : 1);
+    }
+    var now = new Date(), am = now.getMinutes() * 6, ah = (now.getHours() % 12) * 30 + now.getMinutes() / 2;
+    function hand(a, len) { a = a * Math.PI / 180; return "M" + C + " 62L" + (C + Math.sin(a) * len).toFixed(1) + " " + (62 - Math.cos(a) * len).toFixed(1); }
+    var tower = '<path class="tts-c-near" d="M' + (C - 20) + ' 120V42h40v78Z M' + (C - 26) + ' 42h52l-26-32Z M' + (C - 2) + ' 10h4v-10h-4Z"/>' +
+      '<circle class="tts-clk" cx="' + C + '" cy="62" r="13"/><path class="tts-clk-h" d="' + hand(am, 10) + hand(ah, 6.5) + '"/>';
+    _city = '<svg class="tts-city" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">' +
+      '<path class="tts-c-far" d="' + far + '"/><path class="tts-c-near" d="' + near + 'M0 115H' + W + 'V' + H + 'H0Z"/>' + tower +
+      '<g class="tts-c-win">' + wins + '<g class="tts-tw">' + winsA + '</g><g class="tts-tw2">' + winsB + '</g></g></svg>';
+    return _city;
+  }
+
+  function pills(me) {   // порядок (рішення Максима 20.11): валюти ігор (🪙 Gambit) · 💵 · 💎; лише показ
+    if (!me || typeof me !== "object") return "";
+    var h = "";
+    (Array.isArray(me.coins) ? me.coins : []).forEach(function (c) {
+      if (c && typeof c === "object") h += '<span class="tts-pill" title="' + esc(c.name) + ' · ' + esc(c.game) + '">' + esc(c.emoji) + ' ' + num(c.balance) + '</span>';
+    });
+    if (typeof me.money === "number") h += '<span class="tts-pill tts-money" title="Гроші Time Town">💵 ' + num(me.money) + '</span>';
+    if (typeof me.gems === "number") h += '<span class="tts-pill tts-gems" title="Самоцвіти">💎 ' + num(me.gems) + '</span>';
+    return h;
+  }
+
+  function mount(options) {
+    var opts = options || {};
+    var root = typeof opts.root === "string" ? document.querySelector(opts.root) : opts.root;
+    if (!root) root = document.body;
+    if (opts.fonts !== false) fonts();
+    root.classList.add("tts");
+
+    var head = null, sky = null, titleEl = null, subEl = null, rightEl = null, backEl = null;
+    if (opts.header !== false) {
+      head = document.createElement("header");
+      head.className = "tts-head";
+      head.innerHTML = '<div class="tts-sky" aria-hidden="true"><i class="tts-dusk"></i><i class="tts-stars"></i><i class="tts-sun"></i><i class="tts-moon"></i>' + city() + '</div>' +
+        '<div class="tts-head-in"><button class="tts-back" type="button" aria-label="Назад" hidden>‹</button>' +
+        '<div class="tts-head-t"><h2 class="tts-title"></h2><div class="tts-sub"></div></div><div class="tts-head-r"></div></div>';
+      sky = head.querySelector(".tts-sky"); titleEl = head.querySelector(".tts-title"); subEl = head.querySelector(".tts-sub");
+      rightEl = head.querySelector(".tts-head-r"); backEl = head.querySelector(".tts-back");
+    }
+    var body = typeof opts.body === "string" ? document.querySelector(opts.body) : opts.body;
+    var ownBody = !body;
+    if (!body) body = document.createElement("div");
+    body.classList.add("tts-body");
+    var nav = document.createElement("nav");
+    nav.className = "tts-nav";
+    nav.setAttribute("aria-label", "Розділи");
+    // свій блок вмісту — на початку кореня (шапка, під нею вміст); готовий блок сторінки лишається на своєму місці
+    if (ownBody || body.parentNode !== root) root.insertBefore(body, root.firstChild);
+    if (head) root.insertBefore(head, body);
+    root.appendChild(nav);
+
+    var tabs = [], cur = "", dots = {}, navOn = true, onBack = null, toastEl = null, toastTimer = 0, alive = true;
+
+    function drawNav() {
+      nav.hidden = !navOn || !tabs.length;
+      root.classList.toggle("tts-no-nav", nav.hidden);
+      nav.innerHTML = tabs.map(function (t) {
+        var on = t.id === cur, dot = dots[t.id];
+        return '<button class="tts-nav-b' + (on ? " tts-on" : "") + '" type="button" data-tts-tab="' + esc(t.id) + '"' + (on ? ' aria-current="page"' : "") +
+          ' aria-label="' + esc(t.label) + (dot === "turn" ? ": твій хід" : "") + '"><span class="tts-nav-i" aria-hidden="true">' + esc(t.icon) +
+          (dot ? '<i class="tts-dot' + (dot === "live" ? " tts-live" : "") + '"></i>' : "") + '</span><span class="tts-nav-t">' + esc(t.label) + '</span></button>';
+      }).join("");
+      moon();
+    }
+    function moon() {   // місяць пливе небом від вкладки до вкладки (як у Мафії: 40% → 10%)
+      if (!sky) return;
+      var i = 0, n = tabs.length;
+      tabs.forEach(function (t, k) { if (t.id === cur) i = k; });
+      sky.style.setProperty("--tts-moon", (n > 1 ? 10 + Math.round((n - 1 - i) * 30 / (n - 1)) : 16) + "%");
+    }
+    function setTabs(list) {
+      tabs = (Array.isArray(list) ? list : []).filter(function (t) { return t && typeof t.id === "string" && t.id; })
+        .map(function (t) { return { id: t.id, icon: t.icon == null ? "" : String(t.icon), label: t.label == null ? "" : String(t.label) }; });
+      if (!tabs.some(function (t) { return t.id === cur; })) cur = tabs.length ? tabs[0].id : "";
+      drawNav();
+    }
+    function setTab(id) {
+      if (!tabs.some(function (t) { return t.id === id; }) || id === cur) return cur;
+      cur = id; drawNav();
+      return cur;
+    }
+    function setTitle(title, sub) {
+      if (!head) return;
+      titleEl.textContent = title == null ? "" : String(title);
+      subEl.textContent = sub == null ? "" : String(sub);
+    }
+    function setSky(mode) {
+      mode = SKY.indexOf(mode) >= 0 ? mode : "eve";
+      if (sky) SKY.forEach(function (m) { if (m !== "day") sky.classList.toggle("tts-" + m, m === mode); });
+      root.classList.toggle("tts-at-night", mode === "night");
+    }
+    function setMoney(me) { if (rightEl) rightEl.innerHTML = pills(me); }
+    function setBack(fn) {
+      onBack = typeof fn === "function" ? fn : null;
+      if (backEl) backEl.hidden = !onBack;
+    }
+    function setAccent(color, ink) {
+      if (hex(color)) root.style.setProperty("--accent", color); else root.style.removeProperty("--accent");
+      if (hex(ink)) root.style.setProperty("--accent-ink", ink); else root.style.removeProperty("--accent-ink");
+    }
+    function setTheme(theme) { root.classList.toggle("tts-light", theme === "light"); }
+    function setWide(on) { root.classList.toggle("tts-2col", on === true); }
+    function toast(text) {
+      clearTimeout(toastTimer);
+      if (!toastEl) { toastEl = document.createElement("div"); toastEl.className = "tts-toast"; toastEl.setAttribute("role", "status"); }
+      toastEl.textContent = text == null ? "" : String(text);
+      if (toastEl.parentNode !== root) root.appendChild(toastEl);
+      toastTimer = setTimeout(function () { if (toastEl && toastEl.parentNode) toastEl.parentNode.removeChild(toastEl); }, 3200);
+    }
+    function onNav(e) {
+      var el = e.target && e.target.closest ? e.target.closest("[data-tts-tab]") : null;
+      if (!el || !alive) return;
+      var id = el.getAttribute("data-tts-tab"), prev = cur;
+      haptic();
+      if (id !== cur) { cur = id; drawNav(); }
+      if (typeof opts.onTab === "function") { try { opts.onTab(id, prev); } catch (err) {} }
+    }
+    function onBackClick() { if (alive && onBack) { haptic(); try { onBack(); } catch (err) {} } }
+    nav.addEventListener("click", onNav);
+    if (backEl) backEl.addEventListener("click", onBackClick);
+
+    setTheme(opts.theme);
+    setWide(opts.wide);
+    setAccent(opts.accent, opts.accentInk);
+    cur = typeof opts.tab === "string" ? opts.tab : "";
+    setTabs(opts.tabs);
+    setTitle(opts.title, opts.sub);
+    setSky(opts.sky);
+    setMoney(opts.money);
+    setBack(opts.onBack);
+
+    return {
+      root: root, body: body, head: head, nav: nav,
+      setTab: setTab, tab: function () { return cur; }, setTabs: setTabs, setTitle: setTitle, setSky: setSky, setMoney: setMoney,
+      setBack: setBack, setAccent: setAccent, setTheme: setTheme, setWide: setWide, toast: toast,
+      setDot: function (id, kind) { dots[id] = kind === "turn" || kind === "live" ? kind : null; drawNav(); },
+      setNav: function (visible) { navOn = !!visible; drawNav(); },
+      destroy: function () {
+        alive = false; clearTimeout(toastTimer);
+        nav.removeEventListener("click", onNav);
+        if (backEl) backEl.removeEventListener("click", onBackClick);
+        [head, nav, toastEl, ownBody ? body : null].forEach(function (el) { if (el && el.parentNode) el.parentNode.removeChild(el); });
+        if (!ownBody) body.classList.remove("tts-body");
+        ["tts", "tts-light", "tts-no-nav", "tts-at-night", "tts-2col"].forEach(function (c) { root.classList.remove(c); });
+        root.style.removeProperty("--accent"); root.style.removeProperty("--accent-ink");
+      }
+    };
+  }
+
+  window.TTShell = { version: 2, mount: mount, fonts: fonts, city: city, pills: pills };
+})();
+/*TTSHELL-END*/
+</script>
+<script>
+/*TTPROFILE*//* Єдиний профіль Time Town: Профіль / Гардероб (Персонаж · Рамки · Рівні) / Склад (магазин предметів). Одна копія
+ * на всі вікна (стіл Мафії, Бункера, Шпигуна, Gambit, Крокодила, вікно бота Time Town) — лежить у ядрі, столи
+ * віддають її з /town/town-profile.js (timetown_core.town_window.static). Як підключити — Time Town/core/TOWN-PROFILE.md.
+ *
+ * Правила модуля:
+ *   • жодних глобальних імен: усе в одному замиканні, назовні — лише window.TTProfile;
+ *   • жодних id в розмітці (id теж стає глобальним іменем сторінки), класи — лише з префіксом ttp-;
+ *   • чужих змінних, body і html модуль не чіпає; слухає натиски лише всередині свого блока;
+ *   • дані — тільки з сервера стола (POST /api/town/me, look3, frame, shop, about), і лише свої: гравця визначає
+ *     сервер за підписом Telegram. Чужий профіль (POST /api/town/player) — лише публічне й без кнопок зміни.
+ *     Усе, що прийшло з сервера чи від сторінки, перед показом проходить через esc();
+ *   • гроші рахує лише сервер: сторінка шле ключ речі, ціну й баланс бере з відповіді.
+ *
+ * Два способи показу:
+ *   • три вкладки в нижньому меню стола (як у вікні Мафії) — коли в меню є місце: стіл бере TTProfile.tabs(),
+ *     малює три свої кнопки поруч із «Гра» й вбудовує ОДИН блок: mount(el, {section: "profile"}) — без перемикачів;
+ *     натиснули іншу кнопку — view.show("wardrobe"). Дані вантажаться один раз на всі три розділи;
+ *   • одна вкладка «👤 Я» з перемикачами Профіль / Гардероб / Склад усередині — коли місця немає
+ *     (у стола вже 3+ своїх вкладок): mount(el, opts) без section.
+ *
+ *   TTProfile.tabs() → [{id, icon, label} × 3]                               що показати в меню стола
+ *   TTProfile.mount(container, opts) → { refresh(), show(id), tab(id), destroy() }   вбудувати у свій блок
+ *   TTProfile.open(opts) / TTProfile.close()                                 показати на весь екран поверх стола
+ *   TTProfile.button(el, opts)                                               кнопка, що відкриває TTProfile.open
+ *   TTProfile.openPlayer(uid, opts)                                          чужий профіль на весь екран (лише публічне)
+ *   TTProfile.setup(opts)                                                    налаштування за замовчуванням
+ *   view.setGame(inGame | null)                                              оновити банер «ти в грі» (v4)
+ *
+ *   opts.post(path, data) → Promise(відповідь JSON; бажано з _status = код HTTP)   свій запит стола (підпис додає стіл)
+ *   opts.base, opts.initData    якщо post немає: модуль сам шле POST на base + path з полем initData
+ *   opts.section                "profile" | "wardrobe" | "stash": показати лише цей розділ, без перемикачів зверху
+ *                               (перемикає стіл: view.show(id))
+ *   opts.tab                    режим «Я»: з чого почати — "profile" | "wardrobe" | "stash"
+ *   opts.money                  false — у сторінки вже є шапка з 💵 · 💎 · 🪙: профіль не показує гроші вдруге
+ *   opts.support                "https://t.me/<бот>?start=donate" — куди веде «💎 Підтримати Time Town» (оплата — в чаті
+ *                               з ботом); немає — лише підказка, де підтримати
+ *   opts.theme                  "town" (нічна палітра Time Town, за замовчуванням) | "telegram" (кольори themeParams)
+ *   opts.onChange(me)           баланс, образ чи рамка змінились (щоб стіл оновив свою шапку): me.money, me.gems, me.look,
+ *                               me.frame, me.coins = [{id, emoji, name, game, balance}] — валюти ігор, баланс завжди число
+ *   opts.onTab(name)            гравець перемкнув розділ (у режимі трьох вкладок — натиснув «🎒 предмети» в профілі:
+ *                               стіл має підсвітити свою кнопку меню)
+ *   v4:
+ *   opts.player                 uid іншого гравця — показати ЙОГО профіль (лише публічне, без вкладок і кнопок зміни)
+ *   opts.inGame                 {title, text, button?, onOpen()} або функція, що повертає це чи null — банер «Ти зараз
+ *                               у грі» з кнопкою «До столу» (лише у своєму профілі)
+ *   opts.dossier                [{title, rows: [[підпис, значення]], tiles?: [[підпис, значення]]}] або функція → те саме:
+ *                               досьє гри окремим блоком (у Мафії — ролі); дописується до dossier із сервера
+ *   opts.photo                  false — не показувати фото Telegram; рядок — своя адреса (лише https з t.me / CDN Telegram).
+ *                               За замовчуванням фото дає сервер (me.photo з підпису): аватарка перевертається на персонажа
+ *   opts.wide                   true — дві колонки на ПК (від 900px): персонаж ліворуч, решта праворуч. Усередині
+ *                               TTShell.mount({wide: true}) вмикається само
+ *   opts.about                  false — без блока «Про мене» з редагуванням і перемикачем «ховати з топів»
+ */
+(function () {
+  "use strict";
+
+  // Малювалка персонажа v3 — та сама, що у вікні Мафії. Вона записує себе у «window»; тут це локальна змінна,
+  // тож справжнього вікна вона не торкається, а глобального TTChar від модуля не з'являється.
+  var TTChar = (function () {
+    var window = {};
+    /*TTCHAR*/
+/* Персонаж Time Town у стилі емодзі (версія 3, перша для редактора).
+ * Плаский вектор із темним контуром і м'якими лініями, як в емодзі Mafia Time: велика голова, великі очі
+ * з відблиском, спокійні брови, маленький ніс, об'ємне волосся з пасмами. Усе складається з шарів на одній голові.
+ * Кадр — погруддя: видно плечі й груди (усе, крім тла, зменшено й опущено в render).
+ * Порядок шарів: тло → волосся ззаду → тіло й одяг (із шиєю) → коса/пасмо → вуха й голова → борода → обличчя → вуса →
+ * аксесуар → волосся спереду → капелюх.
+ *
+ *   TTChar.render(look)  → рядок <svg> (viewBox 0 -16 200 202)
+ *   TTChar.CATALOG       → категорії й варіанти для редактора
+ *   TTChar.DEFAULT       → образ за замовчуванням
+ * look: { face, body, skin, eyes, expr, hair, hairColor, hat, outfit, bg, beard, acc } — невідомі ключі замінюються
+ * стандартними. Образ зберігається кодом за номером значення: нові значення — лише в кінець списків,
+ * нові поля — лише після наявних (у ядрі після sex ідуть beard, acc).
+ */
+(function (root) {
+  var INK = "#161314", W = 4.2;
+  var uid = 0;
+  function id(p) { uid += 1; return p + uid; }
+  function P(d, fill, w) { return '<path d="' + d + '" fill="' + fill + '" stroke="' + INK + '" stroke-width="' + (w || W) + '" stroke-linejoin="round" stroke-linecap="round"/>'; }
+  function L(d, w, c) { return '<path d="' + d + '" fill="none" stroke="' + (c || INK) + '" stroke-width="' + (w || W) + '" stroke-linecap="round" stroke-linejoin="round"/>'; }
+  function F(d, c, op) { return '<path d="' + d + '" fill="' + c + '"' + (op ? ' opacity="' + op + '"' : "") + "/>"; }
+
+  // ---------- кольори ----------
+  var SKIN = {
+    light: { label: "Світлий", c: ["#F7D3BC", "#E2AE8F"] }, warm: { label: "Теплий", c: ["#F1BC9C", "#D99A79"] },
+    tan: { label: "Смаглявий", c: ["#C98B64", "#A86E4A"] }, deep: { label: "Темний", c: ["#8A5B3E", "#6C432C"] }
+  };
+  var HAIR_COLOR = {
+    brown: { label: "Каштанове", c: ["#4A3024", "#6B4636"] }, black: { label: "Чорне", c: ["#211D1F", "#433C42"] },
+    blond: { label: "Русяве", c: ["#B8894A", "#D7AE6E"] }, red: { label: "Руде", c: ["#86361F", "#B0573A"] },
+    grey: { label: "Сиве", c: ["#8F8C8D", "#BDBAB8"] }
+  };
+
+  // ---------- форма обличчя (верх черепа спільний — на нього сідають капелюхи й зачіски) ----------
+  var FACE = {
+    angular: { label: "Кутасте", d: "M44 70C44 36 70 18 100 18S156 36 156 70L152 104L143 121L100 147L57 121L48 104Z" },   // як у першій версії: прямі грані й підборіддя клином
+    round: { label: "Кругле", d: "M44 70C44 36 70 18 100 18S156 36 156 70C160 92 160 112 151 126C139 142 121 147 100 147S61 142 49 126C40 112 40 92 44 70Z" },   // повні щоки, кругле підборіддя
+    long: { label: "Видовжене", d: "M48 70C48 34 72 17 100 17S152 34 152 70C153 100 150 124 140 140C130 152 116 158 100 158S70 152 60 140C50 124 47 100 48 70Z" },   // вужчий довгий овал
+    soft: { label: "М'яке", d: "M44 70C44 36 70 18 100 18S156 36 156 70C157 94 148 116 129 133Q113 147 100 148Q87 147 71 133C52 116 43 94 44 70Z" },   // сердечком: широкі вилиці, вузьке округле підборіддя
+    // нові форми (19.11) — лише в кінець
+    square: { label: "Квадратне", d: "M44 70C44 36 70 18 100 18S156 36 156 70V118Q156 140 136 144Q100 149 64 144Q44 140 44 118Z" },   // широка щелепа, рівне підборіддя
+    oval: { label: "Овальне", d: "M46 70C46 36 71 18 100 18S154 36 154 70C155 100 146 128 128 142Q114 151 100 151Q86 151 72 142C54 128 45 100 46 70Z" },
+    diamond: { label: "Ромб", d: "M47 66C49 36 72 18 100 18S151 36 153 66C160 82 160 100 152 114L119 145Q100 152 81 145L48 114C40 100 40 82 47 66Z" }   // широкі вилиці, вузьке чоло й підборіддя
+  };
+
+  // ---------- тіло: плечі плавною лінією від точок коміра; torso — те саме разом із шиєю (для сукні) ----------
+  var BODY = {
+    broad: { label: "Широке", nl: 74, nr: 126, ny: 156, s: "C48 157 24 168 19 192C17 204 16 218 16 232H184C184 218 183 204 181 192C176 168 152 157 126 156" },
+    slim: { label: "Струнке", nl: 77, nr: 123, ny: 157, s: "C56 158 36 168 31 192C29 204 28 218 28 232H172C172 218 171 204 169 192C164 168 144 158 123 157" },
+    soft: { label: "Тендітне", nl: 80, nr: 120, ny: 158, s: "C62 159 46 170 41 194C39 206 38 218 38 232H162C162 218 161 206 159 194C154 170 138 159 120 158" }
+  };
+  Object.keys(BODY).forEach(function (k) {   // o — контур без верхньої лінії, d — замкнений, torso — разом із шиєю
+    var b = BODY[k];
+    b.o = "M" + b.nl + " " + b.ny + b.s; b.d = b.o + "Z";
+    b.torso = "M84 128V" + (b.ny - 8) + "Q84 " + b.ny + " " + b.nl + " " + b.ny + b.s + "Q116 " + b.ny + " 116 " + (b.ny - 8) + "V128Z";
+  });
+  function clipTo(b, inner) {   // малюнок у межах тіла
+    var c = id("v");
+    return '<clipPath id="' + c + '"><path d="' + b.d + '"/></clipPath><g clip-path="url(#' + c + ')">' + inner + "</g>";
+  }
+
+  // ---------- одяг (малюється по точках коміра тіла; neck — готова шия, одяг сам кладе її між шарами) ----------
+  function lapels(b, col) {
+    var y = b.ny, a = 100 - b.nl;
+    var half = function (s) {
+      var x = function (v) { return 100 + s * v; };
+      return P("M" + x(-a) + " " + y + "Q" + x(-a - 9) + " " + (y + 2) + " " + x(-a - 11) + " " + (y + 10) + "L" + x(-a - 3) + " " + (y + 25) +
+        "Q" + x(-a + 8) + " " + (y + 42) + " " + x(-1) + " " + (y + 50) + "Q" + x(-a + 18) + " " + (y + 30) + " " + x(-a + 13) + " " + (y + 8) + "Z", col, 3.4);
+    };
+    return half(1) + half(-1);
+  }
+  function shirt(b, col) {
+    var y = b.ny;
+    return P("M84 " + (y - 4) + "L" + (b.nl + 4) + " " + (y + 4) + "L100 " + (y + 48) + "L" + (b.nr - 4) + " " + (y + 4) + "L116 " + (y - 4) + "Z", col || "#EEE8DC", 3.4);
+  }
+  function collar(b, col) {   // комірець сорочки без піджака
+    return P("M" + b.nl + " " + (b.ny - 1) + "Q" + (b.nl + 10) + " " + (b.ny + 2) + " " + (b.nl + 18) + " " + (b.ny + 10) + "L" + (b.nl + 9) + " " + (b.ny + 23) + "Q" + (b.nl - 2) + " " + (b.ny + 16) + " " + (b.nl - 5) + " " + (b.ny + 5) + "Z", col, 3) +
+      P("M" + b.nr + " " + (b.ny - 1) + "Q" + (b.nr - 10) + " " + (b.ny + 2) + " " + (b.nr - 18) + " " + (b.ny + 10) + "L" + (b.nr - 9) + " " + (b.ny + 23) + "Q" + (b.nr + 2) + " " + (b.ny + 16) + " " + (b.nr + 5) + " " + (b.ny + 5) + "Z", col, 3);
+  }
+  function tie(b, col) {
+    var y = b.ny;
+    return P("M97 " + (y + 19) + "H103L107 " + (y + 44) + "L100 " + (y + 52) + "L93 " + (y + 44) + "Z", col, 3) +
+      P("M94 " + (y + 10) + "Q100 " + (y + 13) + " 106 " + (y + 10) + "L103 " + (y + 21) + "H97Z", col, 3);
+  }
+  function closure(b) {   // застібка піджака під лацканами
+    return L("M100 " + (b.ny + 50) + "V236", 2.6) + '<circle cx="104.5" cy="' + (b.ny + 58) + '" r="2.6" fill="' + INK + '"/>';
+  }
+  function jacket(b, neck, lap, tieCol, shirtCol) { return shirt(b, shirtCol) + neck + tie(b, tieCol) + closure(b) + lapels(b, lap); }
+  var OUTFIT = {
+    suit: { label: "Костюм", coat: "#2B2D33", draw: function (b, sk, fem, neck) { return jacket(b, neck, "#1E2026", "#7A1F2A"); } },
+    trench: { label: "Тренч", coat: "#9C7B52", draw: function (b, sk, fem, neck) { return jacket(b, neck, "#836542", "#2A2F3A"); } },
+    burgundy: { label: "Бордовий", coat: "#6E1F2A", draw: function (b, sk, fem, neck) { return jacket(b, neck, "#4E141D", "#14171C"); } },
+    sweater: { label: "Светр", coat: "#3B3536", draw: function (b, sk, fem, neck) {
+      var y = b.ny;
+      return neck + P("M80 " + (y - 13) + "Q100 " + (y - 7) + " 120 " + (y - 13) + "L125 " + (y + 4) + "Q100 " + (y + 15) + " 75 " + (y + 4) + "Z", "#2E292A", 3.4) +
+        L("M89 " + (y - 8) + "V" + (y + 6) + "M100 " + (y - 7) + "V" + (y + 8) + "M111 " + (y - 8) + "V" + (y + 6), 1.8, "#544B4D");
+    } },
+    police: { label: "Форма комісара", coat: "#1F3554", draw: function (b, sk, fem, neck) {
+      return clipTo(b, L("M" + (b.nl - 36) + " " + (b.ny + 15) + "l17 -5M" + (b.nr + 36) + " " + (b.ny + 15) + "l-17 -5", 3.4, "#E2BE6A")) +
+        jacket(b, neck, "#152640", "#14171C", "#C9D3E3") +
+        F("M" + (b.nl - 20) + " " + (b.ny + 31) + "l3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z", "#E2BE6A");
+    } },
+    dress: { label: "Сукня", coat: "#9E1F2C", skinNeck: true, draw: function (b, sk, fem) {
+      var y = b.ny, t = y + 37, s = "";
+      // ключиці й кулон
+      s += L("M93 " + (y + 10) + "Q84 " + (y + 15) + " 73 " + (y + 12) + "M107 " + (y + 10) + "Q116 " + (y + 15) + " 127 " + (y + 12), 2.4, sk[1]);
+      s += L("M86 " + (y - 2) + "Q100 " + (y + 24) + " 114 " + (y - 2), 1.3, "#E2BE6A") + '<circle cx="100" cy="' + (y + 13) + '" r="3.2" fill="#E2BE6A" stroke="' + INK + '" stroke-width="1.4"/>';
+      if (fem) {
+        // виріз сердечком: м'яка тінь над тканиною, лінія декольте, сукня з двома опуклостями
+        s += F("M80 " + (t - 11) + "Q95 " + (t - 9) + " 100 " + (t + 5) + "Q105 " + (t - 9) + " 120 " + (t - 11) + "Q104 " + (t - 15) + " 100 " + (t - 4) + "Q96 " + (t - 15) + " 80 " + (t - 11) + "Z", sk[1], 0.75);
+        s += clipTo(b, P("M0 " + (t + 4) + "C36 " + (t + 2) + " 62 " + (t - 12) + " 82 " + (t - 10) + "Q95 " + (t - 8) + " 100 " + (t + 6) + "Q105 " + (t - 8) + " 118 " + (t - 10) + "C138 " + (t - 12) + " 164 " + (t + 2) + " 200 " + (t + 4) + "V240H0Z", this.coat, 3.4) +
+          F("M62 " + (t + 2) + "Q80 " + (t - 6) + " 94 " + (t + 2) + "Q80 " + (t + 0) + " 62 " + (t + 2) + "ZM138 " + (t + 2) + "Q120 " + (t - 6) + " 106 " + (t + 2) + "Q120 " + (t + 0) + " 138 " + (t + 2) + "Z", "#fff", 0.16) +
+          F("M66 " + (t + 16) + "Q82 " + (t + 26) + " 98 " + (t + 14) + "Q84 " + (t + 32) + " 66 " + (t + 16) + "ZM134 " + (t + 16) + "Q118 " + (t + 26) + " 102 " + (t + 14) + "Q116 " + (t + 32) + " 134 " + (t + 16) + "Z", "#000", 0.22));
+        s += L("M100 " + (t + 5) + "Q99.5 " + (t - 3) + " 97 " + (t - 8), 2.6);
+      } else {
+        s += clipTo(b, P("M0 " + (t + 2) + "C50 " + (t - 6) + " 82 " + (t - 8) + " 100 " + (t - 2) + "C118 " + (t - 8) + " 150 " + (t - 6) + " 200 " + (t + 2) + "V240H0Z", this.coat, 3.4));
+      }
+      return s + L(b.o);
+    } },
+    vest: { label: "Жилет", coat: "#E6E0D2", draw: function (b, sk, fem, neck) {
+      return clipTo(b, L("M" + (b.nl - 30) + " " + (b.ny + 22) + "q-4 12 -3 30M" + (b.nr + 30) + " " + (b.ny + 22) + "q4 12 3 30", 2.4, "#B9B2A2")) + neck + tie(b, "#7A1F2A") +
+        clipTo(b, P("M" + (b.nl - 8) + " " + (b.ny - 2) + "Q" + (b.nl + 4) + " " + (b.ny + 30) + " 100 " + (b.ny + 46) + "Q" + (b.nr - 4) + " " + (b.ny + 30) + " " + (b.nr + 8) + " " + (b.ny - 2) + "L" + (b.nr + 24) + " 240H" + (b.nl - 24) + "Z", "#34363E", 3.4) +
+          L("M100 " + (b.ny + 46) + "V240", 2.2) + '<circle cx="104.5" cy="' + (b.ny + 56) + '" r="2.4" fill="#C9A24E"/>') +
+        L(b.o) + collar(b, "#F6F1E6");
+    } },
+    pinstripe: { label: "Костюм у смужку", coat: "#262833", draw: function (b, sk, fem, neck) {
+      var s = "", x;
+      for (x = 16; x < 190; x += 11) s += "M" + x + " 140V240";
+      return clipTo(b, L(s, 1.5, "#9A9DB0")) + L(b.o) + jacket(b, neck, "#181922", "#8E2430") +
+        P("M" + (b.nr + 12) + " " + (b.ny + 38) + "l7 -8 7 8z", "#F1ECE0", 2.2);
+    } },
+    leather: { label: "Шкірянка", coat: "#3D2A21", draw: function (b, sk, fem, neck) {
+      return clipTo(b, L("M" + (b.nl - 40) + " " + (b.ny + 20) + "q10 -6 22 -6M" + (b.nr + 40) + " " + (b.ny + 20) + "q-10 -6 -22 -6M" + (b.nl - 28) + " " + (b.ny + 30) + "v22M" + (b.nr + 28) + " " + (b.ny + 30) + "v22", 2.6, "#7A5A49")) +
+        shirt(b, "#D8D2C6") + neck + L("M100 " + (b.ny + 48) + "V240", 3, "#B9BEC6") + lapels(b, "#523A2E");
+    } }
+  };
+
+  // ---------- очі, брови, вирази ----------
+  // Око: великий білок, темна райдужка з відблиском, товста верхня повіка; жіночі — з віями назовні.
+  function eye(cx, kind, mirror, fem) {
+    var m = function (v) { return mirror ? 2 * cx - v : v; };
+    var d = mirror ? 1 : -1;   // напрямок назовні
+    var xo = m(cx - 16), xi = m(cx + 14), w = fem ? 5 : 4.4;
+    if (kind === "closed") return L("M" + xo + " 99Q" + cx + " 84 " + xi + " 99", 4.8) + (fem ? L("M" + xo + " 99l" + (d * 5) + " 3", 2.8) : "");
+    var top = "M" + xo + " 96C" + xo + " 87 " + m(cx - 8) + " 82.5 " + m(cx + 1) + " 82.5C" + m(cx + 9) + " 82.5 " + xi + " 87 " + xi + " 95";
+    var white = top + "C" + xi + " 103 " + m(cx + 8) + " 108 " + cx + " 108C" + m(cx - 9) + " 108 " + xo + " 104 " + xo + " 96Z";
+    var ix = m(cx + 1), cid = id("e"), half = kind === "half";
+    var s = '<clipPath id="' + cid + '"><path d="' + white + '"/></clipPath>' + F(white, "#fff") +
+      '<g clip-path="url(#' + cid + ')"><ellipse cx="' + ix + '" cy="96" rx="10.4" ry="13" fill="' + INK + '"/>' +
+      '<circle cx="' + (ix - 3.6) + '" cy="' + (half ? 94.5 : 91) + '" r="' + (half ? 2.6 : 3.4) + '" fill="#fff"/><circle cx="' + (ix + 3.8) + '" cy="101.5" r="1.5" fill="#fff"/>' +
+      (half ? F("M" + (cx - 21) + " 74H" + (cx + 21) + "V90H" + (cx - 21) + "Z", "SKIN") : "") + "</g>" +
+      L("M" + m(cx - 10) + " 107Q" + cx + " 109.6 " + m(cx + 9) + " 107", 1.8);
+    if (half) {
+      s += L("M" + xo + " 95Q" + m(cx - 4) + " 86.5 " + xi + " 91", w);
+      if (fem) s += L("M" + xo + " 95l" + (d * 6) + " -2M" + m(cx - 13) + " 90.5l" + (d * 5) + " -4", 2.8);
+    } else {
+      s += L(top, w);
+      if (fem) s += L("M" + xo + " 96l" + (d * 6) + " -3M" + m(cx - 14) + " 87l" + (d * 5) + " -5", 2.8);
+    }
+    return s;
+  }
+  function brows(l, r, w, arch) {
+    var b = function (a) { return L("M" + a[0] + " " + a[1] + "Q" + ((a[0] + a[2]) / 2) + " " + (Math.min(a[1], a[3]) - (arch === undefined ? 5 : arch)) + " " + a[2] + " " + a[3], w); };
+    return b(l) + b(r);
+  }
+  var NOSE = '<path d="M97.5 110Q100.5 113.5 103.5 110" fill="none" stroke="' + INK + '" stroke-width="2.3" stroke-linecap="round" opacity=".8"/>';
+  function blush(op) { return '<g fill="#F0907E" opacity="' + op + '"><ellipse cx="61" cy="113" rx="8" ry="4.6"/><ellipse cx="139" cy="113" rx="8" ry="4.6"/></g>'; }
+  var EXPR = {
+    calm: { label: "Спокій", draw: function (f) {
+      return brows([59, 74, 91, 71], [141, 74, 109, 71], f ? 3.2 : 5.4) + eye(77, "open", false, f) + eye(123, "open", true, f) + NOSE + (f ? blush(0.3) : "") + "MOUTH" +
+        (f ? F("M90 121.5Q95 119 100 121Q105 119 110 121.5Q100 131 90 121.5Z", "LIP") : "") + L("M90 121.5Q100 127 110 121.5", f ? 2.6 : 3);
+    } },
+    smile: { label: "Усмішка", draw: function (f) {
+      return brows([59, 72, 91, 69], [141, 72, 109, 69], f ? 3.2 : 5.4, 6) + eye(77, "open", false, f) + eye(123, "open", true, f) + NOSE + blush(f ? 0.42 : 0.28) + "MOUTH" +
+        (f ? F("M87 118.5Q94 117.5 100 120Q106 117.5 113 118.5Q100 135 87 118.5Z", "LIP") : "") + L("M87 118.5Q100 131 113 118.5", f ? 2.8 : 3.2);
+    } },
+    laugh: { label: "Сміх", draw: function (f) {
+      var mouth = "M86 116Q100 120 114 116Q113 134 100 134Q87 134 86 116Z";
+      return brows([59, 73, 91, 70], [141, 73, 109, 70], f ? 3.2 : 5.4, 6) + eye(77, "closed", false, f) + eye(123, "closed", true, f) + NOSE + blush(0.5) + "MOUTH" +
+        (f ? L(mouth, 6.4, "LIP") : "") + P(mouth, "#6A1C22", 3) + F("M89.5 118.5Q100 121.5 110.5 118.5L109.5 122.5Q100 124.5 90.5 122.5Z", "#fff") +
+        F("M93 130Q100 125 107 130Q100 134 93 130Z", "#E3828A");
+    } },
+    angry: { label: "Злість", draw: function (f) {
+      return brows([58, 67, 93, 79], [142, 67, 107, 79], f ? 4.2 : 6.6, 0) + eye(77, "half", false, f) + eye(123, "half", true, f) + NOSE + "MOUTH" +
+        P("M90 119Q100 116 110 119Q111 122 110 125Q100 122 90 125Q89 122 90 119Z", "#fff", 3) + L("M95 118.5V123.5M100 118V123M105 118.5V123.5", 1.6);
+    } },
+    sly: { label: "Хитрий", draw: function (f) {
+      return brows([59, 76, 91, 74], [141, 66, 109, 69], f ? 3.2 : 5.4) + eye(77, "half", false, f) + eye(123, "open", true, f) + NOSE + (f ? blush(0.3) : "") + "MOUTH" +
+        (f ? F("M90 121Q96 120 101 121.5Q107 119 112 116Q105 131 90 121Z", "LIP") : "") + L("M90 121Q102 126 112 116", f ? 2.8 : 3.2);
+    } }
+  };
+  var EYES = { m: { label: "Чоловічі" }, f: { label: "Жіночі" } };
+  var LIP = { light: "#D4525C", warm: "#C8464F", tan: "#A83A41", deep: "#8C2C36" };   // губи для жіночих очей — за кольором шкіри
+
+  // ---------- борода й вуса (колір — як волосся) ----------
+  // Борода лягає під риси обличчя (рот завжди зверху), вуса — поверх, а рот під ними опускається на кілька точок.
+  var JAW = "M38 96Q48 111 58 115Q70 122 82 112Q100 105 118 112Q130 122 142 115Q152 111 162 96V170H38Z";
+  var JAW_HOLE = "M83 114Q100 109 117 114Q118 126 114 132Q100 140 86 132Q82 126 83 114Z";
+  var BEARD = {
+    none: { label: "Без бороди" },
+    stubble: { label: "Щетина", under: function (hc) {
+      return F(JAW, hc[0], 0.2) +
+        '<g opacity=".75">' + L("M57 121l3 -5M65 129l3 -5M75 135l2 -6M87 140l2 -6M100 143v-6M113 140l-2 -6M125 135l-2 -6M135 129l-3 -5M143 121l-3 -5M70 119l2 -4M130 119l-2 -4M94 138v-4M106 138v-4", 2, hc[0]) + "</g>";
+    } },
+    mustache: { label: "Вуса", shift: 5, over: function (hc) {
+      return P("M100 114C93 108 82 109 75 114C68 119 62 120 56 115C58 125 70 128 82 125C90 123 96 122 100 119C104 122 110 123 118 125C130 128 142 125 144 115C138 120 132 119 125 114C118 109 107 108 100 114Z", hc[0], 3.4) +
+        L("M89 115Q80 115 72 120M111 115Q120 115 128 120", 2, hc[1]);
+    } },
+    short: { label: "Коротка борода", edge: true, under: function (hc) {
+      return '<path d="' + JAW + JAW_HOLE + '" fill-rule="evenodd" fill="' + hc[0] + '" stroke="' + INK + '" stroke-width="3.4" stroke-linejoin="round"/>' +
+        L("M64 126Q72 135 84 141M136 126Q128 135 116 141", 2, hc[1]);
+    } },
+    goatee: { label: "Борідка", edge: true, under: function (hc) {
+      return P("M84 133Q92 128 100 132Q108 128 116 133Q119 150 100 162Q81 150 84 133Z", hc[0], 3.4) + L("M100 137V143", 2, hc[1]);
+    } }
+  };
+
+  // ---------- аксесуар на очах ----------
+  var GOLD = "#E2BE6A";
+  function ring(cx, cy, r, lens) {
+    return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + (lens || "#fff") + '" fill-opacity="' + (lens ? 1 : 0.14) + '" stroke="' + INK + '" stroke-width="5.4"/>' +
+      '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + GOLD + '" stroke-width="2.2"/>';
+  }
+  var ACC = {
+    none: { label: "Без аксесуара", draw: "" },
+    round: { label: "Круглі окуляри", draw: L("M57 93L46 89M143 93L154 89", 3.4) + L("M96 93Q100 89 104 93", 5.4) + L("M96 93Q100 89 104 93", 2.2, GOLD) +
+      ring(76, 95, 19) + ring(124, 95, 19) },
+    shades: { label: "Темні окуляри", draw: L("M57 86L46 85M143 86L154 85", 3.6) +
+      P("M55 80Q76 77 97 80Q98 96 94 103Q88 112 76 112Q62 112 57 100Q54 92 55 80Z", "#17181C", 3.6) + P("M145 80Q124 77 103 80Q102 96 106 103Q112 112 124 112Q138 112 143 100Q146 92 145 80Z", "#17181C", 3.6) +
+      L("M96 85Q100 82 104 85", 4.6) + L("M63 100L75 87M70 104L80 94M110 100L122 87M117 104L127 94", 2.4, "#6C7078") },
+    monocle: { label: "Монокль", draw: '<path d="M140 108Q150 124 144 152" fill="none" stroke="' + INK + '" stroke-width="5.6" stroke-linecap="round" stroke-dasharray="0.1 6.2"/>' +
+      '<path d="M140 108Q150 124 144 152" fill="none" stroke="' + GOLD + '" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="0.1 6.2"/>' +
+      ring(124, 95, 19) },
+    mask: { label: "Маска", draw: '<path d="M47 80Q74 67 100 79Q126 67 153 80Q157 99 149 111Q122 120 100 107Q78 120 51 111Q43 99 47 80Z' +
+      'M57 95Q58 78 77 78Q95 78 95 94Q93 111 77 111Q59 111 57 95ZM143 95Q142 78 123 78Q105 78 105 94Q107 111 123 111Q141 111 143 95Z" fill-rule="evenodd" fill="#1B1B20" stroke="' + INK + '" stroke-width="3.4" stroke-linejoin="round"/>' +
+      L("M54 83Q76 73 97 82M103 82Q124 73 146 83", 2, "#4A4B55") }
+  };
+
+  // ---------- волосся ----------
+  // front — шапка волосся поверх голови, shine — світлі пасма (другий відтінок), lines — темні лінії пасм.
+  // back — частина за головою й плечима, backLines — її пасма. clipBack: під капелюхом задня частина теж зрізається
+  // по лінії капелюха; backHat: інша задня частина під капелюхом (хвіст без маківки); mid: шар між тілом і головою
+  // (коса чи пасмо на плечі); extra — пучок за шапкою волосся.
+  var HAIR = {
+    bald: { label: "Без волосся" },
+    crop: { label: "Коротка",
+            front: "M41 84C33 62 36 36 54 20C70 6 100 0 124 6C150 12 166 40 159 84C157 74 154 68 150 62C147 52 141 46 132 44C112 54 88 54 70 46C60 50 53 57 50 64C46 70 43 77 41 84Z",
+            shine: "M60 30Q82 10 114 11Q88 17 70 36ZM126 14Q142 20 148 34Q138 24 126 14Z",
+            lines: "M70 46Q84 30 108 24M132 44Q138 36 136 26M50 64Q52 54 58 46" },
+    messy: { label: "Скуйовджена",
+             front: "M40 86C30 80 28 68 34 60C24 52 26 36 38 32C38 18 52 8 64 10C70 -2 88 -6 98 2C108 -8 128 -6 134 6C148 4 160 14 160 28C172 32 176 48 166 58C172 68 170 80 160 86C159 76 156 70 152 64C146 66 140 62 138 54C130 62 118 62 112 52C104 62 90 62 84 52C78 60 66 62 60 56C56 60 52 62 48 64C44 70 41 78 40 86Z",
+             shine: "M68 22Q82 8 96 14Q82 16 74 30ZM108 14Q122 6 134 16Q120 14 112 24ZM40 44Q44 36 52 34Q46 42 46 52Z",
+             lines: "M64 10Q70 20 66 32M98 2Q100 14 94 26M134 6Q130 18 134 30M84 52Q86 42 94 36M112 52Q112 42 120 36M138 54Q140 46 146 42M34 60Q42 60 46 54M166 58Q158 58 154 52" },
+    bob: { label: "Каре", back: "M38 70C32 100 32 130 40 152Q100 164 160 152C168 130 168 100 162 70C158 32 132 10 100 10C68 10 42 32 38 70Z",
+           backLines: "M42 118Q40 134 44 150M158 118Q160 134 156 150",
+           front: "M40 96C34 44 64 10 100 10C136 10 166 44 160 96C156 76 148 62 134 52C116 62 86 60 70 50C56 58 44 74 40 96Z",
+           shine: "M56 40Q74 18 102 14Q80 24 66 48ZM128 20Q146 30 152 50Q142 34 128 20Z",
+           lines: "M70 50Q84 32 106 22M134 52Q138 40 132 28" },
+    bun: { label: "Пучок", front: "M42 84C36 44 64 14 100 14C136 14 164 44 158 84C154 68 142 54 124 50C108 46 92 46 76 50C58 54 46 68 42 84Z",
+           extra: "M80 2a20 17 0 1 0 40 0a20 17 0 1 0 -40 0", extraLines: "M88 -4Q100 8 112 -4M92 8Q100 12 108 8",
+           shine: "M58 40Q74 22 96 18Q78 28 68 48ZM130 24Q144 32 150 46Q140 34 130 24Z",
+           lines: "M62 58Q70 36 92 24M138 58Q130 36 108 24M100 46V34" },
+    long: { label: "Довга", back: "M38 72C30 110 24 146 30 186Q100 202 170 186C176 146 170 110 162 72C158 30 134 8 100 8C66 8 42 30 38 72Z",
+            backLines: "M36 124Q31 150 37 178M48 140Q46 160 50 180M164 124Q169 150 163 178M152 140Q154 160 150 180",
+            front: "M42 92C36 40 64 10 100 10C136 10 164 40 158 92C154 70 142 54 122 46Q108 44 100 54Q92 44 78 46C58 54 46 70 42 92Z",
+            shine: "M54 44Q68 22 92 15Q74 28 64 52ZM132 22Q146 32 152 50Q142 36 132 22Z",
+            lines: "M100 54Q98 34 101 12M56 72Q62 54 78 46M144 72Q138 54 122 46" },
+    wavy: { label: "Хвиляста", clipBack: true,
+            back: "M40 58C26 64 20 82 28 92C18 100 16 116 26 126C18 138 22 154 34 160C36 172 50 178 62 172Q100 182 138 172C150 178 164 172 166 160C178 154 182 138 174 126C184 116 182 100 172 92C180 82 174 64 160 58C154 26 130 6 100 6C70 6 46 26 40 58Z",
+            backLines: "M28 92Q38 98 44 94M26 126Q38 130 44 124M34 160Q44 160 50 152M172 92Q162 98 156 94M174 126Q162 130 156 124M166 160Q156 160 150 152",
+            front: "M40 94C34 40 62 8 100 8C138 8 166 40 160 94C157 76 148 62 136 54C124 62 104 60 92 50C80 47 62 58 53 70C47 77 43 86 40 94Z",
+            shine: "M54 46Q68 22 94 15Q76 28 64 56ZM124 20Q144 28 152 50Q140 34 124 20Z",
+            lines: "M92 50Q100 32 122 24M136 54Q143 44 144 34M53 70Q58 54 70 44" },
+    ponytail: { label: "Хвіст", clipBack: true,
+            back: "M116 12C124 -12 156 -12 166 12C178 40 186 72 180 104C177 126 180 140 188 148C174 156 158 148 156 126C154 100 158 72 150 50L138 22Z",
+            backHat: "M148 56C162 62 178 82 180 104C177 126 180 140 188 148C174 156 158 148 156 126C154 104 156 84 146 64Z",
+            backLines: "M166 60Q172 90 168 122M172 110Q170 130 176 142",
+            front: "M42 84C36 44 64 15 100 15C136 15 164 44 158 84C153 64 138 51 100 49C62 51 47 64 42 84Z",
+            shine: "M58 40Q74 22 96 18Q78 28 68 46ZM130 24Q144 32 150 46Q140 34 130 24Z",
+            lines: "M66 49Q80 30 106 23M134 49Q126 33 112 25M100 49V40" },
+    braid: { label: "Коса", mid: function (hc) {
+              var s = "", i, y;
+              for (i = 3; i >= 0; i -= 1) { y = 124 + i * 14; s += P("M" + (141 - i) + " " + (y - 7) + "Q" + (150 - i) + " " + (y - 14) + " " + (159 - i) + " " + (y - 7) + "L" + (157 - i) + " " + (y + 7) + "Q" + (150 - i) + " " + (y + 14) + " " + (143 - i) + " " + (y + 7) + "Z", hc[0], 3.4) + L("M" + (145 - i) + " " + (y - 3) + "L" + (150 - i) + " " + (y + 3) + "L" + (155 - i) + " " + (y - 3), 2); }
+              return P("M141 178Q147 190 153 178L151 174H143Z", hc[0], 3) + s + P("M140 170H154V177H140Z", "#8E2430", 2.6);
+            },
+            front: "M40 96C35 42 64 9 100 9C136 9 165 42 160 96C158 78 150 63 137 52C112 45 86 52 69 63C55 71 45 83 40 96Z",
+            shine: "M54 48Q68 24 94 16Q76 30 66 58ZM126 20Q144 28 152 48Q140 34 126 20Z",
+            lines: "M137 52Q120 30 98 24M69 63Q80 44 104 36M151 70Q155 82 155 94" },
+    pixie: { label: "Піксі", front: "M42 84C34 50 50 18 90 10Q100 -1 108 9C142 12 164 42 158 84C155 72 151 63 145 57C130 58 108 52 93 41C85 54 67 62 53 64C48 70 44 76 42 84Z",
+            shine: "M54 44Q64 24 86 17Q72 30 64 52ZM122 16Q142 24 150 44Q138 30 122 16Z",
+            lines: "M93 41Q102 28 120 22M70 58Q78 42 92 31M145 57Q146 44 140 34M100 3Q98 10 104 16" },
+    bangs: { label: "Чубчик", clipBack: true,
+            back: "M38 72C34 104 34 134 40 160Q100 170 160 160C166 134 166 104 162 72C158 34 132 10 100 10C68 10 42 34 38 72Z",
+            backLines: "M43 124Q41 142 45 158M157 124Q159 142 155 158",
+            front: "M40 100C34 44 64 10 100 10C136 10 166 44 160 100C158 88 155 78 151 70Q100 79 49 70C45 78 42 88 40 100Z",
+            shine: "M56 40Q72 20 98 15Q78 26 66 50ZM128 20Q146 30 152 50Q142 34 128 20Z",
+            lines: "M66 72Q68 60 66 50M83 74Q85 60 83 46M100 75V46M117 74Q115 60 117 46M134 72Q132 60 134 50" },
+    // Ще три зачіски (18.11): кучері, два хвостики, довга на бік.
+    curls: { label: "Кучері", clipBack: true,
+            back: "M27 56a19 19 0 1 0 38 0a19 19 0 1 0 -38 0M17 84a19 19 0 1 0 38 0a19 19 0 1 0 -38 0M17 114a19 19 0 1 0 38 0a19 19 0 1 0 -38 0M25 142a19 19 0 1 0 38 0a19 19 0 1 0 -38 0M41 160a19 19 0 1 0 38 0a19 19 0 1 0 -38 0M135 56a19 19 0 1 0 38 0a19 19 0 1 0 -38 0M145 84a19 19 0 1 0 38 0a19 19 0 1 0 -38 0M145 114a19 19 0 1 0 38 0a19 19 0 1 0 -38 0M137 142a19 19 0 1 0 38 0a19 19 0 1 0 -38 0M121 160a19 19 0 1 0 38 0a19 19 0 1 0 -38 0M43 30a19 19 0 1 0 38 0a19 19 0 1 0 -38 0M65 14a19 19 0 1 0 38 0a19 19 0 1 0 -38 0M97 14a19 19 0 1 0 38 0a19 19 0 1 0 -38 0M119 30a19 19 0 1 0 38 0a19 19 0 1 0 -38 0M81 8a19 19 0 1 0 38 0a19 19 0 1 0 -38 0",
+            backLines: "M26 80q7 -7 14 0M24 112q7 -7 14 0M34 142q7 -7 14 0M160 80q7 -7 14 0M162 112q7 -7 14 0M152 142q7 -7 14 0",
+            front: "M42 92C38 44 66 14 100 14C134 14 162 44 158 92C155 80 150 72 142 66Q133 76 122 66Q111 77 100 66Q89 77 78 66Q67 76 58 66C50 72 45 82 42 92Z",
+            shine: "M56 44Q68 26 88 20Q74 32 66 50ZM126 22Q142 30 148 46Q138 34 126 22Z",
+            lines: "M58 44q7 -7 14 0M90 30q7 -7 14 0M126 40q7 -7 14 0M70 58q6 -6 12 0M118 58q6 -6 12 0" },
+    pigtails: { label: "Два хвостики", clipBack: true,
+            back: "M50 66C26 70 12 98 18 128C22 146 16 160 6 168C28 174 44 158 46 136C48 116 52 96 60 80ZM150 66C174 70 188 98 182 128C178 146 184 160 194 168C172 174 156 158 154 136C152 116 148 96 140 80Z",
+            backLines: "M30 96Q24 120 28 146M170 96Q176 120 172 146",
+            front: "M42 86C36 44 64 14 100 14C136 14 164 44 158 86C152 66 136 53 104 51Q100 42 96 51C64 53 48 66 42 86Z",
+            shine: "M58 40Q74 22 94 18Q78 28 68 46ZM130 24Q144 32 150 46Q140 34 130 24Z",
+            lines: "M100 43V22M70 52Q80 33 96 25M130 52Q120 33 104 25" },
+    sidelong: { label: "Довга на бік", clipBack: true,
+            back: "M38 72C32 112 28 146 36 178Q100 196 168 186C176 150 170 110 162 72C158 30 134 8 100 8C66 8 42 30 38 72Z",
+            backLines: "M40 122Q35 148 41 172",
+            mid: function (hc) {
+              return P("M146 98C156 124 160 160 151 196Q162 208 174 196C182 164 176 128 161 94Z", hc[0], 3.4) + L("M158 122Q165 158 161 192", 2.2);
+            },
+            front: "M40 98C34 42 64 10 100 10C136 10 164 40 160 90C151 67 133 52 108 48C90 50 66 62 52 78C46 84 42 91 40 98Z",
+            shine: "M52 50Q66 24 92 16Q74 30 64 58ZM126 20Q144 28 152 48Q140 34 126 20Z",
+            lines: "M52 78Q74 52 110 40M108 48Q128 38 146 42" },
+    // чоловічі зачіски (19.11) — лише в кінець
+    slick: { label: "Зачесане назад",
+            front: "M42 80C36 48 56 16 100 13C144 16 164 48 158 80C154 66 148 58 140 53Q100 42 60 53C52 58 46 66 42 80Z",
+            shine: "M58 38Q76 18 104 15Q82 22 68 44ZM128 20Q144 28 150 44Q140 32 128 20Z",
+            lines: "M64 50Q78 26 104 18M84 46Q96 24 122 20M106 45Q118 26 138 28M126 48Q138 36 148 42" },
+    sidepart: { label: "Проділ збоку",
+            front: "M41 86C34 50 56 14 98 12C140 12 166 44 159 84C155 70 150 62 142 56C124 58 100 52 84 40C76 50 62 56 52 62C47 68 43 76 41 86Z",
+            shine: "M92 18Q118 12 140 26Q118 20 98 26ZM52 46Q58 34 70 28Q62 38 58 52Z",
+            lines: "M84 40Q81 26 86 13M86 40Q106 24 138 30M84 42Q72 52 56 58" },
+    quiff: { label: "Кок",
+            front: "M42 82C36 54 50 30 70 22C76 2 100 -10 124 -3C142 3 148 18 141 28C157 38 163 58 158 82C154 70 148 62 140 56C122 56 104 52 92 44C80 52 64 56 52 62C47 68 44 74 42 82Z",
+            shine: "M90 6Q106 -4 124 2Q106 2 96 14ZM56 50Q60 38 70 32Q64 42 62 54Z",
+            lines: "M82 22Q98 2 124 0M92 44Q100 24 122 12M70 22Q76 34 72 46M141 28Q132 34 120 34" },
+    buzz: { label: "Їжачок",
+            front: "M43 76C38 42 62 15 100 15C138 15 162 42 157 76C153 66 146 59 138 56Q100 49 62 56C54 59 47 66 43 76Z",
+            shine: "M66 28Q82 18 100 18Q84 24 74 34Z",
+            lines: "M62 38l3 -4M78 30l2 -4M100 27v-4M122 30l-2 -4M138 38l-3 -4M70 48l2 -3M88 42l1 -3M112 42l-1 -3M130 48l-2 -3" }
+  };
+
+  // ---------- капелюхи ----------
+  var HAT = {
+    none: { label: "Без капелюха", draw: "" },
+    fedora: { label: "Федора", draw: P("M18 48C36 32 164 32 182 48C164 62 36 62 18 48Z", "#2B2D33") +
+      P("M52 46C50 12 70 -10 100 -10S150 12 148 46C118 53 82 53 52 46Z", "#3A3D45") +
+      P("M52 32C82 39 118 39 148 32V44C118 51 82 51 52 44Z", "#E2BE6A", 3) + L("M84 -2Q100 10 116 -2", 3, "#1E2026") },
+    cap: { label: "Кашкет", draw: P("M34 60C32 18 64 -6 102 -6C140 -6 166 16 164 46L180 56C154 68 64 70 34 60Z", "#575153") +
+      L("M100 -4V62M66 4Q70 34 62 62M136 4Q134 34 140 60", 2.6, "#38333A") + P("M97 -8a5 5 0 1 0 10 0a5 5 0 1 0 -10 0", "#38333A", 2) },
+    beret: { label: "Берет", draw: P("M38 54C36 26 68 6 106 6C142 6 168 22 166 42C152 58 58 62 38 54Z", "#7A1F2B") +
+      L("M48 52Q100 44 160 44", 3, "#4E141D") + P("M100 2l4 -8 4 8z", "#4E141D", 2.4) },
+    tophat: { label: "Циліндр", draw: P("M20 48C40 34 160 34 180 48C160 62 40 62 20 48Z", "#1D1E23") +
+      P("M56 46L50 -11C80 -15 120 -15 150 -11L144 46C116 52 84 52 56 46Z", "#2B2C33") +
+      P("M54 27C84 33 116 33 146 27L144 46C116 52 84 52 56 46Z", "#8E2430", 3) + L("M62 -3Q64 10 64 20", 2.6, "#4A4C56") },
+    bowler: { label: "Котелок", draw: P("M26 50C28 39 44 45 54 45H146C156 45 172 39 174 50C160 63 40 63 26 50Z", "#1D1E23") +
+      P("M52 46C48 10 70 -8 100 -8S152 10 148 46C118 52 82 52 52 46Z", "#2B2C33") +
+      P("M52 35C82 41 118 41 148 35V46C118 52 82 52 52 46Z", "#141519", 3) + L("M68 6Q62 16 62 26", 2.6, "#4A4C56") }
+  };
+
+  // ---------- тло ----------
+  var BG = {
+    none: { label: "Без тла", draw: function () { return ""; } },
+    night: { label: "Ніч", draw: function () { var g = id("g"); return '<defs><radialGradient id="' + g + '" cx="50%" cy="35%" r="75%"><stop offset="0" stop-color="#2A303C"/><stop offset="1" stop-color="#12151B"/></radialGradient></defs><rect x="0" y="-16" width="200" height="202" fill="url(#' + g + ')"/>'; } },
+    city: { label: "Місто", draw: function () {
+      return '<rect x="0" y="-16" width="200" height="202" fill="#121A2B"/><circle cx="160" cy="14" r="14" fill="#E9E1C8" opacity=".85"/>' +
+        '<path d="M0 110h22v-40h18v24h16v-52h22v38h14v-22h20v44h16v-30h20v18h18v-10h34V186H0z" fill="#0B101C"/>' +
+        '<g fill="#E2BE6A" opacity=".7"><rect x="64" y="58" width="4" height="5"/><rect x="28" y="84" width="4" height="5"/><rect x="146" y="92" width="4" height="5"/><rect x="176" y="104" width="4" height="5"/></g>';
+    } },
+    curtain: { label: "Завіса", draw: function () {
+      return '<rect x="0" y="-16" width="200" height="202" fill="#4A1018"/><g fill="#6E1A24"><path d="M0 -16h18c-6 70 6 140 0 202H0z"/><path d="M38 -16h20c-8 70 8 140 0 202H38z"/><path d="M80 -16h20c-8 70 8 140 0 202H80z"/><path d="M122 -16h20c-8 70 8 140 0 202h-20z"/><path d="M164 -16h20c-8 70 8 140 0 202h-20z"/></g><rect x="0" y="-16" width="200" height="12" fill="#C9A24E"/>';
+    } },
+    gold: { label: "Золото", draw: function () { var g = id("g"); return '<defs><radialGradient id="' + g + '" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#F3D58E"/><stop offset=".55" stop-color="#B8923F"/><stop offset="1" stop-color="#5E4718"/></radialGradient></defs><rect x="0" y="-16" width="200" height="202" fill="url(#' + g + ')"/>'; } },
+    teal: { label: "Смарагд", draw: function () { return '<rect x="0" y="-16" width="200" height="202" fill="#1F4A47"/>'; } },
+    rain: { label: "Дощ", draw: function () {
+      var s = "", i;
+      for (i = 0; i < 26; i += 1) s += "M" + ((i * 47) % 215 - 4) + " " + ((i * 71) % 190 - 16) + "l-5 15";
+      return '<rect x="0" y="-16" width="200" height="202" fill="#1C2532"/><path d="M0 150Q100 132 200 150V186H0Z" fill="#141B26"/>' +
+        '<path d="' + s + '" fill="none" stroke="#8FA6C2" stroke-width="2" stroke-linecap="round" opacity=".55"/>';
+    } },
+    moon: { label: "Місяць", draw: function () {
+      return '<rect x="0" y="-16" width="200" height="202" fill="#151C36"/><circle cx="30" cy="16" r="21" fill="#EFE7C6"/>' +
+        '<g fill="#D3C9A2"><circle cx="23" cy="10" r="4"/><circle cx="37" cy="22" r="5"/><circle cx="26" cy="27" r="2.4"/></g>' +
+        '<g fill="#E9E1C8" opacity=".8"><circle cx="78" cy="-6" r="1.4"/><circle cx="176" cy="4" r="1.6"/><circle cx="188" cy="46" r="1.2"/><circle cx="8" cy="62" r="1.2"/><circle cx="150" cy="-8" r="1.2"/></g>' +
+        '<path d="M0 118L20 100L40 118V108H50V94H58V108H70L96 88L122 108H140V92H150V110H164L184 96L200 108V186H0Z" fill="#0A0E1B"/>' +
+        '<g fill="#E2BE6A" opacity=".75"><rect x="14" y="128" width="5" height="6"/><rect x="170" y="124" width="5" height="6"/><rect x="186" y="140" width="5" height="6"/></g>';
+    } },
+    // Нижче — тла з предметами: усе цікаве стоїть у бічних смугах і вгорі, бо середину закриває персонаж.
+    street: { label: "Вулиця", draw: function () {
+      return '<rect x="0" y="-16" width="200" height="202" fill="#1B2030"/>' +
+        '<path d="M146 44h54V186h-54z" fill="#121623"/><path d="M146 44h54v7h-54z" fill="#0C0F18"/>' +
+        '<g fill="#E2BE6A" opacity=".8"><rect x="168" y="64" width="9" height="12"/><rect x="184" y="98" width="9" height="12"/></g>' +
+        '<g fill="#232A3C"><rect x="184" y="64" width="9" height="12"/><rect x="168" y="98" width="9" height="12"/><rect x="168" y="130" width="9" height="12"/></g>' +
+        '<path d="M0 136H200V186H0Z" fill="#10131C"/><path d="M0 136H200M0 148H40M160 148H200M12 136v12M30 136v12M172 136v12M190 136v12" fill="none" stroke="#2A3145" stroke-width="2"/>' +
+        '<circle cx="24" cy="26" r="34" fill="#F3D58E" opacity=".1"/><circle cx="24" cy="26" r="20" fill="#F3D58E" opacity=".16"/>' +
+        '<path d="M21 38h6V138h-6zM14 138h20v6H14z" fill="#07090E"/><path d="M12 14h24l-5 -9H17z" fill="#07090E"/>' +
+        '<path d="M14 14h20l-4 24H18z" fill="#F3D58E"/><path d="M24 14v24" fill="none" stroke="#07090E" stroke-width="2"/>';
+    } },
+    bar: { label: "Бар", draw: function () {
+      var bottle = function (x, y, c) { return '<path d="M' + x + " " + y + 'h9v-15l-2.5 -5v-8h-4v8l-2.5 5z" fill="' + c + '"/>'; };
+      var lamp = function (x) {
+        return '<path d="M' + (x - 11) + " 12h22l15 70H" + (x - 26) + 'z" fill="#F3D58E" opacity=".1"/>' +
+          '<path d="M' + x + ' -16V0" fill="none" stroke="#120B09" stroke-width="2.4"/><path d="M' + (x - 12) + " 12L" + (x - 5) + ' -1h10l7 13z" fill="#C9A24E"/>' +
+          '<path d="M' + (x - 5) + ' 12a5 4 0 0 0 10 0z" fill="#F8E7B4"/>';
+      };
+      return '<rect x="0" y="-16" width="200" height="202" fill="#2B1C18"/><path d="M0 -16H200V30H0Z" fill="#33221C"/>' +
+        '<g fill="#150D0B"><rect x="0" y="74" width="46" height="5"/><rect x="154" y="74" width="46" height="5"/><rect x="0" y="126" width="40" height="5"/><rect x="160" y="126" width="40" height="5"/></g>' +
+        bottle(4, 74, "#5E7A4A") + bottle(17, 74, "#B8923F") + bottle(30, 74, "#7A1F2B") + bottle(160, 74, "#B8923F") + bottle(173, 74, "#5F86A0") + bottle(186, 74, "#5E7A4A") +
+        bottle(6, 126, "#7A1F2B") + bottle(21, 126, "#5F86A0") + bottle(168, 126, "#5E7A4A") + bottle(183, 126, "#B8923F") +
+        lamp(26) + lamp(174);
+    } },
+    neon: { label: "Неон", draw: function () {
+      var s = "", y, x, i, r = "";
+      for (y = -4; y < 186; y += 16) { s += "M0 " + y + "H200"; for (x = ((y + 4) / 16 % 2 ? 12 : 36); x < 200; x += 48) s += "M" + x + " " + y + "v16"; }
+      for (i = 0; i < 12; i += 1) r += "M" + ((i * 53) % 205) + " " + ((i * 67) % 180 - 16) + "l-4 13";
+      var glass = "M156 4h36l-18 22zM174 26v20M163 46h22", arrow = "M24 0v42M10 28l14 16 14 -16";
+      return '<rect x="0" y="-16" width="200" height="202" fill="#1A1328"/><path d="' + s + '" fill="none" stroke="#2B2140" stroke-width="1.6"/>' +
+        '<circle cx="174" cy="24" r="40" fill="#FF5FA2" opacity=".1"/><circle cx="24" cy="22" r="36" fill="#4FE0D0" opacity=".08"/>' +
+        '<path d="' + glass + '" fill="none" stroke="#FF5FA2" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity=".25"/>' +
+        '<path d="' + glass + '" fill="none" stroke="#FF8DBD" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<path d="' + arrow + '" fill="none" stroke="#4FE0D0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity=".22"/>' +
+        '<path d="' + arrow + '" fill="none" stroke="#8FF0E4" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<path d="' + r + '" fill="none" stroke="#B9A8E0" stroke-width="1.8" stroke-linecap="round" opacity=".4"/>';
+    } },
+    fog: { label: "Туман", draw: function () {
+      return '<rect x="0" y="-16" width="200" height="202" fill="#3C4857"/><circle cx="164" cy="14" r="15" fill="#DCE1E4" opacity=".45"/>' +
+        '<path d="M0 132H200V186H0Z" fill="#2F3A47"/>' +
+        '<path d="M0 94H200V103H0ZM12 52h13v88H12zM175 52h13v88h-13z" fill="#28313D"/>' +
+        '<path d="M18 54L-10 80M18 54L70 94M182 54L210 80M182 54L130 94M4 68V94M32 65V94M44 74V94M56 83V94M196 68V94M168 65V94M156 74V94M144 83V94" fill="none" stroke="#28313D" stroke-width="2"/>' +
+        '<g fill="#CBD3DA"><ellipse cx="30" cy="120" rx="74" ry="11" opacity=".2"/><ellipse cx="176" cy="110" rx="62" ry="9" opacity=".2"/>' +
+        '<ellipse cx="100" cy="142" rx="130" ry="13" opacity=".16"/><ellipse cx="20" cy="38" rx="56" ry="8" opacity=".1"/><ellipse cx="186" cy="52" rx="50" ry="7" opacity=".1"/></g>';
+    } },
+    snow: { label: "Сніг", draw: function () {
+      var s = "", i;
+      for (i = 0; i < 30; i += 1) s += '<circle cx="' + ((i * 59) % 203) + '" cy="' + ((i * 83) % 150 - 14) + '" r="' + (1.3 + (i % 3) * 0.6) + '"/>';
+      return '<rect x="0" y="-16" width="200" height="202" fill="#25314C"/>' +
+        '<path d="M0 124L24 100L50 124V186H0ZM150 126L176 102L200 124V186H150ZM34 96h9v20h-9zM160 98h9v20h-9z" fill="#111828"/>' +
+        '<path d="M-2 126L24 100L52 126M148 128L176 102L202 126M33 96h11M159 98h11" fill="none" stroke="#E9EEF5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<g fill="#E2BE6A" opacity=".8"><rect x="18" y="126" width="7" height="8"/><rect x="178" y="128" width="7" height="8"/></g>' +
+        '<g fill="#F2F5FA" opacity=".85">' + s + "</g>";
+    } },
+    jazz: { label: "Джаз", draw: function () {
+      return '<rect x="0" y="-16" width="200" height="202" fill="#1C1217"/>' +
+        '<path d="M150 -16h44L130 186H-20Z" fill="#F3D58E" opacity=".13"/><path d="M162 -16h22L96 186H20Z" fill="#F3D58E" opacity=".1"/>' +
+        '<path d="M0 -16H200V-6Q175 6 150 -6Q125 6 100 -6Q75 6 50 -6Q25 6 0 -6Z" fill="#6E1A24"/><path d="M0 -6Q25 6 50 -6Q75 6 100 -6Q125 6 150 -6Q175 6 200 -6" fill="none" stroke="#C9A24E" stroke-width="2"/>' +
+        '<path d="M22 118V186" fill="none" stroke="#5A5E66" stroke-width="4"/><path d="M14 116h16v7H14z" fill="#3A3D45"/>' +
+        '<path d="M12 84Q12 74 22 74T32 84V110Q32 116 22 116T12 110Z" fill="#B9BEC6"/>' +
+        '<path d="M12 86H32M12 94H32M12 102H32M12 110H32M22 76V116" fill="none" stroke="#5A5E66" stroke-width="1.8"/>' +
+        '<g fill="#E2BE6A" opacity=".7"><circle cx="182" cy="70" r="2"/><circle cx="170" cy="100" r="1.5"/><circle cx="190" cy="118" r="1.8"/></g>';
+    } }
+  };
+
+  var DEFAULT = { face: "angular", body: "broad", skin: "warm", eyes: "m", expr: "calm", hair: "crop", hairColor: "brown", hat: "none", outfit: "suit", bg: "night", beard: "none", acc: "none" };
+
+  function pick(map, key, def) { return Object.prototype.hasOwnProperty.call(map, key) ? key : def; }
+
+  // жіночий силует під одягом: без контурів — лише м'яка тінь під грудьми й світліша опуклість зверху, у межах тіла
+  function bust(b) {
+    var g = id("g"), y = b.ny + 42;
+    return '<defs><radialGradient id="' + g + '" cx="50%" cy="40%" r="55%"><stop offset="0" stop-color="#fff" stop-opacity=".11"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>' +
+      clipTo(b, '<ellipse cx="100" cy="' + (y - 6) + '" rx="46" ry="20" fill="url(#' + g + ')"/>' +
+        F("M58 " + y + "Q78 " + (y + 22) + " 100 " + (y + 9) + "Q122 " + (y + 22) + " 142 " + y + "Q122 " + (y + 13) + " 100 " + (y + 3) + "Q78 " + (y + 13) + " 58 " + y + "Z", "#000", 0.3) +
+        F("M100 " + (y + 4) + "Q97 " + (y - 6) + " 99 " + (y - 14) + "Q103 " + (y - 6) + " 100 " + (y + 4) + "Z", "#000", 0.16));
+  }
+
+  function render(look) {
+    look = look || {};
+    var o = {};
+    o.face = pick(FACE, look.face, DEFAULT.face); o.body = pick(BODY, look.body, DEFAULT.body);
+    o.skin = pick(SKIN, look.skin, DEFAULT.skin); o.eyes = pick(EYES, look.eyes, DEFAULT.eyes);
+    o.expr = pick(EXPR, look.expr, DEFAULT.expr); o.hair = pick(HAIR, look.hair, DEFAULT.hair);
+    o.hairColor = pick(HAIR_COLOR, look.hairColor, DEFAULT.hairColor); o.hat = pick(HAT, look.hat, DEFAULT.hat);
+    o.outfit = pick(OUTFIT, look.outfit, DEFAULT.outfit); o.bg = pick(BG, look.bg, DEFAULT.bg);
+    o.beard = pick(BEARD, look.beard, DEFAULT.beard); o.acc = pick(ACC, look.acc, DEFAULT.acc);
+    var sk = SKIN[o.skin].c, hc = HAIR_COLOR[o.hairColor].c, h = HAIR[o.hair], b = BODY[o.body], fit = OUTFIT[o.outfit];
+    var headD = FACE[o.face].d, hatOn = o.hat !== "none";
+
+    var ear = function (s) {
+      var x = function (v) { return s === 1 ? v : 200 - v; };
+      return P("M" + x(50) + " 86C" + x(38) + " 78 " + x(29) + " 90 " + x(35) + " 104C" + x(38) + " 114 " + x(45) + " 120 " + x(53) + " 116", sk[0]) +
+        L("M" + x(46) + " 92C" + x(39) + " 93 " + x(38) + " 103 " + x(43) + " 108", 2.4, sk[1]);
+    };
+    var hc1 = id("h"), hc2 = id("c");
+    var head = ear(1) + ear(-1) + P(headD, sk[0]) +
+      '<clipPath id="' + hc2 + '"><path d="' + headD + '"/></clipPath>' +
+      '<g clip-path="url(#' + hc2 + ')">' + F("M150 40C160 80 154 124 120 156H200V40Z", sk[1], 0.5) + "</g>";   // м'яка тінь праворуч
+    var nshade = F("M84 138H116V" + (b.ny - 8) + "Q100 " + (b.ny + 2) + " 84 " + (b.ny - 8) + "Z", sk[1], 0.8);   // тінь від підборіддя
+    var neck = P("M84 128V" + (b.ny - 2) + "Q84 " + (b.ny + 8) + " 100 " + (b.ny + 8) + "Q116 " + (b.ny + 8) + " 116 " + (b.ny - 2) + "V128Z", sk[0]) + nshade;
+    var fem = look.sex === "f" || (look.sex !== "m" && o.eyes === "f");   // стать; старий образ без статі — за очима
+    var body = fit.skinNeck ? P(b.torso, sk[0]) + nshade + fit.draw(b, sk, fem) :
+      P(b.d, fit.coat) + (fem ? bust(b) : "") + fit.draw(b, sk, fem, neck);
+    var bd = BEARD[o.beard];
+    if (bd.under) head += '<g clip-path="url(#' + hc2 + ')">' + bd.under(hc) + "</g>" + (bd.edge ? L(headD) : "");   // борода — в межах обличчя, контур голови поверх
+    var parts = EXPR[o.expr].draw(o.eyes === "f").split("SKIN").join(sk[0]).split("SHADE").join(sk[1]).split("LIP").join(LIP[o.skin]).split("MOUTH");
+    var face = parts[0] + (bd.shift ? '<g transform="translate(0 ' + bd.shift + ')">' + parts[1] + "</g>" : parts[1]) +
+      (bd.over ? bd.over(hc) : "") + ACC[o.acc].draw;
+    var back = hatOn && h.backHat ? h.backHat : h.back;
+    back = back ? P(back, hc[0]) + (h.backLines ? L(h.backLines, 2.4, INK) : "") : "";
+    if (back && hatOn && h.clipBack) back = '<g clip-path="url(#' + hc1 + ')">' + back + "</g>";
+    var front = "";
+    if (h.front) front = (h.extra ? P(h.extra, hc[0]) + (h.extraLines ? L(h.extraLines, 2.4, INK) : "") : "") + P(h.front, hc[0]) +
+      (h.shine ? F(h.shine, hc[1]) : "") + L(h.lines, 2.4, INK);
+    if (front && hatOn) front = '<g clip-path="url(#' + hc1 + ')">' + front + "</g>";   // під капелюхом лишаються бічні пасма
+    return '<svg viewBox="0 -16 200 202" xmlns="http://www.w3.org/2000/svg">' +
+      '<defs><clipPath id="' + hc1 + '"><rect x="-20" y="48" width="240" height="200"/></clipPath></defs>' +
+      BG[o.bg].draw() + '<g transform="translate(15 -2) scale(0.85)">' +   // погруддя: видно плечі й груди
+      back + body + (h.mid ? h.mid(hc) : "") + head + face + front + HAT[o.hat].draw + "</g></svg>";
+  }
+
+  function list(map) { return Object.keys(map).map(function (k) { return { key: k, label: map[k].label }; }); }
+  var CATALOG = {
+    face: { label: "Обличчя", items: list(FACE) }, body: { label: "Тіло", items: list(BODY) },
+    skin: { label: "Шкіра", items: list(SKIN), colors: Object.keys(SKIN).map(function (k) { return SKIN[k].c[0]; }) },
+    eyes: { label: "Очі", items: list(EYES) }, hair: { label: "Зачіска", items: list(HAIR) },
+    hairColor: { label: "Колір волосся", items: list(HAIR_COLOR), colors: Object.keys(HAIR_COLOR).map(function (k) { return HAIR_COLOR[k].c[0]; }) },
+    hat: { label: "Капелюх", items: list(HAT) }, outfit: { label: "Одяг", items: list(OUTFIT) }, bg: { label: "Тло", items: list(BG) },
+    expr: { label: "Вираз", items: list(EXPR) },
+    beard: { label: "Борода", items: list(BEARD) }, acc: { label: "Аксесуар", items: list(ACC) }
+  };
+
+  root.TTChar = { render: render, CATALOG: CATALOG, DEFAULT: DEFAULT };
+})(typeof window !== "undefined" ? window : this);
+/*TTCHAR-END*/
+    return window.TTChar;
+  })();
+
+  var ME = "/api/town/me", LOOK3 = "/api/town/look3", FRAME = "/api/town/frame", SHOP = "/api/town/shop";
+  var PLAYER = "/api/town/player", ABOUT = "/api/town/about";
+  var BIO_MAX = 140;   // те саме, що timetown_core.town.BIO_MAX (сервер однаково обріже)
+  // аватарка Telegram: лише https з t.me чи CDN Telegram (як перевіряє сервер, town_window.PHOTO_RE)
+  var PHOTO_RE = /^https:\/\/(t\.me|([a-z0-9-]+\.)*(telegram\.org|telesco\.pe|cdn-telegram\.org))\/[\w\-.\/%~+=&?]*$/i;
+  var TABS = [["profile", "Профіль", "👤"], ["wardrobe", "Гардероб", "👔"], ["stash", "Склад", "🎒"]];
+  var WSUBS = [["look", "Персонаж"], ["frames", "Рамки"], ["levels", "Рівні"]];
+  var L3_ORDER = ["face", "body", "skin", "eyes", "hair", "beard", "hat", "acc", "outfit", "bg", "expr"];
+  var L3_COLOR = { skin: "skin", hair: "hairColor" };   // де кольори обирають кружечками
+  var NO_FRAME = { i: 0, key: "none", name: "Без рамки", color: "#2A2F3A", level: 0, hint: "доступна завжди", outline: "", ach: false };
+  var THEME = { bg: "bg_color", text: "text_color", muted: "hint_color", card: "secondary_bg_color", inset: "bg_color",
+    line: "section_separator_color", gold: "button_color", gold2: "link_color", ink: "button_text_color", soft: "subtitle_text_color" };
+  var defaults = {};
+
+  function tgApp() { return (window.Telegram && window.Telegram.WebApp) || null; }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function num(n) { return String(Number(n) || 0).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
+  function hex(v, fallback) { return typeof v === "string" && /^#[0-9a-f]{3,8}$/i.test(v) ? v : fallback; }
+  function plural(n, one, few, many) { var a = Math.abs(n) % 100, b = a % 10; return a > 10 && a < 20 ? many : b === 1 ? one : b > 1 && b < 5 ? few : many; }
+  function haptic(kind) {
+    try { var h = tgApp() && tgApp().HapticFeedback; if (h) { if (kind) h.notificationOccurred(kind); else h.selectionChanged(); } } catch (e) {}
+  }
+  function merge(a, b) { var o = {}, k; for (k in a) o[k] = a[k]; for (k in b || {}) o[k] = b[k]; return o; }
+  function initData(opts) {
+    if (typeof opts.initData === "string" && opts.initData) return opts.initData;
+    var tg = tgApp();
+    if (tg && tg.initData) return tg.initData;
+    try { return new URLSearchParams(location.hash.replace(/^#/, "")).get("tgWebAppData") || ""; } catch (e) { return ""; }
+  }
+  function poster(opts) {
+    if (typeof opts.post === "function") return function (path, data) {
+      try { return Promise.resolve(opts.post(path, data || {})).catch(function () { return null; }); } catch (e) { return Promise.resolve(null); }
+    };
+    // лише та сама адреса, що й сторінка стола: підпис гравця не має піти на чужий сервер
+    var base = String(opts.base || "").replace(/\/+$/, "");
+    if (base && (base.charAt(0) !== "/" || base.charAt(1) === "/" || base.indexOf("\\") >= 0)) base = "";
+    return function (path, data) {
+      var body = merge(data, { initData: initData(opts) });
+      return fetch(base + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+        .then(function (r) { return r.json().then(function (j) { j._status = r.status; return j; }); })
+        .catch(function () { return null; });
+    };
+  }
+  // «Підтримати»: лише посилання на бота в Telegram (оплата зірками — в чаті з ботом, не у вікні)
+  function photoUrl(v) { return typeof v === "string" && v.length <= 512 && PHOTO_RE.test(v) ? v : ""; }
+  function call(v, arg) { if (typeof v !== "function") return v; try { return v(arg); } catch (e) { return null; } }
+  function pairs(list, most) {   // [[підпис, значення]] від сервера чи сторінки: лише рядки й числа
+    return (Array.isArray(list) ? list : []).filter(function (p) {
+      return Array.isArray(p) && p.length === 2 && (typeof p[0] === "string" || typeof p[0] === "number") && (typeof p[1] === "string" || typeof p[1] === "number");
+    }).slice(0, most);
+  }
+  function supportUrl(v) { return typeof v === "string" && /^https:\/\/t\.me\/[A-Za-z0-9_]{3,40}(\?start=[A-Za-z0-9_-]{1,64})?$/.test(v) ? v : ""; }
+  function applyTheme(el, theme) {
+    // За замовчуванням — нічна палітра Time Town (вона не залежить від світлої чи темної теми Telegram, тож текст
+    // завжди читається). "telegram" — кольори з themeParams; об'єкт — свої значення змінних (--ttp-<назва>).
+    var src = null, k, v;
+    if (theme === "telegram") {
+      var tp = (tgApp() && tgApp().themeParams) || {};
+      src = {};
+      for (k in THEME) if (tp[THEME[k]]) src[k] = tp[THEME[k]];
+    } else if (theme && typeof theme === "object") src = theme;
+    if (!src) return;
+    for (k in src) {
+      v = String(src[k]);
+      if (/^[a-z0-9]{1,12}$/i.test(k) && /^#[0-9a-f]{3,8}$/i.test(v)) el.style.setProperty("--ttp-" + k, v);
+    }
+  }
+
+  // ---------- один вбудований блок ----------
+  function mount(container, options) {
+    var opts = merge(defaults, options);
+    if (typeof container === "string") container = document.querySelector(container);
+    if (!container) return null;
+    var post = poster(opts);
+    var root = document.createElement("div");
+    // чужий профіль: лише ціле додатне uid (що саме показати — вирішує сервер, і лише публічне)
+    var pub = typeof opts.player === "number" && opts.player > 0 && Math.floor(opts.player) === opts.player ? opts.player : 0;
+    var wide = opts.wide === true || (opts.wide !== false && !!(container.closest && container.closest(".tts-2col")));
+    root.className = "ttp" + (wide ? " ttp-2col" : "") + (pub ? " ttp-public" : "");
+    applyTheme(root, opts.theme);
+    container.appendChild(root);
+
+    var D = null, L3R = { fields: [], items: [] }, L3ITEMS = [], FRAMES = [NO_FRAME], LEVELS = null, LOOK = null, alive = true, toastTimer = 0;
+    var showMoney = opts.money !== false, donate = supportUrl(opts.support), inGame = opts.inGame;
+    // solo — стіл показує розділи своїми вкладками (opts.section): перемикачів зверху немає, розділ міняє view.show()
+    var solo = pub ? true : isTab(opts.section === "stock" ? "stash" : opts.section);
+    var state = { tab: pub ? "profile" : tabName(solo ? opts.section : opts.tab), wsub: "look", pick: "", l3: null, l3cat: "face", busy: false,
+      showChar: false, photoBad: false, editBio: false, bioDraft: "" };
+
+    function isTab(t) { return TABS.some(function (x) { return x[0] === t; }); }
+    function tabName(t) { if (t === "stock") t = "stash"; return isTab(t) ? t : "profile"; }
+    function coinList() { return (D && Array.isArray(D.coins) ? D.coins : []).filter(function (c) { return c && typeof c === "object"; }); }
+    function itemList() { return (D && Array.isArray(D.items) ? D.items : []).filter(function (c) { return c && typeof c === "object"; }); }
+    function changed() { if (typeof opts.onChange === "function" && D) { try { opts.onChange(merge(D.me, { coins: coinList().map(function (c) { return merge(c); }) })); } catch (e) {} } }
+
+    function toast(text) {
+      clearTimeout(toastTimer);
+      var el = root.querySelector(".ttp-toast");
+      if (!el) { el = document.createElement("div"); el.className = "ttp-toast"; el.setAttribute("role", "status"); root.appendChild(el); }
+      el.textContent = text;
+      toastTimer = setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 3200);
+    }
+    function gate(em, title, text, retry) {
+      root.innerHTML = '<div class="ttp-gate"><div class="ttp-em" aria-hidden="true">' + em + '</div><div class="ttp-h1">' + esc(title) + '</div><p>' + esc(text) + '</p>' +
+        (retry ? '<button class="ttp-btn ttp-primary" data-ttp-retry="1">Спробувати ще раз</button>' : "") + '</div>';
+    }
+
+    var loadSeq = 0;   // відповідь, що прийшла пізніше за новішу (напр. після купівлі), відкидаємо
+    function load(silent) {
+      if (!silent || !D) gate("🌙", "Заходимо в місто…", "Ще мить.");
+      var seq = ++loadSeq;
+      post(pub ? PLAYER : ME, pub ? { uid: pub } : {}).then(function (res) {
+        if (!alive || seq !== loadSeq) return;
+        if (silent && D && (!res || !res.ok || !res.me)) return;   // тихе оновлення не вдалося — лишаємо те, що вже показано
+        if (!res) return gate("📡", "Немає зв’язку", "Не вдалося дістатися до Time Town. Перевір інтернет і спробуй ще раз.", true);
+        if (res._status === 401) return gate("🔑", "Відкрий вікно з бота", "Підпис Telegram не підійшов або застарів. Закрий вікно й відкрий його кнопкою в боті ще раз.");
+        if (pub && res.ok === false && res._status !== 503) return gate("🔍", "Гравця не знайдено", res.text || res.error || "Такого гравця в Time Town немає.");
+        if (!res.ok || !res.me) return gate("🌫", "Місто ще спить", res.error || "Не вдалося завантажити профіль. Спробуй трохи пізніше.", true);
+        D = res;
+        var R = res.rules || {};
+        L3R = R.fields && R.items ? R : L3R;
+        L3ITEMS = L3R.items.map(function (w, i) { return { i: i, field: w[0], value: w[1], how: w[2], n: w[3], hint: w[4], game: w[5], key: w[6], name: w[7] }; });
+        if (Array.isArray(R.frames) && R.frames.length) FRAMES = R.frames.map(function (f, i) {
+          return { i: i, key: String(f[0]), name: String(f[1]), color: hex(f[2], NO_FRAME.color), level: Number(f[3]) || 0, hint: String(f[4] || ""), outline: hex(f[5], ""), ach: !!f[6] };
+        });
+        LEVELS = R.levels && Array.isArray(R.levels.ranks) && Array.isArray(R.levels.rewards) ? R.levels : null;
+        LOOK = TTChar ? l3look(D.me.look) : null;
+        if (state.l3) state.l3 = l3look(state.l3);
+        render(!silent);
+        changed();
+      });
+    }
+
+    function balance() {   // порядок як у шапці: валюти ігор (🪙 Gambit) · 💵 · 💎; ігрова валюта — лише показ
+      return coinList().map(function (c) { return '<span class="ttp-pill ttp-game" title="' + esc(c.name) + ' · ' + esc(c.game) + '">' + esc(c.emoji) + ' ' + num(c.balance) + '</span>'; }).join("") +
+        '<span class="ttp-pill ttp-gold" title="Гроші Time Town">💵 ' + num(D.me.money) + '</span><span class="ttp-pill ttp-night" title="Самоцвіти">💎 ' + num(D.me.gems) + '</span>';
+    }
+    function tiles(st) {
+      return '<div class="ttp-grid3">' + (st.tiles || []).map(function (t) { return '<div class="ttp-stat"><b>' + esc(typeof t[1] === "number" ? num(t[1]) : t[1]) + '</b><span>' + esc(t[0]) + '</span></div>'; }).join("") + '</div>';
+    }
+    function seg(list, cur, attr) {
+      return '<div class="ttp-seg" role="tablist">' + list.map(function (t) {
+        return '<button class="ttp-tab' + (t[0] === cur ? " ttp-on" : "") + '" role="tab" aria-selected="' + (t[0] === cur) + '" data-ttp-' + attr + '="' + t[0] + '">' + t[1] + '</button>';
+      }).join("") + '</div>';
+    }
+
+    function render(anim) {
+      var tab = state.tab;
+      var h = solo ? "" : '<div class="ttp-tabs" role="tablist" aria-label="Мій профіль Time Town">' + TABS.map(function (t) {
+        return '<button class="ttp-tab' + (t[0] === tab ? " ttp-on" : "") + '" role="tab" aria-selected="' + (t[0] === tab) + '" data-ttp-tab="' + t[0] + '">' + t[1] + '</button>';
+      }).join("") + '</div>';
+      h += '<div class="ttp-pane' + (anim ? " ttp-in" : "") + (tab === "profile" ? "" : " ttp-narrow") + '">' +
+        (tab === "profile" ? (pub ? publicView() : profileView()) : tab === "wardrobe" ? wardrobeView() : stashView()) + '</div>';
+      var old = root.querySelector(".ttp-toast");
+      root.innerHTML = h;
+      if (old) root.appendChild(old);
+      var on = root.querySelector(".ttp-slots .ttp-chip.ttp-on");   // обрана категорія гардероба лишається на видноті
+      if (on) { var row = on.parentNode; row.scrollLeft += on.getBoundingClientRect().left - row.getBoundingClientRect().left - (row.clientWidth - on.offsetWidth) / 2; }
+    }
+
+    // ---------- персонаж і рамка ----------
+    function l3look(v) {   // образ із сервера (рядок номерів) або об'єкт → лише значення з каталогу; сирий текст у малюнок не йде
+      var o = {};
+      if (typeof v === "string") L3R.fields.forEach(function (f, i) { var val = f[1][parseInt(v.charAt(i), 36)]; if (val) o[f[0]] = val; });
+      else if (v && typeof v === "object") L3R.fields.forEach(function (f) { if (f[1].indexOf(v[f[0]]) >= 0) o[f[0]] = v[f[0]]; });
+      o = merge(TTChar.DEFAULT, o);
+      if (o.sex !== "m" && o.sex !== "f") o.sex = o.eyes === "f" ? "f" : "m";
+      return o;
+    }
+    // id всередині малюнка (clipPath, градієнти) отримують префікс: на сторінці стола може бути своя копія малювалки
+    // з тими самими номерами, а два однакові id ламають обрізання.
+    function char3(look) {
+      return TTChar.render(look).replace(/\bid="/g, 'id="ttp-').replace(/url\(#/g, "url(#ttp-").replace("<svg ", '<svg preserveAspectRatio="xMidYMid slice" ');
+    }
+    function frameBy(key) { for (var i = 0; i < FRAMES.length; i++) if (FRAMES[i].key === key) return FRAMES[i]; return null; }
+    function frameOpen(f) { return !!(Math.floor((D.me.frames || 1) / Math.pow(2, f.i)) % 2); }
+    function curFrame() { var f = frameBy(D.me.frame); return f && (pub || frameOpen(f)) ? f : FRAMES[0]; }   // чужу рамку відкритою вже визнав сервер
+    function frameCss(f) { return "background:" + f.color + ";" + (f.outline ? "box-shadow:0 0 0 3px " + f.outline + ";" : ""); }   // кольори вже перевірені hex()
+    function frameHow(f) { var t = f.hint || "доступна завжди"; return t.charAt(0).toUpperCase() + t.slice(1); }
+    // Персонаж у рамці гравця (як картка у вікні Мафії); малювалка не завантажилась — кружечок з першою літерою імені
+    function charCard(look, w, frame) {
+      var f = frame || curFrame();
+      if (!look) return avatar(f, Math.round(w * .82));
+      return '<div class="ttp-char" style="width:' + w + 'px;height:' + Math.round(w * 1.2) + 'px;' + frameCss(f) + '">' + char3(look) + '</div>';
+    }
+    function avatar(f, size) {
+      var letter = size >= 80 ? String(D.me.name || "?").trim().charAt(0).toUpperCase() : "";
+      return '<div class="ttp-ava" style="width:' + size + 'px;height:' + size + 'px;padding:' + Math.max(3, Math.round(size / 24)) + 'px;' + frameCss(f) + '">' +
+        '<div class="ttp-ava-in" style="font-size:' + Math.round(size * .36) + 'px">' + esc(letter) + '</div></div>';
+    }
+    function l3Item(field, value) { for (var i = 0; i < L3ITEMS.length; i++) if (L3ITEMS[i].field === field && L3ITEMS[i].value === value) return L3ITEMS[i]; return null; }
+    function l3Open(it) { return !it || !!(Math.floor((D.me.open || 0) / Math.pow(2, it.i)) % 2); }   // маска довша за 32 біти — без «>>»
+    function l3Same(a, b) { return L3R.fields.every(function (f) { return a[f[0]] === b[f[0]]; }); }
+    function xpBar(m) {
+      var pct = Math.max(0, Math.min(100, Math.round(m.xp * 100 / Math.max(1, m.need))));
+      return '<div class="ttp-xp"><div class="ttp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + esc(m.need) + '" aria-valuenow="' + esc(m.xp) + '" aria-label="Досвід до наступного рівня"><div style="width:' + pct + '%"></div></div>' +
+        '<div class="ttp-xp-row"><span>' + num(m.xp) + ' / ' + num(m.need) + ' XP</span><span>ще ' + num(Math.max(0, m.need - m.xp)) + ' до рівня ' + num(m.level + 1) + '</span></div></div>';
+    }
+
+    function photo() {   // своє фото з Telegram: сервер дав із підпису (або сторінка — своє); лише https з t.me / CDN Telegram
+      if (pub || opts.photo === false || state.photoBad) return "";
+      return photoUrl(typeof opts.photo === "string" ? opts.photo : D.me.photo);
+    }
+    function photoAva(f, size, url) {
+      return '<div class="ttp-ava" style="width:' + size + 'px;height:' + size + 'px;padding:' + Math.max(3, Math.round(size / 24)) + 'px;' + frameCss(f) + '">' +
+        '<div class="ttp-ava-in"><img class="ttp-photo" src="' + esc(url) + '" alt="" referrerpolicy="no-referrer" decoding="async"></div></div>';
+    }
+    // Персонаж у рамці зі значком рівня; є фото Telegram — картка перевертається: фото ↔ персонаж (як у Мафії)
+    function heroPic(m) {
+      var url = photo(), lvl = typeof m.level === "number" ? '<div class="ttp-lvl">Рівень ' + num(m.level) + '</div>' : "";
+      if (!url || !LOOK) return '<div class="ttp-char-wrap">' + charCard(LOOK, 150) + lvl + '</div>';
+      var on = state.showChar;
+      return '<div class="ttp-char-wrap"><button class="ttp-flip' + (on ? " ttp-flipped" : "") + '" type="button" data-ttp-flip="1" aria-label="' + (on ? "Показати аватарку" : "Показати персонажа") + '">' +
+        '<span class="ttp-flip-in"><span class="ttp-face">' + photoAva(curFrame(), 132, url) + '</span><span class="ttp-face ttp-back">' + charCard(LOOK, 150) + '</span></span></button>' + lvl + '</div>' +
+        '<div class="ttp-flip-hint">' + (on ? "Торкнись, щоб побачити аватарку" : "Торкнись, щоб побачити персонажа") + '</div>';
+    }
+    function heroView(m) {
+      var fr = curFrame();
+      var badges = (Array.isArray(m.badges) ? m.badges : []).map(function (b) { return '<div class="ttp-token" aria-hidden="true">' + esc(b) + '</div>'; }).join("");
+      return '<div class="ttp-hero">' + heroPic(m) +
+        '<div class="ttp-h1">' + esc(m.name) + '</div>' +
+        (m.bio ? '<div class="ttp-bio">«' + esc(m.bio) + '»</div>' : "") +
+        (m.rank ? '<div class="ttp-sub">' + esc(m.rank) + (fr.key !== "none" ? ", рамка «" + esc(fr.name) + "»" : "") + '</div>' : "") +
+        (m.patron ? '<span class="ttp-patron">💎 Меценат Time Town</span>' : "") +
+        (badges ? '<div class="ttp-tokens" aria-label="Значки досягнень">' + badges + '</div>' : "") +
+        (typeof m.xp === "number" && typeof m.need === "number" ? xpBar(m) : "") + '</div>';
+    }
+    // Банер «Ти зараз у грі» (opts.inGame): назва, рядок стану й кнопка «До столу» — відкриває стіл сама сторінка
+    function gameInfo() {
+      var g = call(inGame);
+      return g && typeof g === "object" && (typeof g.title === "string" || typeof g.title === "number") && String(g.title) ? g : null;
+    }
+    function bannerView() {
+      var g = gameInfo();
+      if (!g) return "";
+      return '<div class="ttp-ingame" role="status"><span class="ttp-dot" aria-hidden="true"></span><div class="ttp-tx"><span class="ttp-k">Ти зараз у грі</span>' +
+        '<b>' + esc(g.title) + '</b>' + (g.text ? '<span>' + esc(g.text) + '</span>' : "") + '</div>' +
+        (typeof g.onOpen === "function" ? '<button class="ttp-btn ttp-primary" type="button" data-ttp-ingame="1">' + esc(g.button || "До столу") + '</button>' : "") + '</div>';
+    }
+    // «Про мене» і «ховати з топів»: лише своє (POST /api/town/about); що зберегти — чистить сервер
+    function aboutView() {
+      if (opts.about === false) return "";
+      var m = D.me, on = !!m.ht, h = '<div class="ttp-label">Про мене</div><div class="ttp-card ttp-about">';
+      if (state.editBio) {
+        var left = BIO_MAX - state.bioDraft.length;
+        h += '<textarea class="ttp-ta" rows="3" maxlength="' + BIO_MAX + '" aria-label="Про мене" placeholder="Кілька слів про себе">' + esc(state.bioDraft) + '</textarea>' +
+          '<div class="ttp-count ttp-cap" aria-live="polite">' + num(Math.max(0, left)) + ' ' + plural(left, "символ", "символи", "символів") + ' лишилось</div>' +
+          '<div class="ttp-row2"><button class="ttp-btn" type="button" data-ttp-bio="cancel">Скасувати</button>' +
+          '<button class="ttp-btn ttp-primary" type="button" data-ttp-bio="save"' + (state.busy ? " disabled" : "") + '>Зберегти</button></div>';
+      } else {
+        h += (m.bio ? '<div class="ttp-about-tx">' + esc(m.bio) + '</div>' : '<div class="ttp-cap">Тут поки порожньо. Розкажи кілька слів про себе — їх побачать інші гравці.</div>') +
+          '<button class="ttp-btn ttp-edit" type="button" data-ttp-bio="edit">' + (m.bio ? "✏️ Змінити" : "✏️ Написати") + '</button>';
+      }
+      h += '<button class="ttp-use ttp-ht" type="button" data-ttp-ht="1" role="switch" aria-checked="' + on + '"' + (state.busy ? " disabled" : "") + '><span>Ховати мене з топів</span><span class="ttp-sw' + (on ? " ttp-on" : "") + '"></span></button>' +
+        '<div class="ttp-note">До ' + BIO_MAX + ' символів, без посилань і @згадок. ' + (on ? "Зараз тебе не видно в топах, а інші бачать лише ім’я й персонажа." : "Інші гравці бачать твій профіль без грошей і складу.") + '</div></div>';
+      return h;
+    }
+    // Досьє гри: блоки сторінки (opts.dossier) + блоки сервера (dossier); лише рядки й числа, усе через esc()
+    function dossierBlocks() {
+      var own = call(opts.dossier, D), list = (Array.isArray(own) ? own : []).concat(Array.isArray(D.dossier) ? D.dossier : []);
+      return list.filter(function (b) { return b && typeof b === "object" && typeof b.title === "string" && b.title; }).slice(0, 8);
+    }
+    function dossierView() {
+      var blocks = dossierBlocks();
+      if (!blocks.length) return "";
+      return '<div class="ttp-label ttp-mt">Досьє</div>' + blocks.map(function (b) {
+        var t = pairs(b.tiles, 6), rows = pairs(b.rows, 30);
+        return '<div class="ttp-card ttp-dossier"><div class="ttp-st-head"><b>' + esc(b.title) + '</b></div>' + (t.length ? tiles({ tiles: t }) : "") +
+          (rows.length ? '<div class="ttp-drows">' + rows.map(function (r) {
+            return '<div class="ttp-drow"><span>' + esc(r[0]) + '</span><b>' + esc(typeof r[1] === "number" ? num(r[1]) : r[1]) + '</b></div>';
+          }).join("") + '</div>' : "") + '</div>';
+      }).join("");
+    }
+    function gamesView(ach, first) {
+      var h = "", stats = D.stats || [];
+      if (stats.length) h += '<div class="ttp-label' + (first ? "" : " ttp-mt") + '">Ігри</div>' + stats.map(function (g) {
+        return '<div class="ttp-card"><div class="ttp-st-head"><b>' + esc(g.title) + '</b>' + (g.played ? "" : '<span class="ttp-cap">ще не було ігор</span>') + '</div>' + tiles(g) + '</div>';
+      }).join("");
+      h += '<div class="ttp-label ttp-achsec' + (stats.length || !first ? " ttp-mt" : "") + '">Досягнення</div>' + ach.map(function (a) {
+        var head = '<div class="ttp-st-head"><b>' + esc(a.title) + '</b><span class="ttp-cap">' + (a.total ? num(a.got) + ' з ' + num(a.total) : "отримано: " + num(a.got)) + '</span></div>';
+        var list = (a.list || []).map(function (x) {
+          return '<div class="ttp-ach ' + (x[3] ? "ttp-done" : "ttp-locked") + '"><div class="ttp-ic" aria-hidden="true">' + esc(x[0]) + '</div><div><b>' + esc(x[1]) + '</b><span>' + esc(x[2]) + '</span></div>' + (x[3] ? '<span class="ttp-ok" aria-label="Отримано">✓</span>' : "") + '</div>';
+        }).join("");
+        return '<div class="ttp-card">' + head + (list || '<div class="ttp-cap">' + (pub ? "Відкритих досягнень поки немає." : "Повний список досягнень — у вікні самої гри.") + '</div>') + '</div>';
+      }).join("");
+      return h;
+    }
+    // дві колонки на ПК (ttp-2col): ліворуч персонаж і гаманець, праворуч решта; на телефоні — одна колонка
+    function columns(left, right) { return '<div class="ttp-pw"><div class="ttp-pw-l">' + left + '</div><div class="ttp-pw-r">' + right + '</div></div>'; }
+
+    // ---------- Профіль (порядок — як у вікні Мафії): персонаж у рамці зі значком рівня → ім'я → «Про мене» → звання
+    // й рамка → Меценат → значки досягнень → досвід → банер «у грі» → гроші, предмети, досягнення → Про мене → Досьє →
+    // Ігри → Досягнення ----------
+    function profileView() {
+      var ach = D.ach || [];
+      var gotAll = ach.reduce(function (s, a) { return s + (Number(a.got) || 0); }, 0);
+      var itemsN = itemList().reduce(function (s, it) { return s + (Number(it.count) || 0); }, 0);
+      var left = heroView(D.me) + bannerView();
+      if (showMoney) left += '<div class="ttp-bal">' + balance() + '</div>';   // у сторінки є своя шапка з валютами — вдруге не показуємо
+      left += '<div class="ttp-wallet">' +
+        '<button class="ttp-wcell" data-ttp-go="stash"><b>🎒 ' + num(itemsN) + '</b><span>' + plural(itemsN, "предмет", "предмети", "предметів") + '</span></button>' +
+        '<button class="ttp-wcell" data-ttp-go="ach"><b>🏅 ' + num(gotAll) + '</b><span>' + plural(gotAll, "досягнення", "досягнення", "досягнень") + '</span></button></div>';
+      var about = aboutView(), dossier = dossierView();
+      var right = '<div class="ttp-section">' + about + dossier + gamesView(ach, !about && !dossier) + '</div>';
+      return columns(left, right);
+    }
+    // Чужий профіль: лише те, що дав сервер (/api/town/player); жодних кнопок зміни, грошей і складу
+    function publicView() {
+      var m = D.me;
+      if (m.hidden) return '<div class="ttp-hero">' + heroPic(m) + '<div class="ttp-h1">' + esc(m.name) + '</div>' +
+        '<div class="ttp-note">Гравець вирішив не показувати свій профіль: видно лише ім’я й персонажа.</div></div>';
+      return columns(heroView(m), '<div class="ttp-section">' + gamesView(D.ach || [], true) + '</div>');
+    }
+    function bioSave() {
+      var ta = root.querySelector(".ttp-ta");
+      var text = ta && typeof ta.value === "string" ? ta.value : state.bioDraft;
+      aboutPost({ bio: text.slice(0, BIO_MAX * 4) }, true);
+    }
+    function aboutPost(data, closing) {
+      if (state.busy) return;
+      state.busy = true;
+      post(ABOUT, data).then(function (res) {
+        if (!alive) return;
+        state.busy = false;
+        if (!answered(res)) return;
+        if (typeof res.bio === "string") D.me.bio = res.bio;
+        if (res.ht === 0 || res.ht === 1) D.me.ht = res.ht;
+        if (res.ok) { if (closing) state.editBio = false; haptic("success"); }
+        render(); toast(res.text || res.error || (res.ok ? "Збережено" : "Не вийшло"));
+        changed();
+      });
+    }
+
+    // ---------- Гардероб: Персонаж · Рамки · Рівні ----------
+    function wardrobeView() {
+      var subs = WSUBS.filter(function (s) { return s[0] !== "look" || LOOK; });
+      if (!subs.some(function (s) { return s[0] === state.wsub; })) state.wsub = subs[0][0];
+      return seg(subs, state.wsub, "wsub") + (state.wsub === "look" ? lookView() : state.wsub === "frames" ? framesView() : levelsView());
+    }
+    // Редактор персонажа v3. Чернетка (state.l3) живе лише у вікні, доки гравець не натисне «Зберегти»;
+    // чи справді частина куплена — перевіряє сервер.
+    function l3Tag(field, value, draft) {
+      var it = l3Item(field, value);
+      if (draft[field] === value && l3Open(it)) return ["Обрано", "var(--ttp-gold2)"];
+      if (!it) return [L3ITEMS.some(function (x) { return x.field === field; }) ? "Безкоштовно" : "", "var(--ttp-muted)"];
+      if (l3Open(it)) return ["Є", "var(--ttp-soft)"];
+      if (it.how === "price") return [num(it.n) + " 💵", "var(--ttp-gold2)"];
+      if (it.how === "level") return ["🔒 Рівень " + it.n, "var(--ttp-muted)"];
+      return ["🔒 " + (it.game === "spy" ? "Шпигун" : "Мафія"), "var(--ttp-muted)"];
+    }
+    function lookView() {
+      var draft = state.l3 || LOOK, order = L3_ORDER.filter(function (f) { return TTChar.CATALOG[f]; });
+      var cat = order.indexOf(state.l3cat) >= 0 ? state.l3cat : order[0];
+      function label(field, value) { var it = TTChar.CATALOG[field].items.filter(function (x) { return x.key === value; })[0]; return it ? it.label : ""; }
+      function colors(field) {
+        var c = TTChar.CATALOG[field];
+        return '<div class="ttp-sws" role="group" aria-label="' + esc(c.label) + '">' + c.items.map(function (it, i) {
+          return '<button class="ttp-csw' + (draft[field] === it.key ? " ttp-on" : "") + '" data-ttp-f="' + field + '" data-ttp-v="' + esc(it.key) + '" style="background:' + c.colors[i] + '" title="' + esc(it.label) + '" aria-label="' + esc(it.label) + '" aria-pressed="' + (draft[field] === it.key) + '"></button>';
+        }).join("") + '<span class="ttp-cap">' + esc(label(field, draft[field])) + '</span></div>';
+      }
+      function grid(field) {
+        return '<div class="ttp-grid3">' + TTChar.CATALOG[field].items.map(function (it) {
+          var look = merge(draft); look[field] = it.key;
+          var tag = l3Tag(field, it.key, draft), open = l3Open(l3Item(field, it.key));
+          return '<button class="ttp-witem' + (draft[field] === it.key ? " ttp-sel" : "") + (open ? "" : " ttp-locked") + '" data-ttp-f="' + field + '" data-ttp-v="' + esc(it.key) + '" aria-pressed="' + (draft[field] === it.key) + '">' +
+            '<div class="ttp-thumb">' + char3(look) + '</div><div class="ttp-n">' + esc(it.label) + '</div><div class="ttp-t" style="color:' + tag[1] + '">' + esc(tag[0]) + '</div></button>';
+        }).join("") + '</div>';
+      }
+      function section(field) { return (L3_COLOR[field] ? colors(L3_COLOR[field]) : "") + (field === "skin" ? "" : grid(field)); }
+      // що в чернетці ще закрите: спершу з відкритої категорії
+      var locked = ["hat", "acc", "outfit", "bg"].map(function (f) { return l3Item(f, draft[f]); }).filter(function (it) { return it && !l3Open(it); });
+      locked.sort(function (a, b) { return (b.field === cat) - (a.field === cat); });
+      var diff = !l3Same(draft, LOOK), lk = locked[0], btn, ok = false, action = "", cap;
+      if (lk && lk.how === "price") {
+        var enough = D.me.money >= lk.n;
+        btn = enough ? "Купити «" + lk.name + "» за " + num(lk.n) + " 💵" : "На «" + lk.name + "» не вистачає 💵 (" + num(lk.n) + ")";
+        ok = enough; action = "buy"; cap = "«" + lk.name + "» коштує " + num(lk.n) + " 💵 · у тебе " + num(D.me.money) + " 💵";
+      } else if (lk) { btn = "Закрито: " + lk.hint; cap = "«" + lk.name + "» відкриває " + lk.hint; }
+      else if (diff) { btn = "Зберегти"; ok = true; action = "save"; cap = "Є незбережені зміни"; }
+      else { btn = "Образ збережено"; cap = "Один на всі ігри Time Town"; }
+      var hasSex = L3R.fields.some(function (f) { return f[0] === "sex"; });
+      var h = '<div class="ttp-hero">' + charCard(draft, 150) + '<div class="ttp-h1">Твій персонаж</div><div class="ttp-cap">' + esc(cap) + '</div></div>';
+      if (hasSex) h += '<div class="ttp-sexrow" role="group" aria-label="Стать"><span class="ttp-cap">Стать</span>' + [["m", "👨 Чоловік"], ["f", "👩 Жінка"]].map(function (x) {
+        return '<button class="ttp-chip' + (draft.sex === x[0] ? " ttp-on" : "") + '" data-ttp-sex="' + x[0] + '" aria-pressed="' + (draft.sex === x[0]) + '">' + x[1] + '</button>';
+      }).join("") + '</div>';
+      h += '<div class="ttp-chips ttp-slots" role="tablist">' + order.map(function (f) {
+        return '<button class="ttp-chip' + (cat === f ? " ttp-on" : "") + '" role="tab" aria-selected="' + (cat === f) + '" data-ttp-cat="' + f + '">' + esc(TTChar.CATALOG[f].label) + '</button>';
+      }).join("") + '</div><div class="ttp-section">' + section(cat) +
+        '<div class="ttp-note">Стать, обличчя, тіло, шкіра, очі, зачіска, борода й вираз — безкоштовні. Капелюхи, аксесуари, одяг і тло купуються за спільні 💵 або відкриваються рівнем і досягненнями з Мафії та Шпигуна.</div></div>';
+      h += '<div class="ttp-bottom"><button class="ttp-btn ttp-primary" data-ttp-apply="' + action + '" data-ttp-key="' + (lk ? esc(lk.key) : "") + '"' + (ok && !state.busy ? "" : " disabled") + '>' + esc(btn) + '</button>' +
+        (diff ? '<button class="ttp-reset" data-ttp-reset="1">Скинути зміни</button>' : "") + '</div>';
+      return h;
+    }
+    function l3Apply(el) {
+      if (state.busy || !LOOK) return;
+      var action = el.getAttribute("data-ttp-apply"), draft = state.l3 || LOOK;
+      if (action !== "buy" && action !== "save") return;
+      state.busy = true; el.disabled = true;
+      post(LOOK3, action === "buy" ? { action: "buy", key: el.getAttribute("data-ttp-key") } : { action: "save", look: draft }).then(function (res) {
+        if (!alive) return;
+        state.busy = false;
+        if (!answered(res)) return;
+        if (typeof res.look === "string") { D.me.look = res.look; LOOK = l3look(res.look); }
+        if (typeof res.open === "number") D.me.open = res.open;
+        if (typeof res.money === "number") D.me.money = res.money;
+        if (res.ok) {
+          if (action === "save") state.l3 = null;
+          haptic("success");
+        }
+        render(); toast(res.text || res.error || (res.ok ? "Готово" : "Не вийшло"));
+        changed();
+      });
+    }
+    function answered(res) {   // спільне для запитів-дій: немає зв'язку чи застарів підпис — підказка, дані не чіпаємо
+      if (!res) { render(); toast("Немає зв’язку. Спробуй ще раз."); return false; }
+      if (res._status === 401) { render(); toast("Підпис застарів: закрий вікно й відкрий його з бота ще раз."); return false; }
+      return true;
+    }
+
+    // Рамки: відкриваються рівнем або досягненням (не продаються). Чи рамка відкрита — вирішує сервер.
+    function framesView() {
+      var cur = curFrame(), pick = frameBy(state.pick) || cur, ok = frameOpen(pick);
+      var h = '<div class="ttp-hero">' + charCard(LOOK, 150, pick) + '<div class="ttp-h1">' + esc(pick.name) + '</div><div class="ttp-cap">' + esc(frameHow(pick)) + '</div></div>';
+      h += '<div class="ttp-section"><div class="ttp-grid3">' + FRAMES.map(function (f) {
+        var open = frameOpen(f), tag = f.key === cur.key ? "Обрана" : open ? "Є" : f.ach ? "Досягнення" : "Рівень " + f.level;
+        return '<button class="ttp-frame' + (f.key === pick.key ? " ttp-sel" : "") + (open ? "" : " ttp-locked") + '" data-ttp-pick="' + esc(f.key) + '" aria-pressed="' + (f.key === pick.key) + '">' +
+          avatar(f, 54) + '<div class="ttp-n">' + esc(f.name) + '</div><div class="ttp-t" style="color:' + (f.key === cur.key ? "var(--ttp-gold2)" : open ? "var(--ttp-soft)" : "var(--ttp-muted)") + '">' + esc(tag) + '</div></button>';
+      }).join("") + '</div><div class="ttp-note">Рамку видно навколо персонажа в профілі й на картці гравця за столом. Рамки не продаються: їх відкривають рівень і досягнення.</div></div>';
+      var label = pick.key === cur.key ? "Уже обрано" : ok ? "Поставити рамку «" + pick.name + "»" : "Ще не відкрито: " + frameHow(pick);
+      return h + '<div class="ttp-bottom"><button class="ttp-btn ttp-primary" data-ttp-frame="' + esc(pick.key) + '"' + (ok && pick.key !== cur.key && !state.busy ? "" : " disabled") + '>' + esc(label) + '</button></div>';
+    }
+    function frameApply(el) {
+      if (state.busy) return;
+      state.busy = true; el.disabled = true;
+      post(FRAME, { key: el.getAttribute("data-ttp-frame") }).then(function (res) {
+        if (!alive) return;
+        state.busy = false;
+        if (!answered(res)) return;
+        if (typeof res.frame === "string") D.me.frame = res.frame;
+        if (typeof res.frames === "number") D.me.frames = res.frames;
+        if (res.ok) { state.pick = ""; haptic("success"); }
+        render(); toast(res.text || res.error || (res.ok ? "Готово" : "Не вийшло"));
+        changed();
+      });
+    }
+
+    // Рівні: один рівень на всі ігри Time Town, звання й нагороди за рівні.
+    function levelsView() {
+      var m = D.me, h = '<div class="ttp-section"><div class="ttp-card ttp-lvcard"><div class="ttp-cap">Твій рівень</div><b>' + num(m.level) + '</b><div class="ttp-sub">' + esc(m.rank) + '</div>' + xpBar(m) + '</div>';
+      if (!LEVELS) return h + '</div>';
+      h += '<div class="ttp-note">Рівень один на всі ігри Time Town: досвід з усіх ігор складається. З рівня N на N+1 треба ' + num(LEVELS.step) + ' XP × N.</div>';
+      h += '<div class="ttp-label ttp-mt">Звання</div>' + LEVELS.ranks.map(function (r, i) {
+        var next = LEVELS.ranks[i + 1], me = m.level >= r[0] && (!next || m.level < next[0]);
+        return '<div class="ttp-rank' + (me ? " ttp-me" : "") + '"><div class="ttp-rl">' + num(r[0]) + (next ? "–" + num(next[0] - 1) : "+") + '</div><b>' + esc(r[1]) + '</b><span>' + (me ? "ти тут" : "") + '</span></div>';
+      }).join("");
+      h += '<div class="ttp-label ttp-mt">Нагороди за рівні</div><div class="ttp-list">' + LEVELS.rewards.map(function (r) {
+        var frames = FRAMES.filter(function (f) { return !f.ach && f.level === r[0]; }).map(function (f) { return "рамка «" + esc(f.name) + "»"; });
+        var got = m.level >= r[0];
+        return '<div class="ttp-li' + (got ? "" : " ttp-locked") + '"><span>Рівень <b>' + num(r[0]) + '</b>: ' + num(r[1]) + ' 💵' + (frames.length ? ", " + frames.join(", ") : "") + '</span><i>' + (got ? "✓" : "") + '</i></div>';
+      }).join("") + '</div>';
+      return h + '</div>';
+    }
+
+    // ---------- Склад: баланс, предмети з купівлею («Купити · N 💵») і «брати в гру», підтримка міста ----------
+    function stashView() {
+      var items = itemList(), coins = coinList(), h = '<div class="ttp-section">', extHead = false;
+      var canBuy = items.some(function (it) { return it.price > 0; });
+      if (showMoney) h += '<div class="ttp-card ttp-balance"><div class="ttp-cap">На рахунку</div><b>' + num(D.me.money) + ' 💵</b>' +
+        '<div class="ttp-cap">Гроші спільні для всіх ігор Time Town: заробляєш в одній грі — витрачаєш в іншій.</div></div>';
+      h += '<div class="ttp-label' + (showMoney ? " ttp-mt" : "") + '">Предмети</div><div class="ttp-items">' + items.map(function (it) {
+        var head = "", price = Number(it.price) || 0, on = it.use !== 0, c = Number(it.count) || 0;
+        if (it.ext && !extHead) { extHead = true; head = '</div><div class="ttp-label ttp-mt">Для режиму «Розширений»</div><div class="ttp-items">'; }
+        var buy = !price ? "" : '<div class="ttp-buy"><button class="ttp-btn" data-ttp-buy="' + esc(it.key) + '" aria-label="Купити ' + esc(it.name) + ' за ' + num(price) + '"' + (state.busy ? " disabled" : "") + '>Купити · ' + num(price) + ' 💵</button>' +
+          '<button class="ttp-use" data-ttp-use="' + esc(it.key) + '" role="switch" aria-checked="' + on + '"><span>Брати в гру</span><span class="ttp-sw' + (on ? " ttp-on" : "") + '"></span></button></div>';
+        return head + '<div class="ttp-item' + (c ? "" : " ttp-none") + '"><span class="ttp-e" aria-hidden="true">' + esc(it.emoji) + '</span><div class="ttp-tx"><b>' + esc(it.name) + '</b>' + (it.about ? '<span>' + esc(it.about) + '</span>' : "") + buy + '</div>' +
+          '<div class="ttp-cnt" aria-label="Кількість: ' + esc(c) + '">×' + num(c) + '</div></div>';
+      }).join("") + '</div>';
+      if (!items.length) h += '<div class="ttp-card ttp-cap">На складі поки порожньо.</div>';
+      h += '<div class="ttp-note">' + (canBuy ? "Предмети діють у грі " + esc(D.itemsGame || "") + ": спрацьовують самі й згорають, лише коли знадобились. Куплене чи перемкнене під час гри подіє з наступної. Склад бачиш лише ти." :
+        "Предмети купуються й спрацьовують у грі " + esc(D.itemsGame || "") + ". Тут — лише перегляд.") + '</div>';
+      if (showMoney && coins.length) {   // валюти окремих ігор — своїм блоком, з 💵 не змішуються
+        h += '<div class="ttp-label ttp-mt">Валюти ігор</div><div class="ttp-card">' + coins.map(function (c) {
+          return '<div class="ttp-coin"><div class="ttp-ic" aria-hidden="true">' + esc(c.emoji) + '</div><div class="ttp-tx"><b>' + esc(c.name) + '</b><span>' + esc(c.game) + '</span></div>' +
+            '<div class="ttp-cnt">' + num(c.balance) + ' ' + esc(c.emoji) + '</div></div>';
+        }).join("") + '</div><div class="ttp-note">Ігрова валюта діє лише у своїй грі: на 💵 і 💎 вона не міняється.</div>';
+      }
+      h += '<div class="ttp-card ttp-support"><div class="ttp-label">Підтримка міста</div><div class="ttp-cap">' +
+        (D.me.patron ? "💎 Дякуємо, ти — Меценат Time Town! Значок видно у твоєму профілі." : "Time Town росте завдяки гравцям. Підтримай місто зірками Telegram — і отримай значок «Меценат» у профілі.") + '</div>' +
+        (donate ? '<button class="ttp-btn ttp-primary" data-ttp-donate="1">💎 Підтримати Time Town</button>' : '<div class="ttp-note">Підтримати можна в боті Мафії: /donate.</div>') + '</div>';
+      return h + '</div>';
+    }
+    function shopAct(el, action) {
+      if (state.busy) return;
+      state.busy = true; el.disabled = true;   // другий натиск, поки сервер не відповів, нікуди не йде
+      post(SHOP, { action: action, key: el.getAttribute("data-ttp-" + action) }).then(function (res) {
+        if (!alive) return;
+        state.busy = false;
+        if (!answered(res)) return;
+        if (typeof res.money === "number") D.me.money = res.money;
+        if (Array.isArray(res.items)) D.items = res.items;
+        if (res.ok) haptic(action === "buy" ? "success" : "");
+        render(); toast(res.text || res.error || (res.ok ? "Готово" : "Не вийшло"));
+        changed();
+      });
+    }
+    function openSupport() {
+      var tg = tgApp();
+      try { if (tg && tg.openTelegramLink) return tg.openTelegramLink(donate); } catch (e) {}
+      try { window.open(donate, "_blank", "noopener"); } catch (e2) {}
+    }
+
+    // ---------- натиски: лише всередині свого блока ----------
+    function setTab(name, quiet) {
+      name = tabName(name);
+      if (state.tab === name) return;
+      state.tab = name;
+      if (D) render(true);
+      if (!quiet && typeof opts.onTab === "function") { try { opts.onTab(name); } catch (e) {} }
+    }
+    function onClick(e) {
+      var el = e.target && e.target.closest ? e.target.closest("button") : null;
+      if (!el || !root.contains(el)) return;
+      var a = function (name) { return el.getAttribute("data-ttp-" + name); };
+      if (a("retry")) return load();
+      if (!D) return;
+      if (a("flip")) {   // фото ↔ персонаж: лише клас (щоб картка встигла перевернутись), без перемальовування
+        state.showChar = !state.showChar; haptic();
+        if (el.classList) el.classList.toggle("ttp-flipped", state.showChar);
+        el.setAttribute("aria-label", state.showChar ? "Показати аватарку" : "Показати персонажа");
+        var hint = root.querySelector(".ttp-flip-hint");
+        if (hint) hint.textContent = state.showChar ? "Торкнись, щоб побачити аватарку" : "Торкнись, щоб побачити персонажа";
+        return;
+      }
+      if (pub) return;   // чужий профіль: жодних змін
+      if (a("ingame")) { var g = gameInfo(); haptic(); if (g && typeof g.onOpen === "function") { try { g.onOpen(); } catch (err) {} } return; }
+      if (a("bio") === "edit") { state.editBio = true; state.bioDraft = D.me.bio || ""; haptic(); render(); var ta = root.querySelector(".ttp-ta"); if (ta && ta.focus) ta.focus(); return; }
+      if (a("bio") === "cancel") { state.editBio = false; haptic(); return render(); }
+      if (a("bio") === "save") return bioSave();
+      if (a("ht")) { haptic(); return aboutPost({ ht: D.me.ht ? 0 : 1 }, false); }
+      if (a("tab")) { haptic(); return setTab(a("tab")); }
+      if (a("go") === "stash") { haptic(); return setTab("stash"); }
+      if (a("go") === "ach") { var sec = root.querySelector(".ttp-achsec"); if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+      if (a("wsub")) { state.wsub = a("wsub"); haptic(); return render(true); }
+      if (a("pick")) { state.pick = a("pick"); haptic(); return render(); }
+      if (a("frame")) return frameApply(el);
+      if (a("buy")) return shopAct(el, "buy");
+      if (a("use")) return shopAct(el, "use");
+      if (a("donate") && donate) { haptic(); return openSupport(); }
+      if (a("cat")) { state.l3cat = a("cat"); haptic(); return render(); }
+      if (a("sex") && LOOK) {   // стать: міняє очі й типові зачіску та статуру; одяг, капелюх, тло й решта лишається
+        var cur = state.l3 || LOOK, sx = a("sex") === "f" ? "f" : "m";
+        if (cur.sex !== sx) {
+          var nx = merge(merge(cur, { sex: sx, eyes: sx }), sx === "f" ? { beard: "none" } : {});
+          var swap = sx === "f" ? { hair: ["crop", "long"], body: ["broad", "slim"] } : { hair: ["long", "crop"], body: ["slim", "broad"] };
+          Object.keys(swap).forEach(function (f) { if (nx[f] === swap[f][0]) nx[f] = swap[f][1]; });
+          state.l3 = l3look(nx);
+        }
+        haptic(); return render();
+      }
+      if (a("f") && LOOK) {   // приміряти: значення береться лише з каталогу
+        var d = {}; d[a("f")] = a("v");
+        state.l3 = l3look(merge(state.l3 || LOOK, d));
+        haptic(); return render();
+      }
+      if (a("reset")) { state.l3 = null; haptic(); return render(); }
+      if (el.hasAttribute("data-ttp-apply")) return l3Apply(el);
+    }
+    function onInput(e) {   // лічильник символів «Про мене»: без перемальовування, щоб не губився курсор
+      var ta = e.target;
+      if (!ta || !root.contains(ta) || !ta.classList || !ta.classList.contains("ttp-ta")) return;
+      state.bioDraft = String(ta.value || "").slice(0, BIO_MAX);
+      var left = BIO_MAX - state.bioDraft.length, cnt = root.querySelector(".ttp-count");
+      if (cnt) cnt.textContent = num(Math.max(0, left)) + " " + plural(left, "символ", "символи", "символів") + " лишилось";
+    }
+    function onError(e) {   // фото Telegram не завантажилось — лишаємо персонажа
+      var t = e.target;
+      if (t && t.tagName === "IMG" && t.classList && t.classList.contains("ttp-photo") && !state.photoBad) { state.photoBad = true; state.showChar = false; if (D) render(); }
+    }
+    root.addEventListener("click", onClick);
+    root.addEventListener("input", onInput);
+    root.addEventListener("error", onError, true);
+    load();
+
+    return {
+      el: root,
+      refresh: function () { if (alive) load(true); },
+      tab: function (name) { if (alive) setTab(name, true); },
+      show: function (name) { if (alive) setTab(name, true); return state.tab; },   // розділ для вкладки стола (те саме, що tab)
+      section: function () { return state.tab; },
+      setGame: function (info) { inGame = info; if (alive && D && !pub && state.tab === "profile") render(); },   // банер «ти в грі»
+      destroy: function () {
+        alive = false; clearTimeout(toastTimer);
+        root.removeEventListener("click", onClick);
+        root.removeEventListener("input", onInput);
+        root.removeEventListener("error", onError, true);
+        if (root.parentNode) root.parentNode.removeChild(root);
+      }
+    };
+  }
+
+  // ---------- на весь екран поверх стола ----------
+  // Два шари: свій профіль (open) і чужий (openPlayer) — чужий лягає зверху й закривається першим.
+  var overlay = null, other = null;
+  function drop(o) {
+    document.removeEventListener("keydown", o.key);
+    o.inst.destroy();
+    if (o.el.parentNode) o.el.parentNode.removeChild(o.el);
+    if (typeof o.onClose === "function") { try { o.onClose(); } catch (e) {} }
+  }
+  function close() { if (overlay) { var o = overlay; overlay = null; drop(o); } }
+  function closePlayer() { if (other) { var o = other; other = null; drop(o); } }
+  function sheet(opts, title, label, top, shut) {
+    var el = document.createElement("div");
+    el.className = "ttp ttp-overlay" + (top ? " ttp-ov-top" : "");
+    el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", label);
+    applyTheme(el, opts.theme);
+    el.innerHTML = '<div class="ttp-ov-head"><b>' + esc(title) + '</b><button class="ttp-ov-close" aria-label="Закрити">✕</button></div><div class="ttp-ov-body"></div>';
+    document.body.appendChild(el);
+    var body = el.querySelector(".ttp-ov-body");
+    var inst = mount(body, merge(opts, { onTab: function (name) { body.scrollTop = 0; if (typeof opts.onTab === "function") opts.onTab(name); } }));
+    var key = function (e) { if (e.key === "Escape" && (top || !other)) shut(); };
+    document.addEventListener("keydown", key);
+    el.querySelector(".ttp-ov-close").addEventListener("click", shut);
+    return { el: el, inst: inst, key: key, onClose: opts.onClose };
+  }
+  function open(options) {
+    var opts = merge(defaults, options);
+    if (overlay) { if (opts.tab) overlay.inst.tab(opts.tab); return overlay.inst; }
+    overlay = sheet(merge(opts, { player: 0 }), "👤 Я", "Мій профіль Time Town", false, close);
+    return overlay.inst;
+  }
+  // Чужий профіль: лише публічне (ім'я, рівень, персонаж, значки, відкриті досягнення, «Про мене»), без кнопок зміни.
+  function openPlayer(uid, options) {
+    if (typeof uid !== "number" || !(uid > 0) || Math.floor(uid) !== uid) return null;
+    closePlayer();
+    var opts = merge(merge(defaults, options), { player: uid, inGame: null, dossier: null, section: "profile" });
+    other = sheet(opts, "👤 Профіль гравця", "Профіль гравця Time Town", true, closePlayer);
+    return other.inst;
+  }
+  function button(el, options) {
+    if (typeof el === "string") el = document.querySelector(el);
+    if (!el) return null;
+    el.addEventListener("click", function () { open(options); });
+    return el;
+  }
+
+  window.TTProfile = {
+    version: 4,
+    tabs: function () { return TABS.map(function (t) { return { id: t[0], icon: t[2], label: t[1] }; }); },
+    setup: function (options) { defaults = merge(defaults, options); },
+    mount: mount, open: open, close: close, button: button, openPlayer: openPlayer, closePlayer: closePlayer
+  };
+})();
+/*TTPROFILE-END*/
+</script>
 
 <script>
 (async function () {
@@ -1893,11 +3749,101 @@ body.onb-on { overflow: hidden; }
     return '<header class="th"><div class="sky hd-sky' + (m === "day" ? "" : " " + m) + '" style="--moon:' + MOON[tab || "game"] + '" aria-hidden="true">' + SKY_IN + citySVG() + '</div>' +
       '<div class="th-in"><h2>' + title + '</h2><div class="th-r">' + (right || "") + '</div></div></header>';
   }
-  // У профілі, гардеробі й складі шапка одна на всі вкладки: міняються лише назва, небо й місяць — тому перехід плавний.
-  app.innerHTML = townHead("", "", "profile") + '<div id="appBody"></div>';
+  // ---------- рамка Time Town (TTShell) і спільний профіль (TTProfile) з ядра ----------
+  // Своє вікно в Telegram: шапка-місто з валютами й нижня панель — TTShell; Профіль, Гардероб і Склад — TTProfile
+  // (дані — /api/town/* на сервері стола, лише свої: uid з підпису). Discord, вікно зі Шпигуна й чужий профіль
+  // за посиланням з групи малюються по-старому (нижче): там немає сервера стола або вікно віддає інший бот.
+  var TOWN_APIS = D ? WAPI : TABLE_APIS;
+  var townDemo = null;
+  if (demo && LOCAL && !DK && window.TTShell && window.TTProfile) {   // перегляд без бота: вигадані відповіді з town-demo.js
+    await new Promise(function (ok) { var sc = document.createElement("script"); sc.src = "town-demo.js"; sc.onload = sc.onerror = ok; document.head.appendChild(sc); });
+    townDemo = window.__townDemo || null;
+  }
+  var SHELL = !DK && !fromSpy && !!(window.TTShell && window.TTProfile) && (!D || own) && (demo ? !!townDemo : TOWN_APIS.length > 0);
+  var shell = null, meBox = null, meView = null, dotWas = "", bannerWas = "";
+  var ME_TITLE = { profile: "Мій профіль", wardrobe: "Гардероб", stash: "Склад" };
+  // «Підтримати» веде в чат з ботом Мафії (оплата зірками — там): ім'я бота з профілю, а без нього — за адресою сторінки
+  var BOT = (D && /^[A-Za-z0-9_]{3,40}$/.test(D.b || "") ? D.b : "") || (/\/test(\/|$)/.test(location.pathname) ? "MafiaTimeTestBot" : "MafiaTimeBot");
+  // Запит до /api/town/* — на адресу стола, з підписом Telegram (поле init, як і решта запитів вікна). Купівлю шлемо
+  // лише на першу адресу: якщо відповідь загубилась, сервер міг уже списати гроші — повтор на запасній купив би вдруге.
+  async function townPost(path, data) {
+    if (townDemo) {
+      var dj = path === "/api/town/me" ? townDemo.me : path === "/api/town/player" ? townDemo.player :
+        { ok: false, text: "Це приклад вікна: тут нічого не зберігається" };
+      return JSON.parse(JSON.stringify(dj || null));
+    }
+    var money = path === "/api/town/shop" || (path === "/api/town/look3" && data && data.action === "buy");
+    var payload = JSON.stringify(Object.assign({}, data || {}, { init: (tg && tg.initData) || "" }));
+    for (var i = 0; i < (money ? Math.min(1, TOWN_APIS.length) : TOWN_APIS.length); i++) {
+      try {
+        var r = await fetch(TOWN_APIS[i].replace(/\/$/, "") + path, { method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8" }, body: payload });
+        var j = await r.json().catch(function () { return {}; });
+        if (!j || typeof j !== "object") j = {};
+        j._status = r.status;
+        if (r.status !== 200 && !j.text && j.error) j.text = j.error;
+        return j;
+      } catch (e) { /* пробуємо запасну адресу */ }
+    }
+    return null;
+  }
+  function openPlayer(pid) {   // чужий профіль поверх стола: лише публічне (що показати — вирішує сервер)
+    if (!shell || !(pid > 0)) return;
+    haptic();
+    TTProfile.openPlayer(pid, { post: townPost });
+  }
+  function toTable() { haptic(); setTab("game"); }
+  // Банер «Ти зараз у грі» в профілі: з живого стола, а поки бот не відповів — з посилання (D.gm)
+  function gameBanner() {
+    if (!gameCtl) return null;
+    var g = gameInfo;
+    if (g.on) return { title: g.chat || "Мафія", text: g.lobby ? "Йде набір, гравців: " + num(g.alive) : "День " + num(g.day) + ", живих " + num(g.alive), button: "До столу", onOpen: toTable };
+    if (!g.known && D && D.gm) return { title: D.gm[0] || "Мафія", text: "День " + num(D.gm[1]) + ", живих " + num(D.gm[2]), button: "До столу", onOpen: toTable };
+    return null;
+  }
+  function bannerKey() { var b = gameBanner(); return b ? b.title + "|" + b.text : ""; }
+  // Профіль, Гардероб і Склад — один модуль на три вкладки (перемикає нижня панель рамки)
+  function showMe(tab, fromGame) {
+    shell.setTitle(ME_TITLE[tab] || "", "");
+    if (!meView) {
+      bannerWas = bannerKey();
+      meView = TTProfile.mount(meBox, {
+        post: townPost, section: tab,
+        money: false,                                          // 💵 · 💎 · 🪙 — у шапці рамки
+        support: "https://t.me/" + BOT + "?start=donate",
+        inGame: gameBanner,
+        onTab: function (name) {                               // у профілі натиснули «🎒 предмети» — підсвітити «Склад»
+          state.tab = name; shell.setTab(name); shell.setTitle(ME_TITLE[name] || "", ""); window.scrollTo(0, 0);
+        },
+        onChange: function (me) {                              // купив, перевдягнувся, змінив рамку — шапка й стіл знають
+          shell.setMoney(me);
+          if (me && typeof me.look === "string" && HAS3) LOOK3 = l3look(me.look);
+        }
+      });
+    } else {
+      meView.show(tab);
+      if (fromGame) meView.refresh();                          // після партії гроші й досвід могли змінитись
+    }
+  }
+  if (SHELL) {
+    nav.hidden = true;
+    app.classList.remove("wrap");
+    app.innerHTML = demo ? '<div class="demo mt-demo">' + (window.__needUpdate ? "Онови Telegram: ця версія не може відкрити дані профілю." : "Це приклад вікна. Справжній профіль відкривається кнопкою в боті.") + '</div>' : "";
+    meBox = document.createElement("div");
+    app.appendChild(meBox);
+    shell = TTShell.mount({
+      root: document.body, body: app, fonts: false, wide: true,   // на ПК панель збоку, профіль у дві колонки
+      tabs: TABS.map(function (t) { return { id: t[0], icon: t[1], label: t[2] }; }), tab: "game",
+      title: "", sky: "eve",
+      onTab: function (id) { setTab(id); }
+    });
+  } else {
+    // У профілі, гардеробі й складі шапка одна на всі вкладки: міняються лише назва, небо й місяць — тому перехід плавний.
+    app.innerHTML = townHead("", "", "profile") + '<div id="appBody"></div>';
+  }
   var appBody = document.getElementById("appBody"), appSky = app.querySelector(".sky"), appTitle = app.querySelector("h2"), appRight = app.querySelector(".th-r");
   var headNow = { t: "", r: "" }, headWas = { t: "", r: "" };
   function drawTop() {
+    if (shell) return shell.setSky(skyMode());   // небо рамки йде за грою: уночі партії темне, вдень тепле, поза грою — вечір
     if (headWas.t !== headNow.t) { headWas.t = headNow.t; appTitle.innerHTML = headNow.t; }
     if (headWas.r !== headNow.r) { headWas.r = headNow.r; appRight.innerHTML = headNow.r; }
     var m = skyMode();
@@ -1905,10 +3851,16 @@ body.onb-on { overflow: hidden; }
     appSky.style.setProperty("--moon", MOON[state.tab] || MOON.profile);
   }
   // Меню є у своєму вікні (Telegram і Discord). Чужий профіль — одна сторінка.
-  var navOn = !D || own;
+  var navOn = !D || own || SHELL;
   document.body.classList.toggle("has-nav", navOn);
   nav.hidden = !navOn;
   function drawNav() {
+    if (shell) {
+      var dot = gameInfo.pend ? "turn" : gameInfo.on ? "live" : "";
+      if (dot !== dotWas) { dotWas = dot; shell.setDot("game", dot || null); }
+      document.body.classList.toggle("nav-compact", state.tab === "game" && gameInfo.on && !gameInfo.lobby);   // під час гри — лише значки
+      return;
+    }
     if (!navOn) return;
     var h = TABS.map(function (t) {
       var on = state.tab === t[0], dot = "";
@@ -1929,6 +3881,7 @@ body.onb-on { overflow: hidden; }
     for (var i = 0; i < list.length; i++) list[i].style.setProperty("--moon", from || (list[i].id === "tSky" ? MOON_TABLE : MOON.game));
   }
   function setTab(tab, first) {
+    if (shell) return shellTab(tab, first);
     if (!navOn && tab !== "game") tab = "profile";
     if (tab === "game" && !gameCtl && !navOn) tab = "profile";
     var changed = first || state.tab !== tab, prev = state.tab;
@@ -1954,6 +3907,20 @@ body.onb-on { overflow: hidden; }
     }
     if (changed) { paneIn(isGame ? gameEl : appBody); if (!isGame) paneIn(appTitle); }
     drawNav();
+  }
+  function shellTab(tab, first) {   // вкладки в рамці TTShell: «Гра» — стіл, решта — модуль профілю
+    if (!ME_TITLE[tab]) tab = "game";
+    var changed = first || state.tab !== tab, prev = state.tab, isGame = tab === "game";
+    state.tab = tab;
+    shell.setTab(tab);
+    document.body.classList.toggle("mt-game", isGame);
+    gameEl.hidden = !isGame; app.hidden = isGame;
+    if (gameCtl) gameCtl.setActive(isGame);
+    else if (isGame) gameEl.innerHTML = noGame();
+    if (isGame) gameSkies();
+    else showMe(tab, !first && prev === "game");
+    if (changed) { paneIn(isGame ? gameEl : meBox); window.scrollTo(0, 0); }
+    drawNav(); drawTop();
   }
   // Екран «Зараз не граєш»: як почати гру й кнопка до профілю.
   // Малюнок стола: гравці довкола, таймер посередині (для «Зараз не граєш» і знайомства).
@@ -2002,7 +3969,7 @@ body.onb-on { overflow: hidden; }
   async function loadProfile() {
     // Свій профіль, відкритий з посилання в групі (там балансу й складу немає — їх бачать інші), довантажуємо в бота:
     // він віддає дані лише за підписом Telegram і лише власнику. Чужий профіль з посилання — як є.
-    if (!gameCtl || demo || (fromLink && !own) || profBusy || Date.now() - profAt < 60000) return;
+    if (shell || !gameCtl || demo || (fromLink && !own) || profBusy || Date.now() - profAt < 60000) return;   // у рамці профіль вантажить TTProfile
     profBusy = true;
     try {
       var j = await gameCtl.call("/api/profile");
@@ -2275,6 +4242,7 @@ body.onb-on { overflow: hidden; }
         '<div class="nt-h">Каже, що…</div>' +
         '<div class="nt-roles">' + ROLE_KEYS.map(function (k) { return '<button class="nt-r' + (nt.r === k ? " on" : "") + '" data-ntr="' + escT(k) + '" aria-pressed="' + (nt.r === k) + '">' + escT(R.roles[k][0] + " " + R.roles[k][1]) + '</button>'; }).join("") + '</div>' +
         '<div class="t2-sub2">Нотатки бачиш лише ти: вони лишаються на цьому пристрої й на гру не впливають.</div>' +
+        (shell && st.id > 0 && !st.me ? '<button class="btn nt-prof" id="ntProfile">👤 Профіль гравця</button>' : "") +
         '<div class="nt-foot"><button class="linkbtn" id="ntClear"' + (nt.m || nt.r ? "" : " hidden") + '>Зняти позначку</button><span></span><button class="btn primary" id="ntClose">Готово</button></div></div></div>';
     }
     // Кнопка «на весь екран»: у Telegram 8.0+ — його повний екран, у звичайному браузері — браузерний. Інакше кнопки немає.
@@ -3044,6 +5012,8 @@ body.onb-on { overflow: hidden; }
     });
     root.addEventListener("click", function (ev) {
       if (S && noteFor && ev.target.id === "ntModal") { noteFor = 0; return drawOver(); }   // дотик повз картку нотатки — закрити
+      var lb = shell && ev.target.closest && ev.target.closest("#tLobby [data-seat]");
+      if (lb && S) { if (lb.classList.contains("me")) return setTab("profile"); return openPlayer(+lb.dataset.seat); }
       var b = ev.target.closest("button"); if (!b || !S) return;
       if (b.id === "rcCard" && roleCard) {
         if (roleCard.open) roleCard = null; else { roleCard.open = true; buzz("turn"); }
@@ -3054,6 +5024,7 @@ body.onb-on { overflow: hidden; }
       if (b.dataset.ntr) return noteSet("r", b.dataset.ntr);
       if (b.id === "ntClear") return noteSet("clear");
       if (b.id === "ntClose") { noteFor = 0; return drawOver(); }
+      if (b.id === "ntProfile") { var who = noteFor; noteFor = 0; drawOver(); return openPlayer(who); }
       if (b.id === "netCheck") { var u = api.replace(/\/$/, "") + "/health"; try { tgw && tgw.openLink ? tgw.openLink(u) : window.open(u, "_blank"); } catch (e) { window.open(u, "_blank"); } return; }
       if (b.id === "vcGo") {
         var chatType = tgw && tgw.initDataUnsafe && tgw.initDataUnsafe.chat_type;
@@ -3592,12 +5563,13 @@ body.onb-on { overflow: hidden; }
     }
   }
   window.addEventListener("resize", function () {
+    if (shell) return;   // у рамці розкладку ПК веде сам модуль профілю
     if (layoutKey() === wasKey) { if (state.tab !== "game") stickFit(); return; }
     wasKey = layoutKey(); meRight = false;
     if (state.tab !== "game") render();
   });
   function render() {
-    if (state.tab === "game") return;
+    if (shell || state.tab === "game") return;
     appBody.innerHTML = !D ? loadingView() : state.tab === "wardrobe" ? wardrobeTab() : state.tab === "stash" ? stashTab() : profileView();
     drawTop();
     stickFit();
@@ -3605,6 +5577,7 @@ body.onb-on { overflow: hidden; }
     if (chipOn) chipOn.parentElement.scrollLeft = chipOn.offsetLeft - chipOn.parentElement.offsetLeft - (chipOn.parentElement.clientWidth - chipOn.offsetWidth) / 2;
   }
   app.addEventListener("click", function (ev) {
+    if (shell) return;   // у рамці натиски в профілі слухає модуль TTProfile
     var el = ev.target.closest("button");
     if (!el) return;
     if (el.id === "profRetry") { profErr = ""; profAt = 0; render(); return loadProfile(); }
@@ -3751,11 +5724,13 @@ body.onb-on { overflow: hidden; }
   });
 
   app.addEventListener("input", function (ev) {   // чернетка «Про мене» переживає перемальовування
+    if (shell) return;
     if (ev.target.id !== "bioIn") return;
     state.bioDraft = ev.target.value;
     var n = document.getElementById("bioN"); if (n) n.textContent = ev.target.value.length + "/140";
   });
   app.addEventListener("keydown", function (ev) {
+    if (shell) return;
     if (ev.target.id === "bioIn" && ev.key === "Enter") { var b = document.getElementById("bioSave"); if (b) b.click(); }
   });
 
@@ -3848,12 +5823,14 @@ body.onb-on { overflow: hidden; }
       info: function (i) {
         gameInfo = i; drawNav();
         if (state.tab !== "game") drawTop();   // небо в шапці йде за грою
+        if (meView && bannerKey() !== bannerWas) { bannerWas = bannerKey(); meView.setGame(gameBanner); }   // банер «Ти зараз у грі»
         if (onbWait && i.known && !i.on) showOnboard();   // гри немає — можна знайомитись; посеред партії не заважаємо
       },
       turn: function () { if (state.tab !== "game") showToast("🔔 Твій хід — відкрий «Гра»"); }
     });
   }
   setTab(startTab, true);
+  if (shell && DEMO_TAB === "player") openPlayer(7000002);   // перегляд чужого профілю без бота (?demo=player)
   // Знайомство: одразу, якщо вікно відкрили не заради стола; інакше — коли бот скаже, що гри зараз немає.
   if (onbNeeded()) { if (gameCtl && startTab === "game" && DEMO_TAB !== "onboard") onbWait = true; else showOnboard(); }
 })();
