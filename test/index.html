@@ -1224,10 +1224,12 @@ body.tts > #nav { display: none; }
 body.tts #app { padding-bottom: var(--tts-nav-h); }
 body.tts .mt-demo { margin: 12px 16px 0; }
 @media (max-width: 899px) {
-  /* під час гри меню стискається до значків (як раніше), коли гравець пише в чат — ховається */
-  body.tts.nav-compact { --tts-nav-h: calc(42px + env(safe-area-inset-bottom, 0px)); }
-  body.tts.nav-compact .tts-nav-t { display: none; }
-  body.tts.nav-compact .tts-nav-b { min-height: 0; }
+  /* під час гри меню стискається (нижче, дрібні підписи), коли гравець пише в чат — ховається */
+  /* під час гри меню нижче, але з дрібними підписами — значки самі по собі не всі впізнають */
+  body.tts.nav-compact { --tts-nav-h: calc(50px + env(safe-area-inset-bottom, 0px)); }
+  body.tts.nav-compact .tts-nav-t { font-size: 10px; line-height: 1.1; }
+  body.tts.nav-compact .tts-nav-i { font-size: 17px; }
+  body.tts.nav-compact .tts-nav-b { min-height: 44px; gap: 2px; }
   body.tts.kb { --tts-nav-h: 0px; }
   body.tts.kb .tts-nav { display: none; }
 }
@@ -3056,11 +3058,13 @@ body.tts .mt-demo { margin: 12px 16px 0; }
       var canBuy = items.some(function (it) { return it.price > 0; });
       if (showMoney) h += '<div class="ttp-card ttp-balance"><div class="ttp-cap">На рахунку</div><b>' + num(D.me.money) + ' 💵</b>' +
         '<div class="ttp-cap">Гроші спільні для всіх ігор Time Town: заробляєш в одній грі — витрачаєш в іншій.</div></div>';
-      h += '<div class="ttp-label' + (showMoney ? " ttp-mt" : "") + '">Предмети</div><div class="ttp-items">' + items.map(function (it) {
+      // підпис з назвою гри: у вікнах інших ігор (Gambit, Шпигун…) інакше незрозуміло, де ці предмети діють
+      h += '<div class="ttp-label' + (showMoney ? " ttp-mt" : "") + '">Предмети' + (D.itemsGame ? " для гри " + esc(D.itemsGame) : "") + '</div><div class="ttp-items">' + items.map(function (it) {
         var head = "", price = Number(it.price) || 0, on = it.use !== 0, c = Number(it.count) || 0;
         if (it.ext && !extHead) { extHead = true; head = '</div><div class="ttp-label ttp-mt">Для режиму «Розширений»</div><div class="ttp-items">'; }
         var buy = !price ? "" : '<div class="ttp-buy"><button class="ttp-btn" data-ttp-buy="' + esc(it.key) + '" aria-label="Купити ' + esc(it.name) + ' за ' + num(price) + '"' + (state.busy ? " disabled" : "") + '>Купити · ' + num(price) + ' 💵</button>' +
-          '<button class="ttp-use" data-ttp-use="' + esc(it.key) + '" role="switch" aria-checked="' + on + '"><span>Брати в гру</span><span class="ttp-sw' + (on ? " ttp-on" : "") + '"></span></button></div>';
+          (c ? '<button class="ttp-use" data-ttp-use="' + esc(it.key) + '" role="switch" aria-checked="' + on + '"><span>Брати в гру</span><span class="ttp-sw' + (on ? " ttp-on" : "") + '"></span></button>' :
+            '<span class="ttp-use ttp-cap">Ще немає</span>') + '</div>';   // ×0 — брати нічого, тож без перемикача
         return head + '<div class="ttp-item' + (c ? "" : " ttp-none") + '"><span class="ttp-e" aria-hidden="true">' + esc(it.emoji) + '</span><div class="ttp-tx"><b>' + esc(it.name) + '</b>' + (it.about ? '<span>' + esc(it.about) + '</span>' : "") + buy + '</div>' +
           '<div class="ttp-cnt" aria-label="Кількість: ' + esc(c) + '">×' + num(c) + '</div></div>';
       }).join("") + '</div>';
