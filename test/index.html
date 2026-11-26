@@ -492,6 +492,7 @@ body.t2-on .toast, body.t2-on #wtoast { top: 70px; bottom: auto; z-index: 60; }
 @keyframes t2twinkle { to { opacity: .45; } }
 /* «Фінальне рішення»: За / Проти */
 .t2-modal { position: fixed; inset: 0 0 var(--nav-h, 0px) 0; z-index: 40; background: rgba(8,9,12,.74); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 20px; animation: t2in .25s ease-out; }
+.t2-modal.still { animation: none; }
 .t2-mcard { width: min(360px, 100%); background: linear-gradient(#24171A, #171B2B); border: 1px solid rgba(192,69,58,.45); border-radius: 22px; padding: 20px 18px 10px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
 .t2-mcard .k { font-size: 13px; color: #E08F7A; font-weight: 600; }
 .t2-mcard .q { font-size: 17px; line-height: 1.35; }
@@ -3757,13 +3758,13 @@ body.tts .mt-demo { margin: 12px 16px 0; }
   // Своє вікно в Telegram: шапка-місто з валютами й нижня панель — TTShell; Профіль, Гардероб і Склад — TTProfile
   // (дані — /api/town/* на сервері стола, лише свої: uid з підпису). Discord, вікно зі Шпигуна й чужий профіль
   // за посиланням з групи малюються по-старому (нижче): там немає сервера стола або вікно віддає інший бот.
-  var TOWN_APIS = D ? WAPI : TABLE_APIS;
+  var TOWN_APIS = DK ? [location.origin] : D ? WAPI : TABLE_APIS;   // Discord: усе — до самого бота (сторонні адреси Discord блокує)
   var townDemo = null;
   if (demo && LOCAL && !DK && window.TTShell && window.TTProfile) {   // перегляд без бота: вигадані відповіді з town-demo.js
     await new Promise(function (ok) { var sc = document.createElement("script"); sc.src = "town-demo.js"; sc.onload = sc.onerror = ok; document.head.appendChild(sc); });
     townDemo = window.__townDemo || null;
   }
-  var SHELL = !DK && !fromSpy && !!(window.TTShell && window.TTProfile) && (!D || own) && (demo ? !!townDemo : TOWN_APIS.length > 0);
+  var SHELL = !fromSpy && !!(window.TTShell && window.TTProfile) && (!D || own) && (demo ? !!townDemo : TOWN_APIS.length > 0);
   var shell = null, meBox = null, meView = null, dotWas = "", bannerWas = "";
   var ME_TITLE = { profile: "Мій профіль", wardrobe: "Гардероб", stash: "Склад" };
   // «Підтримати» веде в чат з ботом Мафії (оплата зірками — там): ім'я бота з профілю, а без нього — за адресою сторінки
@@ -3777,7 +3778,7 @@ body.tts .mt-demo { margin: 12px 16px 0; }
       return JSON.parse(JSON.stringify(dj || null));
     }
     var money = path === "/api/town/shop" || (path === "/api/town/look3" && data && data.action === "buy");
-    var payload = JSON.stringify(Object.assign({}, data || {}, { init: (tg && tg.initData) || "" }));
+    var payload = JSON.stringify(Object.assign({}, data || {}, DK ? { dk: DK } : { init: (tg && tg.initData) || "" }));   // Discord: ключ гравця замість підпису Telegram
     for (var i = 0; i < (money ? Math.min(1, TOWN_APIS.length) : TOWN_APIS.length); i++) {
       try {
         var r = await fetch(TOWN_APIS[i].replace(/\/$/, "") + path, { method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8" }, body: payload });
@@ -3791,7 +3792,7 @@ body.tts .mt-demo { margin: 12px 16px 0; }
     return null;
   }
   function openPlayer(pid) {   // чужий профіль поверх стола: лише публічне (що показати — вирішує сервер)
-    if (!shell || !(pid > 0)) return;
+    if (!shell || DK || !(pid > 0)) return;   // Discord: місця мають id Discord, а не рахунок Time Town
     haptic();
     TTProfile.openPlayer(pid, { post: townPost });
   }
@@ -3813,7 +3814,7 @@ body.tts .mt-demo { margin: 12px 16px 0; }
       meView = TTProfile.mount(meBox, {
         post: townPost, section: tab,
         money: false,                                          // 💵 · 💎 · 🪙 — у шапці рамки
-        support: "https://t.me/" + BOT + "?start=donate",
+        support: DK ? "" : "https://t.me/" + BOT + "?start=donate",   // у Discord — підказка про /donate
         inGame: gameBanner,
         onTab: function (name) {                               // у профілі натиснули «🎒 предмети» — підсвітити «Склад»
           state.tab = name; shell.setTab(name); shell.setTitle(ME_TITLE[name] || "", ""); window.scrollTo(0, 0);
@@ -4062,7 +4063,19 @@ body.tts .mt-demo { margin: 12px 16px 0; }
     var el = {};
     ["t2", "tSky", "tHead", "tVoice", "tLobby", "tVc", "tSeats", "tFeed", "tFeedN", "tStatus", "tChat", "tMsg", "tPanel", "tTabs", "tCard", "tOver", "tToast"].forEach(function (k) { el[k] = document.getElementById(k); });
     var parts = {};
-    function put(k, html) { if (parts[k] !== html) { parts[k] = html; el[k].innerHTML = html; return true; } return false; }
+    // Блок перемальовуємо, лише коли змінилось щось, крім таймера: цифри (.js-time) і кільце (.js-arc) щосекунди
+    // оновлює tick(). Інакше вікно «Фінальне рішення» перемальовувалось із кожним оновленням стану, і його
+    // анімація появи блимала (відео Максима 20.11.2026).
+    function stableKey(html) {
+      return html.replace(/(class="[^"]*js-time[^"]*">)[^<]*/g, "$1")
+        .replace(/js-arc low/g, "js-arc").replace(/(js-arc"[^>]*?)stroke-dasharray="[^"]*"/g, "$1");
+    }
+    var partKeys = {};
+    function put(k, html) {
+      var key = stableKey(html);
+      if (partKeys[k] !== key) { partKeys[k] = key; parts[k] = html; el[k].innerHTML = html; return true; }
+      return false;
+    }
 
     function toast(t) {
       put("tToast", '<div class="toast" role="status">' + escT(t) + '</div>');
@@ -4246,7 +4259,7 @@ body.tts .mt-demo { margin: 12px 16px 0; }
         '<div class="nt-h">Каже, що…</div>' +
         '<div class="nt-roles">' + ROLE_KEYS.map(function (k) { return '<button class="nt-r' + (nt.r === k ? " on" : "") + '" data-ntr="' + escT(k) + '" aria-pressed="' + (nt.r === k) + '">' + escT(R.roles[k][0] + " " + R.roles[k][1]) + '</button>'; }).join("") + '</div>' +
         '<div class="t2-sub2">Нотатки бачиш лише ти: вони лишаються на цьому пристрої й на гру не впливають.</div>' +
-        (shell && st.id > 0 && !st.me ? '<button class="btn nt-prof" id="ntProfile">👤 Профіль гравця</button>' : "") +
+        (shell && !DK && st.id > 0 && !st.me ? '<button class="btn nt-prof" id="ntProfile">👤 Профіль гравця</button>' : "") +
         '<div class="nt-foot"><button class="linkbtn" id="ntClear"' + (nt.m || nt.r ? "" : " hidden") + '>Зняти позначку</button><span></span><button class="btn primary" id="ntClose">Готово</button></div></div></div>';
     }
     // Кнопка «на весь екран»: у Telegram 8.0+ — його повний екран, у звичайному браузері — браузерний. Інакше кнопки немає.
@@ -4691,7 +4704,9 @@ body.tts .mt-demo { margin: 12px 16px 0; }
         var c = seatById(S.candidate) || { name: "?" }, A = S.act, mineV = S.confirm.mine;
         var canVote = A && A.kind === "confirm";
         var isMe = c.me;
-        return put("tOver", '<div class="t2-modal" role="dialog" aria-label="Фінальне рішення"><div class="t2-mcard">' +
+        // вікно вже відкрите (змінились голоси) — без повторної анімації появи
+        var still = (parts.tOver || "").indexOf('aria-label="Фінальне рішення"') >= 0;
+        return put("tOver", '<div class="t2-modal' + (still ? " still" : "") + '" role="dialog" aria-label="Фінальне рішення"><div class="t2-mcard">' +
           '<div class="k">⚖️ Фінальне рішення</div>' +
           ring(108, '<span class="big">' + escT(initials(c.name)) + '</span><b class="js-time sm">' + clockText(leftNow()) + '</b>', "red") +
           '<div class="q">' + (isMe ? "Місто вирішує твою долю" : 'Винести <b>' + escT(c.name) + '</b> з гри?') + '</div>' +
