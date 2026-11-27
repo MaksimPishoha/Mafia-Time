@@ -854,6 +854,18 @@ body.onb-on { overflow: hidden; }
   .duo-r .wgrid { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }   /* auto-fit: без порожніх стовпчиків */
   .duo.stash .sitems { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+/* маленьке віконце Discord (Activity, згорнуте в кут ~400×225): лише шапка стола — таймер, етап, день і скільки живих.
+   Меню, гравці, стрічка, чат і вкладки профілю сховані; натиск розгортає вікно. Telegram такого вікна не має. */
+@media (max-height: 340px) and (max-width: 640px) {
+  .tts { --tts-nav-h: 0px !important; --tts-head-h: 0px !important; padding-left: 0 !important; }
+  .tts .tts-nav, .tts .tts-head, #nav, #app { display: none !important; }
+  #game { display: block !important; padding: 0 !important; max-width: none !important; }
+  #tLobby, #tSeats, .t2-feedwrap, #tBar, #tFs, #tVoice, #tOver, #tToast { display: none !important; }
+  .t2 { min-height: 0 !important; height: 100vh; }
+  .t2-head { height: 100vh; display: flex; align-items: center; padding-top: 0 !important; }
+  .t2-headin { width: 100%; min-height: 0 !important; padding: 10px 16px !important; }
+  .nogame .ng-art, .nogame .ng-s { display: none !important; }   /* без гри: «Гра» і «Зараз не граєш» */
+}
 </style>
 <!-- Спільні модулі ядра Time Town: рамка вікна TTShell і профіль TTProfile. Сторінка живе на GitHub Pages, тому модулі
      вбудовані сюди. Копії ядра (timetown_core/webapp) байт-у-байт — оновлює webapp/build.py, тест звіряє. Руками не правити. -->
@@ -2679,8 +2691,9 @@ body.tts .mt-demo { margin: 12px 16px 0; }
     if (!container) return null;
     var post = poster(opts);
     var root = document.createElement("div");
-    // чужий профіль: лише ціле додатне uid (що саме показати — вирішує сервер, і лише публічне)
-    var pub = typeof opts.player === "number" && opts.player > 0 && Math.floor(opts.player) === opts.player ? opts.player : 0;
+    // чужий профіль: лише ціле додатне uid (що саме показати — вирішує сервер, і лише публічне);
+    // у Discord id довші за точність чисел JS — там uid рядком цифр (сервер вікна Discord сам знайде рахунок)
+    var pub = playerId(opts.player);
     var wide = opts.wide === true || (opts.wide !== false && !!(container.closest && container.closest(".tts-2col")));
     root.className = "ttp" + (wide ? " ttp-2col" : "") + (pub ? " ttp-public" : "");
     applyTheme(root, opts.theme);
@@ -3269,8 +3282,14 @@ body.tts .mt-demo { margin: 12px 16px 0; }
     return overlay.inst;
   }
   // Чужий профіль: лише публічне (ім'я, рівень, персонаж, значки, відкриті досягнення, «Про мене»), без кнопок зміни.
+  // uid чужого профілю: ціле додатне число; або (вікно Discord) id Discord рядком — лише такий, що не вміщається
+  // в точні числа JS (16–20 цифр, більше за 2^53); коротший рядок — не чужий профіль. Інше — 0
+  function playerId(v) {
+    if (typeof v === "number") return v > 0 && Math.floor(v) === v ? v : 0;
+    return typeof v === "string" && /^[1-9][0-9]{15,19}$/.test(v) && Number(v) > 9007199254740991 ? v : 0;
+  }
   function openPlayer(uid, options) {
-    if (typeof uid !== "number" || !(uid > 0) || Math.floor(uid) !== uid) return null;
+    if (!playerId(uid)) return null;
     closePlayer();
     var opts = merge(merge(defaults, options), { player: uid, inGame: null, dossier: null, section: "profile" });
     other = sheet(opts, "👤 Профіль гравця", "Профіль гравця Time Town", true, closePlayer);
@@ -3338,6 +3357,8 @@ body.tts .mt-demo { margin: 12px 16px 0; }
   // (window.MT_ACTIVITY_READY — обіцянка, що дасть {dk: ключ гравця}). Поза Activity її немає.
   var ACT = {};
   if (window.MT_ACTIVITY_READY) { try { ACT = (await window.MT_ACTIVITY_READY) || {}; } catch (e) { ACT = {}; } }
+  // Discord на спільній основі ядра (timetown_core.discord_activity): оболонка вже дала ключ — TT_ACTIVITY {k, tab}
+  else if (window.TT_ACTIVITY && window.TT_ACTIVITY.k) ACT = { dk: String(window.TT_ACTIVITY.k), tab: String(window.TT_ACTIVITY.tab || "game") };
   var startParam = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) ||
     param(location.search, "tgWebAppStartParam") || param(location.hash, "tgWebAppStartParam");
   var D = (await decode(param(location.search, "p"))) || (await decode(startParam)) ||
@@ -3823,7 +3844,7 @@ body.tts .mt-demo { margin: 12px 16px 0; }
       return JSON.parse(JSON.stringify(dj || null));
     }
     var money = path === "/api/town/shop" || (path === "/api/town/look3" && data && data.action === "buy");
-    var payload = JSON.stringify(Object.assign({}, data || {}, DK ? { dk: DK } : { init: (tg && tg.initData) || "" }));   // Discord: ключ гравця замість підпису Telegram
+    var payload = JSON.stringify(Object.assign({}, data || {}, DK ? { dk: DK, k: DK } : { init: (tg && tg.initData) || "" }));   // Discord: ключ гравця замість підпису Telegram
     for (var i = 0; i < (money ? Math.min(1, TOWN_APIS.length) : TOWN_APIS.length); i++) {
       try {
         var r = await fetch(TOWN_APIS[i].replace(/\/$/, "") + path, { method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8" }, body: payload });
@@ -4127,7 +4148,7 @@ body.tts .mt-demo { margin: 12px 16px 0; }
       clearTimeout(toastTimer); toastTimer = setTimeout(function () { put("tToast", ""); }, 2600);
     }
     async function call(path, extra) {
-      var body = Object.assign(dk ? { dk: dk } : { init: init }, extra || {});
+      var body = Object.assign(dk ? { dk: dk, k: dk } : { init: init }, extra || {});
       // Пробуємо адресу, що працювала востаннє; не відповідає — наступну (запасну).
       // Хід і повідомлення (once) після обриву за часом на запасну адресу не йдуть: запит міг дійти до бота,
       // і вдруге він дав би подвійну дію. Запасна — лише коли з'єднання взагалі не встановилось.
@@ -5589,7 +5610,7 @@ body.tts .mt-demo { margin: 12px 16px 0; }
     el.textContent = text;
   }
   async function botCall(path, body) {
-    var payload = JSON.stringify(Object.assign(DK ? { dk: DK } : { init: (tg && tg.initData) || "" }, body));   // Discord: ключ гравця замість підпису Telegram
+    var payload = JSON.stringify(Object.assign(DK ? { dk: DK, k: DK } : { init: (tg && tg.initData) || "" }, body));   // Discord: ключ гравця замість підпису Telegram
     // Покупка й «брати в гру» — лише на першу адресу: якщо відповідь загубилась, бот міг уже списати гроші,
     // і повтор на запасній адресі купив би вдруге (а вмикач перемкнувся б назад).
     var money = path === "/api/shop" || path === "/api/use";
@@ -5874,6 +5895,7 @@ body.tts .mt-demo { margin: 12px 16px 0; }
   var startTab = "profile";
   if (gameApis.length && (demoTable || DK || TABLE_APIS.length || (D && D.gm))) startTab = "game";
   if (DK && (fromLink || /\/profile\/?$/.test(location.pathname))) startTab = "profile";   // Discord: «✨ Повний профіль» відкриває вікно одразу на профілі
+  if (DK && /^(profile|wardrobe|stash)$/.test(ACT.tab || "")) startTab = ACT.tab;   // Discord (ядро): вкладку обрав бот
   if (D && D.v === "wardrobe" && hasLook) startTab = "wardrobe";
   if (D && fromSpy) { startTab = "profile"; state.open = "spy"; }   // з бота Шпигуна — профіль, розгорнутий на Шпигуні
   if (DEMO_TAB) {
