@@ -328,6 +328,18 @@ body.t2-on { overscroll-behavior: none; }
 .rc-back small.s2 { font-size: 12px; color: var(--muted); font-weight: 400; }
 .rc-front { transform: rotateY(180deg); background: linear-gradient(#262B40, #171B2B); justify-content: flex-start; overflow-y: auto; }
 .rc-front i { font-style: normal; font-size: 58px; line-height: 1.15; margin-top: 6px; }
+/* портрет ролі на всю верхню частину картки; колір тла й рамки — за командою */
+.rc-front { --tc: var(--gold); --tbg: rgba(226,190,106,.22); padding-top: 0; border-color: var(--tc); }
+.rc-front.t-mafia { --tc: #C0453A; --tbg: rgba(192,69,58,.30); }
+.rc-front.t-solo { --tc: #9B7FD4; --tbg: rgba(155,127,212,.28); }
+.rc-art { position: relative; flex: none; width: calc(100% + 32px); margin: 0 -16px 2px; height: 58%; min-height: 150px; border-radius: 18px 18px 0 0; overflow: hidden;
+  background: radial-gradient(circle at 50% 62%, var(--tbg), transparent 70%), linear-gradient(#1F2438, #171B2B); border-bottom: 1px solid var(--tc); display: flex; align-items: flex-end; justify-content: center; }
+.rc-art img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; display: block; }
+.rc-art i { display: none; }
+.rc-art.none { align-items: center; }
+.rc-art.none img { display: none; }
+.rc-art.none i { display: block; font-size: 72px; margin: 0; }
+.rc-front .rc-team { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; color: var(--tc); margin-top: 6px; }
 .rc-front .k { font-size: 12.5px; color: var(--muted); }
 .rc-front b { font-family: var(--serif); font-size: 24px; line-height: 1.2; color: var(--gold2); }
 .rc-front .d { font-size: 13.5px; line-height: 1.45; color: var(--soft); }
@@ -4254,13 +4266,24 @@ body.tts .mt-demo { margin: 12px 16px 0; }
       roleCard = seen ? null : { open: apis[0] === "demo" && /[?&]card=open/.test(location.search) };
     }
     function roleSeen() { if (apis[0] !== "demo") try { localStorage.setItem("tt_table_role", roleKey); } catch (e) {} }
+    // портрет ролі не завантажився (немає мережі, старий бот без ключа) — на картці лишається емодзі
+    document.addEventListener("error", function (e) {
+      var t = e.target;
+      if (t && t.classList && t.classList.contains("rc-img") && t.parentNode) t.parentNode.classList.add("none");
+    }, true);
     function roleCardHtml() {
       var r = S.role, open = roleCard.open, em = String(r.emoji || "🎭"), nm = String(r.title || "");
       if (nm.indexOf(em) === 0) nm = nm.slice(em.length).trim();   // назва з бота вже з емодзі — другого не додаємо
       var front = "";
       if (open) {   // лице картки з'являється у сторінці лише після дотику
         var mates = (r.mates || []).map(function (m) { return '<span>' + escT(m.title) + ': <b>' + escT(m.name) + '</b></span>'; }).join("");
-        front = '<span class="rc-front"><i aria-hidden="true">' + escT(em) + '</i><span class="k">Твоя роль</span><b>' + escT(nm) + '</b>' +
+        // портрет ролі (емодзі Mafia Time, roles/<ключ>.webp поруч зі сторінкою); не завантажився — звичайний емодзі
+        var key = /^[a-z_]{2,20}$/.test(String(r.key || "")) ? r.key : "";
+        var team = { mafia: "mafia", town: "town", maniac: "solo", neutral: "solo" }[String(r.team || "")] || "town";
+        var teamName = { mafia: "Мафія", town: "Місто", solo: "Сам за себе" }[team];
+        var art = key ? '<span class="rc-art"><img src="roles/' + key + '.webp" alt="" decoding="async" class="rc-img"><i aria-hidden="true">' + escT(em) + '</i></span>'
+                      : '<span class="rc-art none"><i aria-hidden="true">' + escT(em) + '</i></span>';
+        front = '<span class="rc-front t-' + team + '">' + art + '<span class="rc-team">' + teamName + '</span><b>' + escT(nm) + '</b>' +
           (r.desc ? '<span class="d">' + escT(r.desc) + '</span>' : "") +
           (mates ? '<span class="m"><span class="mh">🤝 Ви знаєте одне одного</span>' + mates + '</span>' : "") + '</span>';
       }
