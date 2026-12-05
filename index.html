@@ -714,8 +714,16 @@ body.night .hd-sky::after { background: linear-gradient(90deg, rgba(9,12,24,.8) 
   font-size: 10px; font-weight: 800; letter-spacing: .04em; background: rgba(20,10,12,.82); white-space: nowrap; animation: stamp 1.8s .25s cubic-bezier(.3,1.6,.5,1) both; }
 @keyframes stamp { 0% { opacity: 0; transform: translateX(-50%) rotate(-14deg) scale(2.2); } 18% { opacity: 1; transform: translateX(-50%) rotate(-14deg) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateX(-50%) rotate(-14deg) scale(1); } }
 .t2-bub { position: absolute; left: 3px; right: 3px; top: 2px; z-index: 3; pointer-events: none; padding: 4px 6px; border-radius: 10px 10px 10px 3px; background: #F4F1E8; color: #1A1C24;
-  font-size: 10.5px; font-weight: 600; line-height: 1.25; text-align: left; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-word;
+  font-size: 12.5px; font-weight: 600; line-height: 1.25; text-align: left; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-word;
   box-shadow: 0 4px 12px rgba(0,0,0,.35); animation: bubIn .3s cubic-bezier(.2,1.5,.4,1) both, bubOut .35s ease-in calc(var(--life, 3200ms) - 350ms) forwards; }
+@media (min-width: 900px) { .t2-bub { font-size: 15px; padding: 6px 9px; border-radius: 12px 12px 12px 4px; } }   /* ПК: картки великі — і репліка читається */
+@media (min-width: 900px) {   /* ПК: номер місця, корона, нотатка й мікрофон — під розмір великих карток */
+  .t2-seat .num { left: 8px; top: 8px; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 13px; font-size: 14px; }
+  .t2-seat .crown { right: 7px; top: 5px; font-size: 20px; }
+  .t2-seat .nt { right: 7px; top: 34px; min-width: 30px; height: 28px; padding: 0 5px; border-radius: 14px; font-size: 16px; }
+  .t2-seat .mic { width: 28px; height: 28px; top: 40px; left: 8px; }
+  .t2-seat .tag { font-size: 13px; padding: 1px 11px; top: -11px; }
+}
 .t2-bub.still { animation: bubOut .35s ease-in calc(var(--life, 3200ms) - 350ms) forwards; }
 @keyframes bubIn { from { opacity: 0; transform: translateY(6px) scale(.7); } }
 @keyframes bubOut { to { opacity: 0; transform: translateY(-6px); } }
@@ -5240,7 +5248,7 @@ body.tts .mt-demo { margin: 12px 16px 0; }
     var S = null, pick = null, mode = null, busy = false, lastFetch = 0, toastTimer = null, netError = "";
     var peek = false, panel = "act", lastTurn = "", lastEv = -1, lastMine = -1, lastStage = "", lastChat = -1;
     var splash = null, splashTimer = null, confirmHidden = false, lastCand = 0, sending = false, firstFeed = true;
-    var evMark = 0, mineMark = 0;
+    var evMark = 0, mineMark = 0, seenGid = "";
     // кімната очікування: кого бачили минулого разу, хто щойно зайшов і хто вийшов (його картка ще тане)
     var lobbyPrev = null, lobbyNew = [], lobbyGone = [], lobbyTimer = null;
     var enter = null, enterKey = null, enterTimer = null, sitId = 0;   // анімація першого входу за стіл
@@ -5341,6 +5349,15 @@ body.tts .mt-demo { margin: 12px 16px 0; }
     // Новий стан від бота: вібрація на свій хід і на події, заставка при зміні фази.
     function take(j) {
       var prevStage = lastStage;
+      // Нова партія у вікні, яке лишилось відкритим після минулої: лічильники подій, чату, ходу й загиблих — з нуля
+      // (у новій грі номери починаються спочатку; старі позначки ховали її події, хід і репліки)
+      if (j && j.gid && seenGid && j.gid !== seenGid) {
+        prevAlive = null; dying = []; prevTally = null; votePop = {};
+        bubbles.forEach(function (b) { if (b.el && b.el.parentNode) b.el.parentNode.removeChild(b.el); }); bubbles = [];
+        lastTurn = ""; lastEv = -1; lastMine = -1; lastChat = -1; evMark = 0; mineMark = 0;
+        lastCand = 0; confirmHidden = false; pick = null; panel = "act"; prevStage = ""; lastStage = "";
+      }
+      if (j && j.gid) seenGid = j.gid;
       S = j; lastFetch = Date.now();
       rtcWatch();
       if (!S || !S.seats) return;
