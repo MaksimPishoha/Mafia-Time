@@ -714,8 +714,16 @@ body.night .hd-sky::after { background: linear-gradient(90deg, rgba(9,12,24,.8) 
   font-size: 10px; font-weight: 800; letter-spacing: .04em; background: rgba(20,10,12,.82); white-space: nowrap; animation: stamp 1.8s .25s cubic-bezier(.3,1.6,.5,1) both; }
 @keyframes stamp { 0% { opacity: 0; transform: translateX(-50%) rotate(-14deg) scale(2.2); } 18% { opacity: 1; transform: translateX(-50%) rotate(-14deg) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateX(-50%) rotate(-14deg) scale(1); } }
 .t2-bub { position: absolute; left: 3px; right: 3px; top: 2px; z-index: 3; pointer-events: none; padding: 4px 6px; border-radius: 10px 10px 10px 3px; background: #F4F1E8; color: #1A1C24;
-  font-size: 10.5px; font-weight: 600; line-height: 1.25; text-align: left; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-word;
+  font-size: 12.5px; font-weight: 600; line-height: 1.25; text-align: left; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-word;
   box-shadow: 0 4px 12px rgba(0,0,0,.35); animation: bubIn .3s cubic-bezier(.2,1.5,.4,1) both, bubOut .35s ease-in calc(var(--life, 3200ms) - 350ms) forwards; }
+@media (min-width: 900px) { .t2-bub { font-size: 15px; padding: 6px 9px; border-radius: 12px 12px 12px 4px; } }   /* ПК: картки великі — і репліка читається */
+@media (min-width: 900px) {   /* ПК: номер місця, корона, нотатка й мікрофон — під розмір великих карток */
+  .t2-seat .num { left: 8px; top: 8px; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 13px; font-size: 14px; }
+  .t2-seat .crown { right: 7px; top: 5px; font-size: 20px; }
+  .t2-seat .nt { right: 7px; top: 34px; min-width: 30px; height: 28px; padding: 0 5px; border-radius: 14px; font-size: 16px; }
+  .t2-seat .mic { width: 28px; height: 28px; top: 40px; left: 8px; }
+  .t2-seat .tag { font-size: 13px; padding: 1px 11px; top: -11px; }
+}
 .t2-bub.still { animation: bubOut .35s ease-in calc(var(--life, 3200ms) - 350ms) forwards; }
 @keyframes bubIn { from { opacity: 0; transform: translateY(6px) scale(.7); } }
 @keyframes bubOut { to { opacity: 0; transform: translateY(-6px); } }
@@ -1948,6 +1956,10 @@ body.tts .mt-demo { margin: 12px 16px 0; }
   // back — частина за головою й плечима, backLines — її пасма. clipBack: під капелюхом задня частина теж зрізається
   // по лінії капелюха; backHat: інша задня частина під капелюхом (хвіст без маківки); mid: шар між тілом і головою
   // (коса чи пасмо на плечі); extra — пучок за шапкою волосся.
+  // Висота кожної зачіски (верх..низ у координатах персонажа) — для омбре-кольорів. Виміряно в браузері (getBBox).
+  var HAIR_GY = { crop: [4, 84], messy: [-4, 86], bob: [10, 158], bun: [-15, 84], long: [8, 194], wavy: [6, 177],
+    ponytail: [-6, 151], braid: [9, 184], pixie: [4, 84], bangs: [10, 165], curls: [-11, 179], pigtails: [14, 169],
+    sidelong: [8, 202], slick: [13, 80], sidepart: [12, 86], quiff: [-5, 82], buzz: [15, 76] };
   var HAIR = {
     bald: { label: "Без волосся" },
     crop: { label: "Коротка",
@@ -2179,7 +2191,9 @@ body.tts .mt-demo { margin: 12px 16px 0; }
     var hg = HAIR_COLOR[o.hairColor].g, hdefs = "";
     if (hg) {   // омбре: колір волосся — градієнт згори донизу в координатах персонажа
       var hgid = id("hg");
-      hdefs = '<linearGradient id="' + hgid + '" gradientUnits="userSpaceOnUse" x1="0" y1="62" x2="0" y2="176"><stop offset="0" stop-color="' + hg[0] + '"/><stop offset="1" stop-color="' + hg[1] + '"/></linearGradient>';
+      // межі — по висоті саме цієї зачіски (HAIR_GY): коротка отримує весь перехід, а не лише темний верх
+      var gy = HAIR_GY[o.hair] || [8, 194], gh = gy[1] - gy[0];
+      hdefs = '<linearGradient id="' + hgid + '" gradientUnits="userSpaceOnUse" x1="0" y1="' + Math.round(gy[0] + gh * 0.3) + '" x2="0" y2="' + Math.round(gy[1] - gh * 0.08) + '"><stop offset="0" stop-color="' + hg[0] + '"/><stop offset="1" stop-color="' + hg[1] + '"/></linearGradient>';
       hc = ["url(#" + hgid + ")", hc[1]];
     }
     var headD = FACE[o.face].d, hatOn = o.hat !== "none";
@@ -2651,6 +2665,58 @@ body.tts .mt-demo { margin: 12px 16px 0; }
     }, 1000);
   }
 
+  // Ряди, що гортаються вбік (вкладки груп, фільтри, картки): на ПК їх гортає коліщатко миші й можна тягнути
+  // мишею — як пальцем на телефоні. Один слухач на всю сторінку, тож працює й для рядів, намальованих пізніше.
+  // Ряд зі своїм гортанням (data-own-scroll) не чіпаємо.
+  function hrow(node) {
+    for (var n = node; n && n.nodeType === 1 && n !== document.body; n = n.parentNode) {
+      if (n.scrollWidth > n.clientWidth + 1) {
+        var ox = getComputedStyle(n).overflowX;
+        if (ox === "auto" || ox === "scroll") return n.hasAttribute("data-own-scroll") ? null : n;
+      }
+    }
+    return null;
+  }
+  function hscroll() {
+    var root = document.documentElement;   // позначка на сторінці: два підключення рамки не дають подвійного гортання
+    if (root.hasAttribute("data-tt-hscroll")) return;
+    root.setAttribute("data-tt-hscroll", "1");
+    document.addEventListener("wheel", function (e) {
+      if (e.defaultPrevented || e.ctrlKey) return;
+      var box = hrow(e.target);
+      if (!box) return;
+      var d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY, before = box.scrollLeft;
+      if (!d) return;
+      box.scrollLeft += e.deltaMode === 1 ? d * 30 : d;
+      if (box.scrollLeft !== before) e.preventDefault();   // ряд ще гортається — сторінку не чіпаємо
+    }, { passive: false });
+    var drag = null;
+    document.addEventListener("pointerdown", function (e) {
+      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      var box = hrow(e.target);
+      drag = box ? { box: box, x: e.clientX, left: box.scrollLeft, moved: false } : null;
+    });
+    document.addEventListener("pointermove", function (e) {
+      if (!drag) return;
+      var dx = e.clientX - drag.x;
+      if (!drag.moved && Math.abs(dx) < 6) return;
+      drag.moved = true;
+      drag.box.scrollLeft = drag.left - dx;
+    });
+    function end() {
+      if (!drag) return;
+      var moved = drag.moved;
+      drag = null;
+      if (!moved) return;
+      var stop = function (ev) { ev.stopPropagation(); ev.preventDefault(); };   // клік одразу після перетягування — не натискання
+      document.addEventListener("click", stop, true);
+      setTimeout(function () { document.removeEventListener("click", stop, true); }, 0);
+    }
+    document.addEventListener("pointerup", end);
+    document.addEventListener("pointercancel", end);
+  }
+  try { hscroll(); } catch (e) {}
+
   window.TTShell = { version: 2, mount: mount, setSeason: setSeason, season: function () { return season; }, fonts: fonts, city: city, pills: pills, idle: idle, idleHtml: idleHtml, idleScene: idleScene };
 })();
 /*TTSHELL-END*/
@@ -3085,6 +3151,10 @@ body.tts .mt-demo { margin: 12px 16px 0; }
   // back — частина за головою й плечима, backLines — її пасма. clipBack: під капелюхом задня частина теж зрізається
   // по лінії капелюха; backHat: інша задня частина під капелюхом (хвіст без маківки); mid: шар між тілом і головою
   // (коса чи пасмо на плечі); extra — пучок за шапкою волосся.
+  // Висота кожної зачіски (верх..низ у координатах персонажа) — для омбре-кольорів. Виміряно в браузері (getBBox).
+  var HAIR_GY = { crop: [4, 84], messy: [-4, 86], bob: [10, 158], bun: [-15, 84], long: [8, 194], wavy: [6, 177],
+    ponytail: [-6, 151], braid: [9, 184], pixie: [4, 84], bangs: [10, 165], curls: [-11, 179], pigtails: [14, 169],
+    sidelong: [8, 202], slick: [13, 80], sidepart: [12, 86], quiff: [-5, 82], buzz: [15, 76] };
   var HAIR = {
     bald: { label: "Без волосся" },
     crop: { label: "Коротка",
@@ -3316,7 +3386,9 @@ body.tts .mt-demo { margin: 12px 16px 0; }
     var hg = HAIR_COLOR[o.hairColor].g, hdefs = "";
     if (hg) {   // омбре: колір волосся — градієнт згори донизу в координатах персонажа
       var hgid = id("hg");
-      hdefs = '<linearGradient id="' + hgid + '" gradientUnits="userSpaceOnUse" x1="0" y1="62" x2="0" y2="176"><stop offset="0" stop-color="' + hg[0] + '"/><stop offset="1" stop-color="' + hg[1] + '"/></linearGradient>';
+      // межі — по висоті саме цієї зачіски (HAIR_GY): коротка отримує весь перехід, а не лише темний верх
+      var gy = HAIR_GY[o.hair] || [8, 194], gh = gy[1] - gy[0];
+      hdefs = '<linearGradient id="' + hgid + '" gradientUnits="userSpaceOnUse" x1="0" y1="' + Math.round(gy[0] + gh * 0.3) + '" x2="0" y2="' + Math.round(gy[1] - gh * 0.08) + '"><stop offset="0" stop-color="' + hg[0] + '"/><stop offset="1" stop-color="' + hg[1] + '"/></linearGradient>';
       hc = ["url(#" + hgid + ")", hc[1]];
     }
     var headD = FACE[o.face].d, hatOn = o.hat !== "none";
@@ -5176,7 +5248,7 @@ body.tts .mt-demo { margin: 12px 16px 0; }
     var S = null, pick = null, mode = null, busy = false, lastFetch = 0, toastTimer = null, netError = "";
     var peek = false, panel = "act", lastTurn = "", lastEv = -1, lastMine = -1, lastStage = "", lastChat = -1;
     var splash = null, splashTimer = null, confirmHidden = false, lastCand = 0, sending = false, firstFeed = true;
-    var evMark = 0, mineMark = 0;
+    var evMark = 0, mineMark = 0, seenGid = "";
     // кімната очікування: кого бачили минулого разу, хто щойно зайшов і хто вийшов (його картка ще тане)
     var lobbyPrev = null, lobbyNew = [], lobbyGone = [], lobbyTimer = null;
     var enter = null, enterKey = null, enterTimer = null, sitId = 0;   // анімація першого входу за стіл
@@ -5277,6 +5349,15 @@ body.tts .mt-demo { margin: 12px 16px 0; }
     // Новий стан від бота: вібрація на свій хід і на події, заставка при зміні фази.
     function take(j) {
       var prevStage = lastStage;
+      // Нова партія у вікні, яке лишилось відкритим після минулої: лічильники подій, чату, ходу й загиблих — з нуля
+      // (у новій грі номери починаються спочатку; старі позначки ховали її події, хід і репліки)
+      if (j && j.gid && seenGid && j.gid !== seenGid) {
+        prevAlive = null; dying = []; prevTally = null; votePop = {};
+        bubbles.forEach(function (b) { if (b.el && b.el.parentNode) b.el.parentNode.removeChild(b.el); }); bubbles = [];
+        lastTurn = ""; lastEv = -1; lastMine = -1; lastChat = -1; evMark = 0; mineMark = 0;
+        lastCand = 0; confirmHidden = false; pick = null; panel = "act"; prevStage = ""; lastStage = "";
+      }
+      if (j && j.gid) seenGid = j.gid;
       S = j; lastFetch = Date.now();
       rtcWatch();
       if (!S || !S.seats) return;
