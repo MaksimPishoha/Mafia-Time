@@ -1252,7 +1252,7 @@ body.onb-on { overflow: hidden; }
 .tts.tts-winter.tts-light .tts-snow::before, .tts.tts-winter.tts-light .tts-snow::after { filter: drop-shadow(0 0 1.5px rgba(70,100,145,.9)); }
 @keyframes tts-snow { from { transform: translateY(0); } to { transform: translateY(50%); } }
 /* сніг падає й у небі шапки, але ПІД вмістом сторінки (картки, текст), тож читати не заважає */
-.tts.tts-winter > .tts-body, .tts.tts-winter > :not(.tts-snow):not(.tts-nav):not(.tts-toast):not(.tts-head) { position: relative; z-index: 2; }
+.tts.tts-winter > .tts-body, .tts.tts-winter > :not(.tts-snow):not(.tts-nav):not(.tts-toast):not(.tts-head):not(.tts-fs) { position: relative; z-index: 2; }
 .tts.tts-winter > .tts-head .tts-head-in { z-index: 3; }
 @media (prefers-reduced-motion: reduce) { .tts .tts-snow::before, .tts .tts-snow::after { animation: none; } }
 /*TTSHELL-CSS-END*/
@@ -1583,7 +1583,7 @@ body.tts .mt-demo { margin: 12px 16px 0; }
 
 <!-- Правила гри для вікна. Генеруються з mafia_time/progress.py командою: python webapp/build.py -->
 <script id="rules" type="application/json">
-/*RULES*/{"levelStep": 250, "xp": {"play": 20, "win": 30, "survive": 10, "feat": 5, "featCap": 25}, "ranks": [[1, "Новачок"], [5, "Мешканець"], [10, "Детектив"], [20, "Інспектор"], [30, "Хрещений батько"], [50, "Легенда міста"]], "levelRewards": [[5, 100], [10, 150], [15, 200], [20, 300], [30, 500], [50, 1000]], "achievements": [["first_game", "🎲", "Перша ніч", "Зіграй першу гру", 1, 50, 0, 0], ["games_50", "🗓", "Завсідник", "Зіграй 50 ігор", 50, 150, 0, 0], ["wins_10", "🏅", "Смак перемоги", "Виграй 10 ігор", 10, 100, 0, 0], ["wins_100", "🎯", "Сотня", "Виграй 100 ігор", 100, 300, 1, 0], ["streak_5", "🔥", "На хвилі", "Виграй 5 ігор поспіль", 5, 150, 0, 0], ["nights_10", "🌙", "Нічний вовк", "Доживи до 10-го дня в одній грі", 1, 100, 0, 0], ["civ_wins", "👨🏼", "Голос народу", "Виграй 10 разів Мирним жителем", 10, 100, 0, 0], ["found_50", "🕵🏼", "Гроза мафії", "Знайди 50 мафіозі перевірками", 50, 300, 1, 0], ["saved_25", "💉", "Ангел-охоронець", "Врятуй 25 гравців Лікарем", 25, 200, 0, 0], ["don_20", "🤵🏻", "Хрещений батько", "Виграй 20 разів Доном", 20, 300, 1, 0], ["charmed_10", "💃🏼", "Серцеїдка", "Відволічи 10 гравців Коханкою", 10, 100, 0, 0], ["maniac_5", "🔪", "Тінь міста", "Виграй 5 разів Маньяком", 5, 200, 0, 0], ["suicide", "🤦🏼‍♂️", "Мрія збулася", "Добийся страти Самогубцем", 1, 100, 0, 0], ["kamikaze", "💣", "Не сам", "Забери когось із собою Камікадзе", 1, 100, 0, 1], ["lucky", "🤞", "Народжений у сорочці", "Переживи замах Щасливчиком", 1, 100, 0, 1]], "frames": [["none", "Без рамки", "#2A2F3A", 0, "", ""], ["steel", "Сталь", "#9AA0AA", 5, "", ""], ["gold", "Золота зірка", "#E2BE6A", 10, "", ""], ["police", "Поліцейська", "#5B8DEF", 0, "found_50", ""], ["blood", "Кривава ніч", "#C0453A", 0, "don_20", ""], ["angel", "Ангельська", "#EDEAE0", 0, "saved_25", ""], ["double", "Подвійна", "#E2BE6A", 20, "", "#C0453A"], ["hundred", "Сотня", "#7FC9A0", 0, "wins_100", ""], ["legend", "Легенда міста", "#F3D58E", 50, "", "#E2BE6A"]], "roles": {"civilian": ["👨🏼", "Мирний житель"], "don": ["🤵🏻", "Дон"], "mafia": ["🤵🏼", "Мафія"], "commissioner": ["🕵🏼", "Комісар Каттані"], "sergeant": ["👮🏻‍♂️", "Сержант"], "doctor": ["👨🏼‍⚕️", "Лікар"], "maniac": ["🔪", "Маньяк"], "lover": ["💃🏼", "Коханка"], "lawyer": ["👨🏼‍💼", "Адвокат"], "suicide": ["🤦🏼‍♂️", "Самогубець"], "bomj": ["🧙🏼‍♂️", "Бомж"], "lucky": ["🤞", "Щасливчик"], "kamikaze": ["💣", "Камікадзе"]}, "items": [["docs", "📂", "Документи", "Для мафії: Комісар перевірить тебе — побачить «Мирний житель». Згорає, коли спрацює.", 90], ["shields", "🛡", "Захист", "Бронежилет: рятує від нічного вбивства (мафія, маньяк, постріл Комісара). Згорає, коли спрацює.", 110], ["ap", "🔫", "Бронебійний патрон", "Твій нічний постріл пробиває 🛡 захист жертви (але не Лікаря). Згорає, лише коли пробив.", 110], ["tap", "🎧", "Прослуховування", "Для Комісара: бачиш справжню роль навіть крізь 📂 документи чи Адвоката. Згорає, лише коли викрив.", 90]], "itemsx": [["change", "♻️", "Зміна цілі", "Лише режим «Розширений». Раз за гру міняє вже зроблений нічний хід або голос. Обережно: після ходу чи голосу будь-яке інше ім'я, яке натиснеш, одразу стане заміною, і предмет згорить.", 80], ["car", "🚘", "Тачка", "Лише режим «Розширений». Місто вирішило тебе стратити — ти втікаєш і лишаєшся в грі. Раз за гру. Згорає, коли спрацювала.", 150], ["cocktail", "🍸", "Коктейль", "Лише режим «Розширений». Рятує від чар Коханки, кулаків Громили й крадіжки Злодія: твій нічний хід і голос при тобі. Згорає, коли спрацював.", 70]], "spy": {"xp": {"play": 20, "win": 30, "guess": 15, "hunt": 5}, "achievements": [["first", "🎲", "Перша місія", "Зіграй першу гру в Шпигуна", 1, 50, 0, "games"], ["games_50", "🗓", "Постійний агент", "Зіграй 50 ігор у Шпигуна", 50, 150, 0, "games"], ["wins_10", "🏅", "Без провалів", "Виграй 10 ігор у Шпигуна", 10, 100, 0, "wins"], ["spy_10", "🕵️", "Під прикриттям", "Зіграй 10 ігор шпигуном", 10, 100, 0, "spy_games"], ["spy_wins_10", "🕶", "Невловимий", "Виграй 10 разів шпигуном", 10, 200, 1, "spy_wins"], ["guess", "🔓", "Зламав шифр", "Вгадай слово, будучи шпигуном", 1, 100, 0, "guessed"], ["guess_10", "🧠", "Дешифрувальник", "Вгадай слово шпигуном 10 разів", 10, 300, 1, "guessed"], ["hunt", "🎯", "Мисливець", "Проголосуй проти шпигуна, коли його викрили", 1, 50, 0, "hunted"], ["hunt_25", "🦅", "Пильне око", "Вистеж шпигуна 25 разів", 25, 200, 1, "hunted"]]}, "wardrobe": {"slots": [["body", "Персонаж"], ["hat", "Капелюх"], ["outfit", "Одяг"], ["acc", "Аксесуар"], ["bg", "Тло"]], "items": [["hat_none", "hat", "Без капелюха", "free", 0, "доступна", "", ""], ["fedora", "hat", "Федора", "free", 0, "доступна", "", ""], ["cap", "hat", "Кашкет", "price", 150, "купити за 150 💵", "", ""], ["beret", "hat", "Берет", "ach", 0, "досягнення «Невловимий» (🕵️ Шпигун)", "spy", "spy_wins_10"], ["tophat", "hat", "Циліндр", "level", 20, "рівень 20", "", ""], ["crown", "hat", "Корона", "level", 50, "рівень 50", "", ""], ["trench", "outfit", "Плащ детектива", "free", 0, "доступна", "", ""], ["suit", "outfit", "Чорний костюм", "free", 0, "доступна", "", ""], ["burgundy", "outfit", "Бордовий костюм", "price", 250, "купити за 250 💵", "", ""], ["white", "outfit", "Білий костюм", "level", 15, "рівень 15", "", ""], ["police", "outfit", "Форма комісара", "ach", 0, "досягнення «Гроза мафії» (🎭 Мафія)", "mafia", "found_50"], ["medic", "outfit", "Халат лікаря", "ach", 0, "досягнення «Ангел-охоронець» (🎭 Мафія)", "mafia", "saved_25"], ["acc_none", "acc", "Без аксесуара", "free", 0, "доступна", "", ""], ["shades", "acc", "Темні окуляри", "free", 0, "доступна", "", ""], ["monocle", "acc", "Монокль", "price", 200, "купити за 200 💵", "", ""], ["bowtie", "acc", "Метелик", "level", 10, "рівень 10", "", ""], ["rose", "acc", "Троянда в петлиці", "ach", 0, "досягнення «Серцеїдка» (🎭 Мафія)", "mafia", "charmed_10"], ["mask", "acc", "Маска", "ach", 0, "досягнення «Дешифрувальник» (🕵️ Шпигун)", "spy", "guess_10"], ["bg_night", "bg", "Ніч", "free", 0, "доступна", "", ""], ["bg_city", "bg", "Місто вночі", "level", 5, "рівень 5", "", ""], ["bg_rain", "bg", "Дощ", "price", 150, "купити за 150 💵", "", ""], ["bg_curtain", "bg", "Червона завіса", "price", 400, "купити за 400 💵", "", ""], ["bg_gold", "bg", "Золото", "level", 30, "рівень 30", "", ""], ["body_m", "body", "Чоловічий", "free", 0, "доступна", "", ""], ["body_f", "body", "Жіночий", "free", 0, "доступна", "", ""]], "default": ["body_m", "fedora", "trench", "acc_none", "bg_night"]}, "look3": {"fields": [["face", ["angular", "round", "long", "soft", "square", "oval", "diamond"]], ["body", ["broad", "slim", "soft"]], ["skin", ["light", "warm", "tan", "deep"]], ["eyes", ["m", "f"]], ["expr", ["calm", "smile", "laugh", "angry", "sly"]], ["hair", ["bald", "crop", "messy", "bob", "bun", "long", "wavy", "ponytail", "braid", "pixie", "bangs", "curls", "pigtails", "sidelong", "slick", "sidepart", "quiff", "buzz"]], ["hairColor", ["brown", "black", "blond", "red", "grey", "pastel", "pink", "lavender", "violet", "plum", "ombrepink", "ombreviolet", "cotton"]], ["hat", ["none", "fedora", "cap", "beret", "tophat", "bowler"]], ["outfit", ["suit", "trench", "burgundy", "sweater", "police", "dress", "vest", "pinstripe", "leather", "corset", "mesh", "spikes", "gothdress", "plaid", "rivets", "noir", "pinkhoodie", "bowdress", "lilac"]], ["bg", ["none", "night", "city", "curtain", "gold", "teal", "rain", "moon", "street", "bar", "neon", "fog", "snow", "jazz"]], ["sex", ["m", "f"]], ["beard", ["none", "stubble", "mustache", "short", "goatee"]], ["acc", ["none", "round", "shades", "monocle", "mask"]]], "items": [["hat", "fedora", "price", 100, "купити за 100 💵", "", "hat3_fedora", "Федора"], ["hat", "cap", "price", 150, "купити за 150 💵", "", "hat3_cap", "Кашкет"], ["hat", "beret", "ach", 0, "досягнення «Невловимий» (🕵️ Шпигун)", "spy", "hat3_beret", "Берет"], ["outfit", "trench", "price", 150, "купити за 150 💵", "", "outfit3_trench", "Тренч"], ["outfit", "burgundy", "price", 250, "купити за 250 💵", "", "outfit3_burgundy", "Бордовий костюм"], ["outfit", "sweater", "price", 200, "купити за 200 💵", "", "outfit3_sweater", "Светр"], ["outfit", "police", "ach", 0, "досягнення «Гроза мафії» (🎭 Мафія)", "mafia", "outfit3_police", "Форма комісара"], ["outfit", "dress", "price", 300, "купити за 300 💵", "", "outfit3_dress", "Сукня"], ["bg", "city", "level", 5, "рівень 5", "", "bg3_city", "Місто"], ["bg", "curtain", "price", 400, "купити за 400 💵", "", "bg3_curtain", "Завіса"], ["bg", "gold", "level", 30, "рівень 30", "", "bg3_gold", "Золото"], ["bg", "teal", "price", 150, "купити за 150 💵", "", "bg3_teal", "Смарагд"], ["hat", "tophat", "level", 20, "рівень 20", "", "hat3_tophat", "Циліндр"], ["hat", "bowler", "price", 200, "купити за 200 💵", "", "hat3_bowler", "Котелок"], ["acc", "round", "price", 150, "купити за 150 💵", "", "acc3_round", "Круглі окуляри"], ["acc", "shades", "price", 150, "купити за 150 💵", "", "acc3_shades", "Темні окуляри"], ["acc", "monocle", "price", 200, "купити за 200 💵", "", "acc3_monocle", "Монокль"], ["acc", "mask", "ach", 0, "досягнення «Дешифрувальник» (🕵️ Шпигун)", "spy", "acc3_mask", "Маска"], ["outfit", "vest", "price", 200, "купити за 200 💵", "", "outfit3_vest", "Жилет"], ["outfit", "pinstripe", "price", 300, "купити за 300 💵", "", "outfit3_pinstripe", "Костюм у смужку"], ["outfit", "leather", "price", 250, "купити за 250 💵", "", "outfit3_leather", "Шкірянка"], ["bg", "rain", "price", 150, "купити за 150 💵", "", "bg3_rain", "Дощ"], ["bg", "moon", "level", 10, "рівень 10", "", "bg3_moon", "Місяць"], ["bg", "street", "price", 150, "купити за 150 💵", "", "bg3_street", "Вулиця"], ["bg", "bar", "price", 200, "купити за 200 💵", "", "bg3_bar", "Бар"], ["bg", "neon", "price", 300, "купити за 300 💵", "", "bg3_neon", "Неон"], ["bg", "fog", "price", 150, "купити за 150 💵", "", "bg3_fog", "Туман"], ["bg", "snow", "level", 15, "рівень 15", "", "bg3_snow", "Сніг"], ["bg", "jazz", "price", 250, "купити за 250 💵", "", "bg3_jazz", "Джаз"], ["outfit", "corset", "price", 350, "купити за 350 💵", "", "outfit3_corset", "Чорний корсет"], ["outfit", "mesh", "price", 300, "купити за 300 💵", "", "outfit3_mesh", "Сітка"], ["outfit", "spikes", "price", 300, "купити за 300 💵", "", "outfit3_spikes", "Худі з шипами"], ["outfit", "gothdress", "price", 350, "купити за 350 💵", "", "outfit3_gothdress", "Чорна сукня"], ["outfit", "plaid", "price", 250, "купити за 250 💵", "", "outfit3_plaid", "Сорочка в клітинку"], ["outfit", "rivets", "price", 300, "купити за 300 💵", "", "outfit3_rivets", "Чорна шкірянка"], ["outfit", "noir", "level", 15, "рівень 15", "", "outfit3_noir", "Чорний костюм"], ["outfit", "pinkhoodie", "price", 250, "купити за 250 💵", "", "outfit3_pinkhoodie", "Рожеве худі"], ["outfit", "bowdress", "price", 350, "купити за 350 💵", "", "outfit3_bowdress", "Рожева сукня з бантом"], ["outfit", "lilac", "price", 250, "купити за 250 💵", "", "outfit3_lilac", "Лавандовий кардиган"]]}}/*END*/
+/*RULES*/{"levelStep": 250, "xp": {"play": 20, "win": 30, "survive": 10, "feat": 5, "featCap": 25}, "ranks": [[1, "Новачок"], [5, "Мешканець"], [10, "Детектив"], [20, "Інспектор"], [30, "Хрещений батько"], [50, "Легенда міста"]], "levelRewards": [[5, 100], [10, 150], [15, 200], [20, 300], [30, 500], [50, 1000]], "achievements": [["first_game", "🎲", "Перша ніч", "Зіграй першу гру", 1, 50, 0, 0], ["games_50", "🗓", "Завсідник", "Зіграй 50 ігор", 50, 150, 0, 0], ["wins_10", "🏅", "Смак перемоги", "Виграй 10 ігор", 10, 100, 0, 0], ["wins_100", "🎯", "Сотня", "Виграй 100 ігор", 100, 300, 1, 0], ["streak_5", "🔥", "На хвилі", "Виграй 5 ігор поспіль", 5, 150, 0, 0], ["nights_10", "🌙", "Нічний вовк", "Доживи до 10-го дня в одній грі", 1, 100, 0, 0], ["civ_wins", "👨🏼", "Голос народу", "Виграй 10 разів Мирним жителем", 10, 100, 0, 0], ["found_50", "🕵🏼", "Гроза мафії", "Знайди 50 мафіозі перевірками", 50, 300, 1, 0], ["saved_25", "💉", "Ангел-охоронець", "Врятуй 25 гравців Лікарем", 25, 200, 0, 0], ["don_20", "🤵🏻", "Хрещений батько", "Виграй 20 разів Доном", 20, 300, 1, 0], ["charmed_10", "💃🏼", "Серцеїдка", "Відволічи 10 гравців Коханкою", 10, 100, 0, 0], ["maniac_5", "🔪", "Тінь міста", "Виграй 5 разів Маніяком", 5, 200, 0, 0], ["suicide", "🤦🏼‍♂️", "Мрія збулася", "Добийся страти Самогубцем", 1, 100, 0, 0], ["kamikaze", "💣", "Не сам", "Забери когось із собою Камікадзе", 1, 100, 0, 1], ["lucky", "🤞", "Народжений у сорочці", "Переживи замах Щасливчиком", 1, 100, 0, 1]], "frames": [["none", "Без рамки", "#2A2F3A", 0, "", ""], ["steel", "Сталь", "#9AA0AA", 5, "", ""], ["gold", "Золота зірка", "#E2BE6A", 10, "", ""], ["police", "Поліцейська", "#5B8DEF", 0, "found_50", ""], ["blood", "Кривава ніч", "#C0453A", 0, "don_20", ""], ["angel", "Ангельська", "#EDEAE0", 0, "saved_25", ""], ["double", "Подвійна", "#E2BE6A", 20, "", "#C0453A"], ["hundred", "Сотня", "#7FC9A0", 0, "wins_100", ""], ["legend", "Легенда міста", "#F3D58E", 50, "", "#E2BE6A"]], "roles": {"civilian": ["👨🏼", "Мирний житель"], "don": ["🤵🏻", "Дон"], "mafia": ["🤵🏼", "Мафія"], "commissioner": ["🕵🏼", "Комісар Каттані"], "sergeant": ["👮🏻‍♂️", "Сержант"], "doctor": ["👨🏼‍⚕️", "Лікар"], "maniac": ["🔪", "Маніяк"], "lover": ["💃🏼", "Коханка"], "lawyer": ["👨🏼‍💼", "Адвокат"], "suicide": ["🤦🏼‍♂️", "Самогубець"], "bomj": ["🧙🏼‍♂️", "Бомж"], "lucky": ["🤞", "Щасливчик"], "kamikaze": ["💣", "Камікадзе"]}, "items": [["docs", "📂", "Документи", "Для мафії: Комісар перевірить тебе — побачить «Мирний житель». Згорає, коли спрацює.", 90], ["shields", "🛡", "Захист", "Бронежилет: рятує від нічного вбивства (мафія, маніяк, постріл Комісара). Згорає, коли спрацює.", 110], ["ap", "🔫", "Бронебійний патрон", "Твій нічний постріл пробиває 🛡 захист жертви (але не Лікаря). Згорає, лише коли пробив.", 110], ["tap", "🎧", "Прослуховування", "Для Комісара: бачиш справжню роль навіть крізь 📂 документи чи Адвоката. Згорає, лише коли викрив.", 90]], "itemsx": [["change", "♻️", "Зміна цілі", "Лише режим «Розширений». Раз за гру міняє вже зроблений нічний хід або голос. Обережно: після ходу чи голосу будь-яке інше ім'я, яке натиснеш, одразу стане заміною, і предмет згорить.", 80], ["car", "🚘", "Тачка", "Лише режим «Розширений». Місто вирішило тебе стратити — ти втікаєш і лишаєшся в грі. Раз за гру. Згорає, коли спрацювала.", 150], ["cocktail", "🍸", "Коктейль", "Лише режим «Розширений». Рятує від чар Коханки, кулаків Громили й крадіжки Злодія: твій нічний хід і голос при тобі. Згорає, коли спрацював.", 70]], "spy": {"xp": {"play": 20, "win": 30, "guess": 15, "hunt": 5}, "achievements": [["first", "🎲", "Перша місія", "Зіграй першу гру в Шпигуна", 1, 50, 0, "games"], ["games_50", "🗓", "Постійний агент", "Зіграй 50 ігор у Шпигуна", 50, 150, 0, "games"], ["wins_10", "🏅", "Без провалів", "Виграй 10 ігор у Шпигуна", 10, 100, 0, "wins"], ["spy_10", "🕵️", "Під прикриттям", "Зіграй 10 ігор шпигуном", 10, 100, 0, "spy_games"], ["spy_wins_10", "🕶", "Невловимий", "Виграй 10 разів шпигуном", 10, 200, 1, "spy_wins"], ["guess", "🔓", "Зламав шифр", "Вгадай слово, будучи шпигуном", 1, 100, 0, "guessed"], ["guess_10", "🧠", "Дешифрувальник", "Вгадай слово шпигуном 10 разів", 10, 300, 1, "guessed"], ["hunt", "🎯", "Мисливець", "Проголосуй проти шпигуна, коли його викрили", 1, 50, 0, "hunted"], ["hunt_25", "🦅", "Пильне око", "Вистеж шпигуна 25 разів", 25, 200, 1, "hunted"]]}, "wardrobe": {"slots": [["body", "Персонаж"], ["hat", "Капелюх"], ["outfit", "Одяг"], ["acc", "Аксесуар"], ["bg", "Тло"]], "items": [["hat_none", "hat", "Без капелюха", "free", 0, "доступна", "", ""], ["fedora", "hat", "Федора", "free", 0, "доступна", "", ""], ["cap", "hat", "Кашкет", "price", 150, "купити за 150 💵", "", ""], ["beret", "hat", "Берет", "ach", 0, "досягнення «Невловимий» (🕵️ Шпигун)", "spy", "spy_wins_10"], ["tophat", "hat", "Циліндр", "level", 20, "рівень 20", "", ""], ["crown", "hat", "Корона", "level", 50, "рівень 50", "", ""], ["trench", "outfit", "Плащ детектива", "free", 0, "доступна", "", ""], ["suit", "outfit", "Чорний костюм", "free", 0, "доступна", "", ""], ["burgundy", "outfit", "Бордовий костюм", "price", 250, "купити за 250 💵", "", ""], ["white", "outfit", "Білий костюм", "level", 15, "рівень 15", "", ""], ["police", "outfit", "Форма комісара", "ach", 0, "досягнення «Гроза мафії» (🎭 Мафія)", "mafia", "found_50"], ["medic", "outfit", "Халат лікаря", "ach", 0, "досягнення «Ангел-охоронець» (🎭 Мафія)", "mafia", "saved_25"], ["acc_none", "acc", "Без аксесуара", "free", 0, "доступна", "", ""], ["shades", "acc", "Темні окуляри", "free", 0, "доступна", "", ""], ["monocle", "acc", "Монокль", "price", 200, "купити за 200 💵", "", ""], ["bowtie", "acc", "Метелик", "level", 10, "рівень 10", "", ""], ["rose", "acc", "Троянда в петлиці", "ach", 0, "досягнення «Серцеїдка» (🎭 Мафія)", "mafia", "charmed_10"], ["mask", "acc", "Маска", "ach", 0, "досягнення «Дешифрувальник» (🕵️ Шпигун)", "spy", "guess_10"], ["bg_night", "bg", "Ніч", "free", 0, "доступна", "", ""], ["bg_city", "bg", "Місто вночі", "level", 5, "рівень 5", "", ""], ["bg_rain", "bg", "Дощ", "price", 150, "купити за 150 💵", "", ""], ["bg_curtain", "bg", "Червона завіса", "price", 400, "купити за 400 💵", "", ""], ["bg_gold", "bg", "Золото", "level", 30, "рівень 30", "", ""], ["body_m", "body", "Чоловічий", "free", 0, "доступна", "", ""], ["body_f", "body", "Жіночий", "free", 0, "доступна", "", ""]], "default": ["body_m", "fedora", "trench", "acc_none", "bg_night"]}, "look3": {"fields": [["face", ["angular", "round", "long", "soft", "square", "oval", "diamond"]], ["body", ["broad", "slim", "soft"]], ["skin", ["light", "warm", "tan", "deep"]], ["eyes", ["m", "f"]], ["expr", ["calm", "smile", "laugh", "angry", "sly"]], ["hair", ["bald", "crop", "messy", "bob", "bun", "long", "wavy", "ponytail", "braid", "pixie", "bangs", "curls", "pigtails", "sidelong", "slick", "sidepart", "quiff", "buzz"]], ["hairColor", ["brown", "black", "blond", "red", "grey", "pastel", "pink", "lavender", "violet", "plum", "ombrepink", "ombreviolet", "cotton"]], ["hat", ["none", "fedora", "cap", "beret", "tophat", "bowler"]], ["outfit", ["suit", "trench", "burgundy", "sweater", "police", "dress", "vest", "pinstripe", "leather", "corset", "mesh", "spikes", "gothdress", "plaid", "rivets", "noir", "pinkhoodie", "bowdress", "lilac"]], ["bg", ["none", "night", "city", "curtain", "gold", "teal", "rain", "moon", "street", "bar", "neon", "fog", "snow", "jazz"]], ["sex", ["m", "f"]], ["beard", ["none", "stubble", "mustache", "short", "goatee"]], ["acc", ["none", "round", "shades", "monocle", "mask"]]], "items": [["hat", "fedora", "price", 100, "купити за 100 💵", "", "hat3_fedora", "Федора", 0], ["hat", "cap", "price", 150, "купити за 150 💵", "", "hat3_cap", "Кашкет", 1], ["hat", "beret", "ach", 0, "досягнення «Невловимий» (🕵️ Шпигун)", "spy", "hat3_beret", "Берет", 2], ["outfit", "trench", "price", 150, "купити за 150 💵", "", "outfit3_trench", "Тренч", 3], ["outfit", "burgundy", "price", 250, "купити за 250 💵", "", "outfit3_burgundy", "Бордовий костюм", 4], ["outfit", "sweater", "price", 200, "купити за 200 💵", "", "outfit3_sweater", "Светр", 5], ["outfit", "police", "ach", 0, "досягнення «Гроза мафії» (🎭 Мафія)", "mafia", "outfit3_police", "Форма комісара", 6], ["outfit", "dress", "price", 300, "купити за 300 💵", "", "outfit3_dress", "Сукня", 7], ["bg", "city", "level", 5, "рівень 5", "", "bg3_city", "Місто", 8], ["bg", "curtain", "price", 400, "купити за 400 💵", "", "bg3_curtain", "Завіса", 9], ["bg", "gold", "level", 30, "рівень 30", "", "bg3_gold", "Золото", 10], ["bg", "teal", "price", 150, "купити за 150 💵", "", "bg3_teal", "Смарагд", 11], ["hat", "tophat", "level", 20, "рівень 20", "", "hat3_tophat", "Циліндр", 12], ["hat", "bowler", "price", 200, "купити за 200 💵", "", "hat3_bowler", "Котелок", 13], ["acc", "round", "price", 150, "купити за 150 💵", "", "acc3_round", "Круглі окуляри", 14], ["acc", "shades", "price", 150, "купити за 150 💵", "", "acc3_shades", "Темні окуляри", 15], ["acc", "monocle", "price", 200, "купити за 200 💵", "", "acc3_monocle", "Монокль", 16], ["acc", "mask", "ach", 0, "досягнення «Дешифрувальник» (🕵️ Шпигун)", "spy", "acc3_mask", "Маска", 17], ["outfit", "vest", "price", 200, "купити за 200 💵", "", "outfit3_vest", "Жилет", 18], ["outfit", "pinstripe", "price", 300, "купити за 300 💵", "", "outfit3_pinstripe", "Костюм у смужку", 19], ["outfit", "leather", "price", 250, "купити за 250 💵", "", "outfit3_leather", "Шкірянка", 20], ["bg", "rain", "price", 150, "купити за 150 💵", "", "bg3_rain", "Дощ", 21], ["bg", "moon", "level", 10, "рівень 10", "", "bg3_moon", "Місяць", 22], ["bg", "street", "price", 150, "купити за 150 💵", "", "bg3_street", "Вулиця", 23], ["bg", "bar", "price", 200, "купити за 200 💵", "", "bg3_bar", "Бар", 24], ["bg", "neon", "price", 300, "купити за 300 💵", "", "bg3_neon", "Неон", 25], ["bg", "fog", "price", 150, "купити за 150 💵", "", "bg3_fog", "Туман", 26], ["bg", "snow", "level", 15, "рівень 15", "", "bg3_snow", "Сніг", 27], ["bg", "jazz", "price", 250, "купити за 250 💵", "", "bg3_jazz", "Джаз", 28], ["outfit", "corset", "price", 350, "купити за 350 💵", "", "outfit3_corset", "Чорний корсет", 29], ["outfit", "mesh", "price", 300, "купити за 300 💵", "", "outfit3_mesh", "Сітка", 30], ["outfit", "spikes", "price", 300, "купити за 300 💵", "", "outfit3_spikes", "Худі з шипами", 31], ["outfit", "gothdress", "price", 350, "купити за 350 💵", "", "outfit3_gothdress", "Чорна сукня", 32], ["outfit", "plaid", "price", 250, "купити за 250 💵", "", "outfit3_plaid", "Сорочка в клітинку", 33], ["outfit", "rivets", "price", 300, "купити за 300 💵", "", "outfit3_rivets", "Чорна шкірянка", 34], ["outfit", "noir", "level", 15, "рівень 15", "", "outfit3_noir", "Чорний костюм", 35], ["outfit", "pinkhoodie", "price", 250, "купити за 250 💵", "", "outfit3_pinkhoodie", "Рожеве худі", 36], ["outfit", "bowdress", "price", 350, "купити за 350 💵", "", "outfit3_bowdress", "Рожева сукня з бантом", 37], ["outfit", "lilac", "price", 250, "купити за 250 💵", "", "outfit3_lilac", "Лавандовий кардиган", 38]]}}/*END*/
 </script>
 
 <script>
@@ -2717,6 +2717,61 @@ body.tts .mt-demo { margin: 12px 16px 0; }
   }
   try { hscroll(); } catch (e) {}
 
+  // ---------- кнопка «на весь екран» у правому верхньому куті кожного вікна (рішення Максима 06.12) ----------
+  // Telegram 8.0+ (телефон і ПК) — повний екран Telegram; поза Telegram (браузер, сайт) — повний екран браузера.
+  // Де не вийде (старий Telegram, iPhone поза Telegram, Discord) — кнопки просто немає. Вимкнути на сторінці:
+  // <html data-tts-fs="off"> до підключення tt-shell.js.
+  function fsApi() {
+    var tg = window.Telegram && window.Telegram.WebApp;
+    if (tg && tg.platform && tg.platform !== "unknown") {   // відкрито в Telegram
+      if (typeof tg.requestFullscreen !== "function" || !tg.isVersionAtLeast || !tg.isVersionAtLeast("8.0")) return null;
+      return { tg: tg, on: function () { return !!tg.isFullscreen; },
+               go: function (v) { try { if (v) tg.requestFullscreen(); else tg.exitFullscreen(); } catch (e) {} } };
+    }
+    var d = document, el = d.documentElement;
+    var req = el.requestFullscreen || el.webkitRequestFullscreen, exit = d.exitFullscreen || d.webkitExitFullscreen;
+    if (!req || !exit || !(d.fullscreenEnabled || d.webkitFullscreenEnabled)) return null;
+    return { on: function () { return !!(d.fullscreenElement || d.webkitFullscreenElement); },
+             go: function (v) { try { var p = v ? req.call(el) : exit.call(d); if (p && p.catch) p.catch(function () {}); } catch (e) {} } };
+  }
+  var FS_OPEN = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+  var FS_CLOSE = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+  function fullscreenButton() {
+    if (document.documentElement.getAttribute("data-tts-fs") === "off" || document.querySelector(".tts-fs")) return;
+    var api = fsApi();
+    if (!api) return;
+    var st = document.createElement("style");
+    st.textContent = "button.tts-fs{position:fixed;z-index:2147483000;top:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px) + 8px);" +
+      "right:calc(var(--tg-safe-area-inset-right,0px) + 8px);width:36px;height:36px;margin:0;padding:0;border:1px solid rgba(255,255,255,.18);border-radius:10px;" +
+      "background:rgba(15,18,32,.62);color:#ECE7DA;display:flex;align-items:center;justify-content:center;cursor:pointer;" +
+      "-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);-webkit-tap-highlight-color:transparent;opacity:.8;transition:opacity .15s ease}" +
+      "button.tts-fs:hover,button.tts-fs:focus-visible{opacity:1}button.tts-fs:focus-visible{outline:2px solid #E2BE6A;outline-offset:2px}" +
+      "button.tts-fs svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}" +
+      "@media (max-width:760px){.tts .tts-head-in{padding-right:54px}}";
+    document.head.appendChild(st);
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "tts-fs";
+    function paint() {
+      var on = api.on();
+      b.innerHTML = on ? FS_CLOSE : FS_OPEN;
+      b.setAttribute("aria-label", on ? "Вийти з повного екрана" : "На весь екран");
+      b.title = on ? "Вийти з повного екрана" : "На весь екран";
+    }
+    b.addEventListener("click", function () { haptic(); api.go(!api.on()); });
+    if (api.tg) {
+      api.tg.onEvent("fullscreenChanged", paint);
+      api.tg.onEvent("fullscreenFailed", function () { b.parentNode && b.parentNode.removeChild(b); });   // цей Telegram не вміє — кнопку прибрати
+    } else {
+      document.addEventListener("fullscreenchange", paint);
+      document.addEventListener("webkitfullscreenchange", paint);
+    }
+    paint();
+    document.body.appendChild(b);
+  }
+  if (document.body) { try { fullscreenButton(); } catch (e) {} }
+  else document.addEventListener("DOMContentLoaded", function () { try { fullscreenButton(); } catch (e) {} });
+
   window.TTShell = { version: 2, mount: mount, setSeason: setSeason, season: function () { return season; }, fonts: fonts, city: city, pills: pills, idle: idle, idleHtml: idleHtml, idleScene: idleScene };
 })();
 /*TTSHELL-END*/
@@ -3683,7 +3738,7 @@ body.tts .mt-demo { margin: 12px 16px 0; }
         if (window.TTShell && window.TTShell.setSeason && typeof res.season === "string") window.TTShell.setSeason(res.season);   // зимове чи звичайне оформлення
         var R = res.rules || {};
         L3R = R.fields && R.items ? R : L3R;
-        L3ITEMS = L3R.items.map(function (w, i) { return { i: i, field: w[0], value: w[1], how: w[2], n: w[3], hint: w[4], game: w[5], key: w[6], name: w[7] }; });
+        L3ITEMS = L3R.items.map(function (w, i) { return { i: w[8] != null ? w[8] : i, field: w[0], value: w[1], how: w[2], n: w[3], hint: w[4], game: w[5], key: w[6], name: w[7] }; });
         if (Array.isArray(R.frames) && R.frames.length) FRAMES = R.frames.map(function (f, i) {
           return { i: i, key: String(f[0]), name: String(f[1]), color: hex(f[2], NO_FRAME.color), level: Number(f[3]) || 0, hint: String(f[4] || ""), outline: hex(f[5], ""), ach: !!f[6] };
         });
@@ -4047,7 +4102,7 @@ body.tts .mt-demo { margin: 12px 16px 0; }
       h += '<div class="ttp-chips ttp-slots" role="tablist">' + order.map(function (f) {
         return '<button class="ttp-chip' + (cat === f ? " ttp-on" : "") + '" role="tab" aria-selected="' + (cat === f) + '" data-ttp-cat="' + f + '">' + esc(TTChar.CATALOG[f].label) + '</button>';
       }).join("") + '</div><div class="ttp-section">' + section(cat) +
-        '<div class="ttp-note">Стать, обличчя, тіло, шкіра, очі, зачіска, борода й вираз — безкоштовні. Капелюхи, аксесуари, одяг і тло купуються за спільні 💵 або відкриваються рівнем і досягненнями з Мафії та Шпигуна.</div></div>';
+        '<div class="ttp-note">Стать, обличчя, тіло, шкіра, очі, зачіска, борода й вираз — безкоштовні. Капелюхи, аксесуари, одяг і тло купуються за спільні 💵 або відкриваються рівнем і досягненнями в іграх Time Town.</div></div>';
       h += '<div class="ttp-bottom"><button class="ttp-btn ttp-primary" data-ttp-apply="' + action + '" data-ttp-key="' + (lk ? esc(lk.key) : "") + '"' + (ok && !state.busy ? "" : " disabled") + '>' + esc(btn) + '</button>' +
         (diff ? '<button class="ttp-reset" data-ttp-reset="1">Скинути зміни</button>' : "") + '</div>';
       return h;
@@ -4900,7 +4955,7 @@ body.tts .mt-demo { margin: 12px 16px 0; }
   // Персонаж v3 (стиль емодзі, модуль TTChar вище). Порядок полів і платні частини — з ядра Time Town (R.look3).
   var HAS3 = typeof TTChar !== "undefined";
   var L3R = R.look3 || { fields: [], items: [] };
-  var L3ITEMS = L3R.items.map(function (w, i) { return { i: i, field: w[0], value: w[1], how: w[2], n: w[3], hint: w[4], game: w[5], key: w[6], name: w[7] }; });
+  var L3ITEMS = L3R.items.map(function (w, i) { return { i: w[8] != null ? w[8] : i, field: w[0], value: w[1], how: w[2], n: w[3], hint: w[4], game: w[5], key: w[6], name: w[7] }; });
   var L3_ORDER = ["face", "body", "skin", "eyes", "hair", "beard", "hat", "acc", "outfit", "bg", "expr"];
   var L3_COLOR = { skin: "skin", hair: "hairColor" };   // де кольори обирають кружечками
   // Образ із бота (рядок номерів) або об'єкт → лише значення з каталогу; усе інше стає стандартним. Сирий текст у малюнок не йде.
@@ -4915,13 +4970,13 @@ body.tts .mt-demo { margin: 12px 16px 0; }
   var HAS_SEX = L3R.fields.some(function (f) { return f[0] === "sex"; });
   function char3(look) { return TTChar.render(look).replace("<svg ", '<svg preserveAspectRatio="xMidYMid slice" '); }
   function l3Item(field, value) { for (var i = 0; i < L3ITEMS.length; i++) if (L3ITEMS[i].field === field && L3ITEMS[i].value === value) return L3ITEMS[i]; return null; }
-  function l3Open(it) { return !it || !!(((D && D.o3) || 0) >> it.i & 1); }
+  function l3Open(it) { return !it || !!(Math.floor(((D && D.o3) || 0) / Math.pow(2, it.i)) % 2); }   // маска довша за 32 біти — без «>>»
   function l3Same(a, b) { return L3R.fields.every(function (f) { return a[f[0]] === b[f[0]]; }); }
   var ROLE_KEYS = Object.keys(R.roles);
 
   // ---------- профіль гравця: один на всі ігри Time Town ----------
   // Дані приходять з посилання (?p= / startapp) або з бота (/api/profile), коли вікно відкрили як стіл.
-  var own = false, L = levelOf(0), current = FRAMES[0], SP = null, fromSpy = false, hasLook = false, LOOK = {}, LOOK3 = null, PHOTO = "", WAPI = [], earnedCount = 0;
+  var own = false, L = levelOf(0), current = FRAMES[0], SP = null, fromSpy = false, spyHidden = false, hasLook = false, LOOK = {}, LOOK3 = null, PHOTO = "", WAPI = [], earnedCount = 0;
   var state = { tab: "profile", open: "", gtab: "dossier", filter: "all", pick: "none", scope: "a", slot: "hat", wpick: "", wsub: "look", showChar: false, bioDraft: null, l3: null, l3cat: "face" };
   function earned(a) { return D ? (D.e >> a.i) & 1 : 0; }
   function spyEarned(a) { return SP ? (SP.e >> a.i) & 1 : 0; }
@@ -4937,6 +4992,11 @@ body.tts .mt-demo { margin: 12px 16px 0; }
     current = FRAMES.filter(function (f) { return f.key === D.r && frameOwned(f); })[0] || FRAMES[0];
     state.pick = current.key;
     fromSpy = D.go === "spy";   // вікно відкрили з бота Шпигуна
+    if (!fromSpy && !spyHidden) {   // Шпигун ще не вийшов (рішення 03.12): у Мафії — ні картки, ні досягнень, ні речей «за Шпигуна»
+      spyHidden = true; SPY = [];
+      WITEMS = WITEMS.filter(function (w) { return w.game !== "spy"; });
+      L3ITEMS = L3ITEMS.filter(function (w) { return w.game !== "spy"; });
+    }
     SP = D.sp ? { x: D.sp[0], games: D.sp[1], wins: D.sp[2], spy_games: D.sp[3], spy_wins: D.sp[4],
                   guessed: D.sp[5], hunted: D.sp[6], e: D.sp[7] } : null;
     hasLook = !!(D.lk && D.lk.length) || !!D.l3 || demo;
@@ -6593,7 +6653,7 @@ body.tts .mt-demo { margin: 12px 16px 0; }
     if (meLeft) h += meCard();
     if (wide) h += '</div><div class="pw-r">';
     h += '<div class="section"><div class="label big">Ігри</div><div class="games">' +
-      (fromSpy ? spyCard() + mafiaCard() : mafiaCard() + spyCard()) + '</div></div>';
+      (fromSpy ? spyCard() + mafiaCard() : mafiaCard() + (spyHidden ? "" : spyCard())) + '</div></div>';
     h += achSection(all, gotAll);
     if (!meLeft) h += meCard();
     if (!own) h += '<div class="lock-note">' + ICON_LOCK + '<div>Склад і баланс видно лише власнику профілю.</div></div>';
@@ -6612,7 +6672,7 @@ body.tts .mt-demo { margin: 12px 16px 0; }
         '<button class="btn primary" id="bioSave">Зберегти</button></div>' +
         '<div class="note">Один рядок до 140 символів, без посилань і @. Його бачать усі, кому ти покажеш профіль.</div>';
       if (demo || D.ht !== undefined) h += '<button class="me-sw" id="htToggle" role="switch" aria-checked="' + !!D.ht + '"><span><b>Ховати мене з топів</b>' +
-        '<small>Тебе не буде в /top Мафії та Шпигуна. Ігри, статистика й нагороди рахуються, як і раніше.</small></span><i class="sw' + (D.ht ? " on" : "") + '" aria-hidden="true"></i></button>';
+        '<small>Тебе не буде в /top. Ігри, статистика й нагороди рахуються, як і раніше.</small></span><i class="sw' + (D.ht ? " on" : "") + '" aria-hidden="true"></i></button>';
       else h += '<div class="note">Сховатися з топів чи повернутися: <b>/hidetop</b> у боті.</div>';
     } else h += '<div class="note" style="margin-top:0">Напиши про себе в боті: <b>/about твій текст</b> (до 140 символів, без посилань). Сховатися з топів чи повернутися: <b>/hidetop</b>.</div>';
     return h + '</div>' + (DK ? "" : '<button class="btn" id="howBtn" style="margin-top:10px;width:100%">❔ Як це працює?</button>') + '</div>';   // знайомство — про Telegram, у Discord його не показуємо
@@ -6647,7 +6707,7 @@ body.tts .mt-demo { margin: 12px 16px 0; }
       if (fav) h += '<div class="card row" style="margin-top:8px"><div style="font-size:28px">' + fav[0] + '</div><div>' +
         '<div class="cap">Улюблена роль</div><div style="font-weight:600;margin-top:2px">' + esc(fav[1]) + ', ' + D.f[1] + ' ' + plural(D.f[1], "гра", "гри", "ігор") + '</div></div></div>';
       if (!games) h += '<div class="note">Ще жодної гри. Почни: ' + (DK ? "/mafia start у каналі сервера." : "/game у групі з ботом Мафії.") + '</div>';
-      else if (D.kl !== undefined) h += '<div class="note">Вбивств — скільки гравців загинуло вночі від твоєї ролі: постріли Комісара, жертви Маньяка, а в мафії — вбивства всієї сім’ї.</div>';
+      else if (D.kl !== undefined) h += '<div class="note">Вбивств — скільки гравців загинуло вночі від твоєї ролі: постріли Комісара, жертви Маніяка, а в мафії — вбивства всієї сім’ї.</div>';
       return h;
     });
   }
@@ -6717,7 +6777,8 @@ body.tts .mt-demo { margin: 12px 16px 0; }
 
   // ---------- досягнення обох ігор ----------
   function achSection(all, gotAll) {
-    var filters = [["all", "Усі"], ["mafia", "🎭 Мафія"], ["spy", "🕵️ Шпигун"], ["done", "Отримані"], ["rare", "Рідкісні"]];
+    var filters = [["all", "Усі"], ["mafia", "🎭 Мафія"], ["spy", "🕵️ Шпигун"], ["done", "Отримані"], ["rare", "Рідкісні"]]
+      .filter(function (f) { return f[0] !== "spy" || !spyHidden; });
     var h = '<div class="section" id="achSec"><div class="sec-h"><div class="label big">Досягнення</div><span class="sec-n">' + gotAll + ' з ' + all.length + '</span></div>' +
       '<div class="bar" style="margin-bottom:14px"><div style="width:' + (all.length ? gotAll / all.length * 100 : 0) + '%"></div></div>' +
       '<div class="chips" role="tablist">' + filters.map(function (f) { return '<button class="chip' + (state.filter === f[0] ? " on" : "") + '" data-filter="' + f[0] + '" aria-pressed="' + (state.filter === f[0]) + '">' + f[1] + '</button>'; }).join("") + '</div>';
@@ -6818,7 +6879,7 @@ body.tts .mt-demo { margin: 12px 16px 0; }
     var sexRow = !HAS_SEX ? "" : '<div class="sexrow" role="group" aria-label="Стать"><span class="cap">Стать</span>' + [["m", "👨 Чоловік"], ["f", "👩 Жінка"]].map(function (x) {
       return '<button class="chip' + (draft.sex === x[0] ? " on" : "") + '" data-l3sex="' + x[0] + '" aria-pressed="' + (draft.sex === x[0]) + '">' + x[1] + '</button>';
     }).join("") + '</div>';
-    var note = '<div class="note">Стать, обличчя, тіло, шкіра, очі, зачіска, борода й вираз — безкоштовні. Капелюхи, аксесуари, одяг і тло купуються за спільні 💵 або відкриваються рівнем і досягненнями з Мафії та Шпигуна.</div>';
+    var note = '<div class="note">Стать, обличчя, тіло, шкіра, очі, зачіска, борода й вираз — безкоштовні. Капелюхи, аксесуари, одяг і тло купуються за спільні 💵 або відкриваються рівнем і досягненнями в іграх Time Town.</div>';
     var h;
     // На ПК усі розділи видно одразу (як і було в гардеробі), на телефоні — по одному, за чіпами.
     // На ПК розділи стоять поруч (сіткою колонок), щоб короткі розділи на 2–3 варіанти не лишали порожнечі праворуч.
@@ -6849,7 +6910,7 @@ body.tts .mt-demo { margin: 12px 16px 0; }
           '<div class="thumb">' + charSVG(look) + '</div><div class="n">' + esc(w.name) + '</div><div class="t" style="color:' + color + '">' + esc(wTag(w, false)) + '</div></button>';
       }).join("") + '</div>';
     }
-    var note = '<div class="note">Персонаж один на всі ігри Time Town. Речі відкриваються рівнем, досягненнями з Мафії й Шпигуна або купуються за спільні 💵.</div>';
+    var note = '<div class="note">Персонаж один на всі ігри Time Town. Речі відкриваються рівнем, досягненнями в іграх або купуються за спільні 💵.</div>';
     var h;
     if (wide) h = WR.slots.map(function (s) { return '<div class="section"><div class="label">' + esc(s[1]) + '</div>' + grid(s[0]) + '</div>'; }).join("") + note;
     else h = '<div class="chips slots" role="tablist">' + WR.slots.map(function (s) {
@@ -6885,10 +6946,10 @@ body.tts .mt-demo { margin: 12px 16px 0; }
     var maf = '<div><div class="label mt">Досвід у Мафії</div><div class="list">' +
       src.map(function (s) { return '<div class="li"><span' + (s[1] === "0" ? ' style="color:var(--muted)"' : "") + '>' + s[0] + '</span><b style="color:' + (s[1] === "0" ? "var(--muted)" : "var(--green)") + ';white-space:nowrap">' + s[1] + '</b></div>'; }).join("") +
       '</div></div>';
-    var spy = SPY_R.xp && SPY_R.xp.play ? '<div><div class="label mt">Досвід у Шпигуні</div><div class="list">' +
+    var spy = !spyHidden && SPY_R.xp && SPY_R.xp.play ? '<div><div class="label mt">Досвід у Шпигуні</div><div class="list">' +
         [["Зіграна гра", "+" + SPY_R.xp.play + " XP"], ["Перемога", "+" + SPY_R.xp.win + " XP"], ["Вгадав слово шпигуном", "+" + SPY_R.xp.guess + " XP"], ["Вистежив шпигуна", "+" + SPY_R.xp.hunt + " XP"]]
           .map(function (s) { return '<div class="li"><span>' + s[0] + '</span><b style="color:var(--green);white-space:nowrap">' + s[1] + '</b></div>'; }).join("") + '</div></div>' : "";
-    var note = '<div class="note">Рівень один на всі ігри Time Town: досвід з Мафії та Шпигуна складається. З рівня N на N+1 треба ' + R.levelStep + ' XP × N.</div>';
+    var note = '<div class="note">Рівень один на всі ігри Time Town: досвід з усіх ігор складається. З рівня N на N+1 треба ' + R.levelStep + ' XP × N.</div>';
     var ranks = '<div class="label mt">Звання</div>' +
       R.ranks.map(function (r, i) {
         var next = R.ranks[i + 1], me = L.level >= r[0] && (!next || L.level < next[0]);
@@ -6914,7 +6975,7 @@ body.tts .mt-demo { margin: 12px 16px 0; }
       (own && gameCtl ? (profErr ? esc(profErr) : "Завантажую твій баланс і склад…") :
         "Баланс і предмети видно лише власнику: відкрий свій профіль з бота (/profile).") + '</div></div>';
     var bal = '<div class="card balance"><div class="cap">На рахунку</div>' +
-      '<b>' + num(D.m) + ' 💵</b><div class="sub">Гроші спільні для Мафії й Шпигуна: заробляєш в одній грі — витрачаєш в іншій.</div></div>';
+      '<b>' + num(D.m) + ' 💵</b><div class="sub">Гроші спільні для всіх ігор Time Town: заробляєш в одній — витрачаєш в іншій.</div></div>';
     var canShop = own && !fromSpy && (demo || WAPI.length > 0);
     var items = '<div class="label big mt">Предмети</div><div class="sitems">' +
       SITEMS.map(function (it, i) {
@@ -7101,7 +7162,7 @@ body.tts .mt-demo { margin: 12px 16px 0; }
         render(); showToast(res.text || (res.ok ? "Готово" : "Не вийшло"));
       }
       if (demo) {   // без бота: показуємо лише, як це виглядатиме
-        if (act3 === "buy" && it3) return l3Done({ ok: true, o3: (D.o3 || 0) | (1 << it3.i), m: (D.m || 0) - it3.n, text: "Демо: куплено лише на цьому екрані" });
+        if (act3 === "buy" && it3) return l3Done({ ok: true, o3: l3Open(it3) ? (D.o3 || 0) : (D.o3 || 0) + Math.pow(2, it3.i), m: (D.m || 0) - it3.n, text: "Демо: куплено лише на цьому екрані" });
         return l3Done({ ok: true, l3: draft3, text: "Демо: збережено лише на цьому екрані" });
       }
       if (!WAPI.length) return showToast("Немає зв’язку з ботом. Відкрий профіль кнопкою в особистих з ботом.");
@@ -7160,7 +7221,7 @@ body.tts .mt-demo { margin: 12px 16px 0; }
 
   // ---------- знайомство для новачка: чотири короткі екрани при першому відкритті ----------
   var ONB = [
-    { t: "Вітаємо в Time Town", d: "Це місто ігор у Telegram. Тут грають у Мафію та Шпигуна, а гаманець, рівень і персонаж у тебе одні на всі ігри.",
+    { t: "Вітаємо в Time Town", d: "Це місто ігор у Telegram. Тут можна зіграти в Мафію з друзями, а гаманець, рівень і персонаж у тебе одні на всі ігри.",
       art: function () { return sky(true) + '<div class="onb-masks"><span>🎭</span><span>🕵️</span></div>'; } },
     { t: "Як почати гру", d: "Додай бота в групу з друзями й напиши там <code>/game</code>. Тисни «Приєднатися» — роль прийде в особисті, а тут з’явиться живий стіл.",
       art: function () { return '<div class="onb-chat"><span class="cmd">/game</span><span>Набір відкрито! Хто з нами?</span><span class="go">🎭 Приєднатися</span></div>'; } },
