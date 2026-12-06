@@ -4529,6 +4529,20 @@ body.tts .mt-demo { margin: 12px 16px 0; }
     return el;
   }
 
+  // ❄️ оформлення вікна одразу при відкритті, хоч би яка вкладка перша (панель, стіл, гра): раніше тему
+  // приносив лише профіль, і вікна, що відкриваються не на профілі, лишались звичайними. Бот без маршруту — 404, мовчки.
+  function syncSeason() {
+    var sh = window.TTShell;
+    if (!sh || typeof sh.setSeason !== "function") return;
+    var act = window.TT_ACTIVITY && typeof window.TT_ACTIVITY.post === "function" ? window.TT_ACTIVITY.post : null;
+    var o = typeof defaults.post === "function" ? defaults : act ? merge(defaults, { post: act }) : defaults;
+    if (typeof o.post !== "function" && !initData(o)) return;   // не з Telegram і не з Discord — нема кого питати
+    poster(o)("/api/town/season", {}).then(function (res) {
+      if (res && res.ok && typeof res.season === "string") sh.setSeason(res.season);
+    });
+  }
+  if (typeof setTimeout === "function") setTimeout(syncSeason, 0);   // після сторінки: вона могла викликати TTProfile.setup({post|base})
+
   window.TTProfile = {
     version: 4,
     tabs: function () { return TABS.map(function (t) { return { id: t[0], icon: t[2], label: t[1] }; }); },
