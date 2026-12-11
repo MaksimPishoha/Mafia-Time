@@ -423,6 +423,30 @@ body.night .ring-arc.low, .ring.red .ring-arc { stroke: var(--red); }
 .rv-mic { flex: none; min-height: 40px; padding: 0 16px 0 12px; border-radius: 999px; border: 1px solid var(--line); background: rgba(23,27,43,.86); color: var(--soft); font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 6px; cursor: pointer; }
 .rv-mic.on { background: var(--lamp); border-color: var(--lamp); color: var(--ink); box-shadow: 0 0 16px rgba(245,166,91,.45); }
 .rv-mic:disabled { opacity: .6; cursor: default; }
+.t2-seat .vp { position: absolute; right: 4px; bottom: 4px; z-index: 2; font-size: 11px; line-height: 1; padding: 2px 3px; border-radius: 7px; background: rgba(13,15,23,.78); pointer-events: none; }
+.t2-seat .vp.off { opacity: .55; filter: grayscale(1); }
+.t2-grid.spotlit .t2-seat:not(.spot) { opacity: .42; filter: saturate(.5); transition: opacity .4s, filter .4s; }
+.t2-seat.spot { z-index: 3; transform: scale(1.08); border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold), 0 0 34px rgba(226,190,106,.55); transition: transform .35s cubic-bezier(.2,1.4,.4,1); }
+.t2-seat.spot::before { content: ""; position: absolute; left: 50%; top: -60px; width: 120%; height: 70px; transform: translateX(-50%); pointer-events: none;
+  background: radial-gradient(50% 100% at 50% 0%, rgba(255,226,160,.28), rgba(255,226,160,0) 70%); }
+.t2-seat.spot .tag { display: none; }
+.t2-seat .spl.nx { background: rgba(23,27,43,.92); color: var(--gold); border: 1px solid rgba(226,190,106,.6); font-weight: 600; }
+.t2-grid.spotlit .t2-seat.nextup { opacity: .8; filter: none; }
+.rv:has(.rv-pass) { flex-wrap: wrap; }
+.rv-pass { order: 9; flex: 1 0 100%; min-height: 40px; padding: 0 14px; border-radius: 999px; }   /* своїм рядком під панеллю — не витісняє «Вийти» */
+.t2-seat .spl { position: absolute; left: 50%; top: -9px; transform: translateX(-50%); z-index: 3; white-space: nowrap; font-size: 10.5px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--gold); color: var(--ink); pointer-events: none; }
+.t2-seat.me.aimed { animation: t2hot .9s ease-in-out infinite; border-color: #F06E62; }
+.t2-seat.dying.lynch .rl { display: inline-block; animation: rlflip .9s .5s cubic-bezier(.3,1.4,.5,1) both; }
+@keyframes rlflip { from { transform: rotateX(90deg); opacity: 0; } }
+.t2-splash.fx-trial { background: radial-gradient(90% 70% at 50% 35%, rgba(70,46,24,.96), rgba(10,12,16,.96)); }
+.t2-splash.fx-kami { background: radial-gradient(90% 70% at 50% 45%, rgba(120,52,20,.96), rgba(10,12,16,.96)); }
+.t2-splash .sp-ico { font-size: 52px; line-height: 1; animation: winpop .6s cubic-bezier(.2,1.6,.4,1) both; }
+.t2-splash.fx-kami .sp-ico { animation: kboom .7s ease-out both; }
+@keyframes kboom { 0% { transform: scale(.3); filter: brightness(3); } 40% { transform: scale(1.35); } 100% { transform: none; filter: none; } }
+@media (prefers-reduced-motion: reduce) { .t2-seat.spot, .t2-seat.me.aimed, .t2-seat.dying.lynch .rl, .t2-splash .sp-ico { animation: none; transition: none; } }
+.rv-mic.turn { border-color: var(--lamp); color: var(--lamp); animation: rvTurn 1s ease-in-out infinite; }
+@keyframes rvTurn { 0%, 100% { box-shadow: 0 0 0 0 rgba(245,166,91,.55); } 50% { box-shadow: 0 0 0 9px rgba(245,166,91,0); } }
+@media (prefers-reduced-motion: reduce) { .rv-mic.turn { animation: none; box-shadow: 0 0 0 2px rgba(245,166,91,.6); } }
 .rv-x { flex: none; min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: rgba(23,27,43,.72); color: var(--muted); font-size: 13px; cursor: pointer; }
 .rv-mic:active, .rv-x:active { transform: scale(.96); }
 /* хто говорить: зелене кільце (золото зайняте рамками гравців) */
@@ -1252,7 +1276,7 @@ body.onb-on { overflow: hidden; }
 .tts.tts-winter.tts-light .tts-snow::before, .tts.tts-winter.tts-light .tts-snow::after { filter: drop-shadow(0 0 1.5px rgba(70,100,145,.9)); }
 @keyframes tts-snow { from { transform: translateY(0); } to { transform: translateY(50%); } }
 /* сніг падає й у небі шапки, але ПІД вмістом сторінки (картки, текст), тож читати не заважає */
-.tts.tts-winter > .tts-body, .tts.tts-winter > :not(.tts-snow):not(.tts-nav):not(.tts-toast):not(.tts-head) { position: relative; z-index: 2; }
+.tts.tts-winter > .tts-body, .tts.tts-winter > :not(.tts-snow):not(.tts-nav):not(.tts-toast):not(.tts-head):not(.tts-fs) { position: relative; z-index: 2; }
 .tts.tts-winter > .tts-head .tts-head-in { z-index: 3; }
 @media (prefers-reduced-motion: reduce) { .tts .tts-snow::before, .tts .tts-snow::after { animation: none; } }
 /*TTSHELL-CSS-END*/
@@ -1583,7 +1607,7 @@ body.tts .mt-demo { margin: 12px 16px 0; }
 
 <!-- Правила гри для вікна. Генеруються з mafia_time/progress.py командою: python webapp/build.py -->
 <script id="rules" type="application/json">
-/*RULES*/{"levelStep": 250, "xp": {"play": 20, "win": 30, "survive": 10, "feat": 5, "featCap": 25}, "ranks": [[1, "Новачок"], [5, "Мешканець"], [10, "Детектив"], [20, "Інспектор"], [30, "Хрещений батько"], [50, "Легенда міста"]], "levelRewards": [[5, 100], [10, 150], [15, 200], [20, 300], [30, 500], [50, 1000]], "achievements": [["first_game", "🎲", "Перша ніч", "Зіграй першу гру", 1, 50, 0, 0], ["games_50", "🗓", "Завсідник", "Зіграй 50 ігор", 50, 150, 0, 0], ["wins_10", "🏅", "Смак перемоги", "Виграй 10 ігор", 10, 100, 0, 0], ["wins_100", "🎯", "Сотня", "Виграй 100 ігор", 100, 300, 1, 0], ["streak_5", "🔥", "На хвилі", "Виграй 5 ігор поспіль", 5, 150, 0, 0], ["nights_10", "🌙", "Нічний вовк", "Доживи до 10-го дня в одній грі", 1, 100, 0, 0], ["civ_wins", "👨🏼", "Голос народу", "Виграй 10 разів Мирним жителем", 10, 100, 0, 0], ["found_50", "🕵🏼", "Гроза мафії", "Знайди 50 мафіозі перевірками", 50, 300, 1, 0], ["saved_25", "💉", "Ангел-охоронець", "Врятуй 25 гравців Лікарем", 25, 200, 0, 0], ["don_20", "🤵🏻", "Хрещений батько", "Виграй 20 разів Доном", 20, 300, 1, 0], ["charmed_10", "💃🏼", "Серцеїдка", "Відволічи 10 гравців Коханкою", 10, 100, 0, 0], ["maniac_5", "🔪", "Тінь міста", "Виграй 5 разів Маньяком", 5, 200, 0, 0], ["suicide", "🤦🏼‍♂️", "Мрія збулася", "Добийся страти Самогубцем", 1, 100, 0, 0], ["kamikaze", "💣", "Не сам", "Забери когось із собою Камікадзе", 1, 100, 0, 1], ["lucky", "🤞", "Народжений у сорочці", "Переживи замах Щасливчиком", 1, 100, 0, 1]], "frames": [["none", "Без рамки", "#2A2F3A", 0, "", ""], ["steel", "Сталь", "#9AA0AA", 5, "", ""], ["gold", "Золота зірка", "#E2BE6A", 10, "", ""], ["police", "Поліцейська", "#5B8DEF", 0, "found_50", ""], ["blood", "Кривава ніч", "#C0453A", 0, "don_20", ""], ["angel", "Ангельська", "#EDEAE0", 0, "saved_25", ""], ["double", "Подвійна", "#E2BE6A", 20, "", "#C0453A"], ["hundred", "Сотня", "#7FC9A0", 0, "wins_100", ""], ["legend", "Легенда міста", "#F3D58E", 50, "", "#E2BE6A"]], "roles": {"civilian": ["👨🏼", "Мирний житель"], "don": ["🤵🏻", "Дон"], "mafia": ["🤵🏼", "Мафія"], "commissioner": ["🕵🏼", "Комісар Каттані"], "sergeant": ["👮🏻‍♂️", "Сержант"], "doctor": ["👨🏼‍⚕️", "Лікар"], "maniac": ["🔪", "Маньяк"], "lover": ["💃🏼", "Коханка"], "lawyer": ["👨🏼‍💼", "Адвокат"], "suicide": ["🤦🏼‍♂️", "Самогубець"], "bomj": ["🧙🏼‍♂️", "Бомж"], "lucky": ["🤞", "Щасливчик"], "kamikaze": ["💣", "Камікадзе"]}, "items": [["docs", "📂", "Документи", "Для мафії: Комісар перевірить тебе — побачить «Мирний житель». Згорає, коли спрацює.", 90], ["shields", "🛡", "Захист", "Бронежилет: рятує від нічного вбивства (мафія, маньяк, постріл Комісара). Згорає, коли спрацює.", 110], ["ap", "🔫", "Бронебійний патрон", "Твій нічний постріл пробиває 🛡 захист жертви (але не Лікаря). Згорає, лише коли пробив.", 110], ["tap", "🎧", "Прослуховування", "Для Комісара: бачиш справжню роль навіть крізь 📂 документи чи Адвоката. Згорає, лише коли викрив.", 90]], "itemsx": [["change", "♻️", "Зміна цілі", "Лише режим «Розширений». Раз за гру міняє вже зроблений нічний хід або голос. Обережно: після ходу чи голосу будь-яке інше ім'я, яке натиснеш, одразу стане заміною, і предмет згорить.", 80], ["car", "🚘", "Тачка", "Лише режим «Розширений». Місто вирішило тебе стратити — ти втікаєш і лишаєшся в грі. Раз за гру. Згорає, коли спрацювала.", 150], ["cocktail", "🍸", "Коктейль", "Лише режим «Розширений». Рятує від чар Коханки, кулаків Громили й крадіжки Злодія: твій нічний хід і голос при тобі. Згорає, коли спрацював.", 70]], "spy": {"xp": {"play": 20, "win": 30, "guess": 15, "hunt": 5}, "achievements": [["first", "🎲", "Перша місія", "Зіграй першу гру в Шпигуна", 1, 50, 0, "games"], ["games_50", "🗓", "Постійний агент", "Зіграй 50 ігор у Шпигуна", 50, 150, 0, "games"], ["wins_10", "🏅", "Без провалів", "Виграй 10 ігор у Шпигуна", 10, 100, 0, "wins"], ["spy_10", "🕵️", "Під прикриттям", "Зіграй 10 ігор шпигуном", 10, 100, 0, "spy_games"], ["spy_wins_10", "🕶", "Невловимий", "Виграй 10 разів шпигуном", 10, 200, 1, "spy_wins"], ["guess", "🔓", "Зламав шифр", "Вгадай слово, будучи шпигуном", 1, 100, 0, "guessed"], ["guess_10", "🧠", "Дешифрувальник", "Вгадай слово шпигуном 10 разів", 10, 300, 1, "guessed"], ["hunt", "🎯", "Мисливець", "Проголосуй проти шпигуна, коли його викрили", 1, 50, 0, "hunted"], ["hunt_25", "🦅", "Пильне око", "Вистеж шпигуна 25 разів", 25, 200, 1, "hunted"]]}, "wardrobe": {"slots": [["body", "Персонаж"], ["hat", "Капелюх"], ["outfit", "Одяг"], ["acc", "Аксесуар"], ["bg", "Тло"]], "items": [["hat_none", "hat", "Без капелюха", "free", 0, "доступна", "", ""], ["fedora", "hat", "Федора", "free", 0, "доступна", "", ""], ["cap", "hat", "Кашкет", "price", 150, "купити за 150 💵", "", ""], ["beret", "hat", "Берет", "ach", 0, "досягнення «Невловимий» (🕵️ Шпигун)", "spy", "spy_wins_10"], ["tophat", "hat", "Циліндр", "level", 20, "рівень 20", "", ""], ["crown", "hat", "Корона", "level", 50, "рівень 50", "", ""], ["trench", "outfit", "Плащ детектива", "free", 0, "доступна", "", ""], ["suit", "outfit", "Чорний костюм", "free", 0, "доступна", "", ""], ["burgundy", "outfit", "Бордовий костюм", "price", 250, "купити за 250 💵", "", ""], ["white", "outfit", "Білий костюм", "level", 15, "рівень 15", "", ""], ["police", "outfit", "Форма комісара", "ach", 0, "досягнення «Гроза мафії» (🎭 Мафія)", "mafia", "found_50"], ["medic", "outfit", "Халат лікаря", "ach", 0, "досягнення «Ангел-охоронець» (🎭 Мафія)", "mafia", "saved_25"], ["acc_none", "acc", "Без аксесуара", "free", 0, "доступна", "", ""], ["shades", "acc", "Темні окуляри", "free", 0, "доступна", "", ""], ["monocle", "acc", "Монокль", "price", 200, "купити за 200 💵", "", ""], ["bowtie", "acc", "Метелик", "level", 10, "рівень 10", "", ""], ["rose", "acc", "Троянда в петлиці", "ach", 0, "досягнення «Серцеїдка» (🎭 Мафія)", "mafia", "charmed_10"], ["mask", "acc", "Маска", "ach", 0, "досягнення «Дешифрувальник» (🕵️ Шпигун)", "spy", "guess_10"], ["bg_night", "bg", "Ніч", "free", 0, "доступна", "", ""], ["bg_city", "bg", "Місто вночі", "level", 5, "рівень 5", "", ""], ["bg_rain", "bg", "Дощ", "price", 150, "купити за 150 💵", "", ""], ["bg_curtain", "bg", "Червона завіса", "price", 400, "купити за 400 💵", "", ""], ["bg_gold", "bg", "Золото", "level", 30, "рівень 30", "", ""], ["body_m", "body", "Чоловічий", "free", 0, "доступна", "", ""], ["body_f", "body", "Жіночий", "free", 0, "доступна", "", ""]], "default": ["body_m", "fedora", "trench", "acc_none", "bg_night"]}, "look3": {"fields": [["face", ["angular", "round", "long", "soft", "square", "oval", "diamond"]], ["body", ["broad", "slim", "soft"]], ["skin", ["light", "warm", "tan", "deep"]], ["eyes", ["m", "f"]], ["expr", ["calm", "smile", "laugh", "angry", "sly"]], ["hair", ["bald", "crop", "messy", "bob", "bun", "long", "wavy", "ponytail", "braid", "pixie", "bangs", "curls", "pigtails", "sidelong", "slick", "sidepart", "quiff", "buzz"]], ["hairColor", ["brown", "black", "blond", "red", "grey", "pastel", "pink", "lavender", "violet", "plum", "ombrepink", "ombreviolet", "cotton"]], ["hat", ["none", "fedora", "cap", "beret", "tophat", "bowler"]], ["outfit", ["suit", "trench", "burgundy", "sweater", "police", "dress", "vest", "pinstripe", "leather", "corset", "mesh", "spikes", "gothdress", "plaid", "rivets", "noir", "pinkhoodie", "bowdress", "lilac"]], ["bg", ["none", "night", "city", "curtain", "gold", "teal", "rain", "moon", "street", "bar", "neon", "fog", "snow", "jazz"]], ["sex", ["m", "f"]], ["beard", ["none", "stubble", "mustache", "short", "goatee"]], ["acc", ["none", "round", "shades", "monocle", "mask"]]], "items": [["hat", "fedora", "price", 100, "купити за 100 💵", "", "hat3_fedora", "Федора"], ["hat", "cap", "price", 150, "купити за 150 💵", "", "hat3_cap", "Кашкет"], ["hat", "beret", "ach", 0, "досягнення «Невловимий» (🕵️ Шпигун)", "spy", "hat3_beret", "Берет"], ["outfit", "trench", "price", 150, "купити за 150 💵", "", "outfit3_trench", "Тренч"], ["outfit", "burgundy", "price", 250, "купити за 250 💵", "", "outfit3_burgundy", "Бордовий костюм"], ["outfit", "sweater", "price", 200, "купити за 200 💵", "", "outfit3_sweater", "Светр"], ["outfit", "police", "ach", 0, "досягнення «Гроза мафії» (🎭 Мафія)", "mafia", "outfit3_police", "Форма комісара"], ["outfit", "dress", "price", 300, "купити за 300 💵", "", "outfit3_dress", "Сукня"], ["bg", "city", "level", 5, "рівень 5", "", "bg3_city", "Місто"], ["bg", "curtain", "price", 400, "купити за 400 💵", "", "bg3_curtain", "Завіса"], ["bg", "gold", "level", 30, "рівень 30", "", "bg3_gold", "Золото"], ["bg", "teal", "price", 150, "купити за 150 💵", "", "bg3_teal", "Смарагд"], ["hat", "tophat", "level", 20, "рівень 20", "", "hat3_tophat", "Циліндр"], ["hat", "bowler", "price", 200, "купити за 200 💵", "", "hat3_bowler", "Котелок"], ["acc", "round", "price", 150, "купити за 150 💵", "", "acc3_round", "Круглі окуляри"], ["acc", "shades", "price", 150, "купити за 150 💵", "", "acc3_shades", "Темні окуляри"], ["acc", "monocle", "price", 200, "купити за 200 💵", "", "acc3_monocle", "Монокль"], ["acc", "mask", "ach", 0, "досягнення «Дешифрувальник» (🕵️ Шпигун)", "spy", "acc3_mask", "Маска"], ["outfit", "vest", "price", 200, "купити за 200 💵", "", "outfit3_vest", "Жилет"], ["outfit", "pinstripe", "price", 300, "купити за 300 💵", "", "outfit3_pinstripe", "Костюм у смужку"], ["outfit", "leather", "price", 250, "купити за 250 💵", "", "outfit3_leather", "Шкірянка"], ["bg", "rain", "price", 150, "купити за 150 💵", "", "bg3_rain", "Дощ"], ["bg", "moon", "level", 10, "рівень 10", "", "bg3_moon", "Місяць"], ["bg", "street", "price", 150, "купити за 150 💵", "", "bg3_street", "Вулиця"], ["bg", "bar", "price", 200, "купити за 200 💵", "", "bg3_bar", "Бар"], ["bg", "neon", "price", 300, "купити за 300 💵", "", "bg3_neon", "Неон"], ["bg", "fog", "price", 150, "купити за 150 💵", "", "bg3_fog", "Туман"], ["bg", "snow", "level", 15, "рівень 15", "", "bg3_snow", "Сніг"], ["bg", "jazz", "price", 250, "купити за 250 💵", "", "bg3_jazz", "Джаз"], ["outfit", "corset", "price", 350, "купити за 350 💵", "", "outfit3_corset", "Чорний корсет"], ["outfit", "mesh", "price", 300, "купити за 300 💵", "", "outfit3_mesh", "Сітка"], ["outfit", "spikes", "price", 300, "купити за 300 💵", "", "outfit3_spikes", "Худі з шипами"], ["outfit", "gothdress", "price", 350, "купити за 350 💵", "", "outfit3_gothdress", "Чорна сукня"], ["outfit", "plaid", "price", 250, "купити за 250 💵", "", "outfit3_plaid", "Сорочка в клітинку"], ["outfit", "rivets", "price", 300, "купити за 300 💵", "", "outfit3_rivets", "Чорна шкірянка"], ["outfit", "noir", "level", 15, "рівень 15", "", "outfit3_noir", "Чорний костюм"], ["outfit", "pinkhoodie", "price", 250, "купити за 250 💵", "", "outfit3_pinkhoodie", "Рожеве худі"], ["outfit", "bowdress", "price", 350, "купити за 350 💵", "", "outfit3_bowdress", "Рожева сукня з бантом"], ["outfit", "lilac", "price", 250, "купити за 250 💵", "", "outfit3_lilac", "Лавандовий кардиган"]]}}/*END*/
+/*RULES*/{"levelStep": 250, "xp": {"play": 20, "win": 30, "survive": 10, "feat": 5, "featCap": 25}, "ranks": [[1, "Новачок"], [5, "Мешканець"], [10, "Детектив"], [20, "Інспектор"], [30, "Хрещений батько"], [50, "Легенда міста"]], "levelRewards": [[5, 100], [10, 150], [15, 200], [20, 300], [30, 500], [50, 1000]], "achievements": [["first_game", "🎲", "Перша ніч", "Зіграй першу гру", 1, 50, 0, 0], ["games_50", "🗓", "Завсідник", "Зіграй 50 ігор", 50, 150, 0, 0], ["wins_10", "🏅", "Смак перемоги", "Виграй 10 ігор", 10, 100, 0, 0], ["wins_100", "🎯", "Сотня", "Виграй 100 ігор", 100, 300, 1, 0], ["streak_5", "🔥", "На хвилі", "Виграй 5 ігор поспіль", 5, 150, 0, 0], ["nights_10", "🌙", "Нічний вовк", "Доживи до 10-го дня в одній грі", 1, 100, 0, 0], ["civ_wins", "👨🏼", "Голос народу", "Виграй 10 разів Мирним жителем", 10, 100, 0, 0], ["found_50", "🕵🏼", "Гроза мафії", "Знайди 50 мафіозі перевірками", 50, 300, 1, 0], ["saved_25", "💉", "Ангел-охоронець", "Врятуй 25 гравців Лікарем", 25, 200, 0, 0], ["don_20", "🤵🏻", "Хрещений батько", "Виграй 20 разів Доном", 20, 300, 1, 0], ["charmed_10", "💃🏼", "Серцеїдка", "Відволічи 10 гравців Коханкою", 10, 100, 0, 0], ["maniac_5", "🔪", "Тінь міста", "Виграй 5 разів Маніяком", 5, 200, 0, 0], ["suicide", "🤦🏼‍♂️", "Мрія збулася", "Добийся страти Самогубцем", 1, 100, 0, 0], ["kamikaze", "💣", "Не сам", "Забери когось із собою Камікадзе", 1, 100, 0, 1], ["lucky", "🤞", "Народжений у сорочці", "Переживи замах Щасливчиком", 1, 100, 0, 1]], "frames": [["none", "Без рамки", "#2A2F3A", 0, "", ""], ["steel", "Сталь", "#9AA0AA", 5, "", ""], ["gold", "Золота зірка", "#E2BE6A", 10, "", ""], ["police", "Поліцейська", "#5B8DEF", 0, "found_50", ""], ["blood", "Кривава ніч", "#C0453A", 0, "don_20", ""], ["angel", "Ангельська", "#EDEAE0", 0, "saved_25", ""], ["double", "Подвійна", "#E2BE6A", 20, "", "#C0453A"], ["hundred", "Сотня", "#7FC9A0", 0, "wins_100", ""], ["legend", "Легенда міста", "#F3D58E", 50, "", "#E2BE6A"]], "roles": {"civilian": ["👨🏼", "Мирний житель"], "don": ["🤵🏻", "Дон"], "mafia": ["🤵🏼", "Мафія"], "commissioner": ["🕵🏼", "Комісар Каттані"], "sergeant": ["👮🏻‍♂️", "Сержант"], "doctor": ["👨🏼‍⚕️", "Лікар"], "maniac": ["🔪", "Маніяк"], "lover": ["💃🏼", "Коханка"], "lawyer": ["👨🏼‍💼", "Адвокат"], "suicide": ["🤦🏼‍♂️", "Самогубець"], "bomj": ["🧙🏼‍♂️", "Бомж"], "lucky": ["🤞", "Щасливчик"], "kamikaze": ["💣", "Камікадзе"]}, "items": [["docs", "📂", "Документи", "Для мафії: Комісар перевірить тебе — побачить «Мирний житель». Згорає, коли спрацює.", 90], ["shields", "🛡", "Захист", "Бронежилет: рятує від нічного вбивства (мафія, маніяк, постріл Комісара). Згорає, коли спрацює.", 110], ["ap", "🔫", "Бронебійний патрон", "Твій нічний постріл пробиває 🛡 захист жертви (але не Лікаря). Згорає, лише коли пробив.", 110], ["tap", "🎧", "Прослуховування", "Для Комісара: бачиш справжню роль навіть крізь 📂 документи чи Адвоката. Згорає, лише коли викрив.", 90]], "itemsx": [["change", "♻️", "Зміна цілі", "Лише режим «Розширений». Раз за гру міняє вже зроблений нічний хід або голос. Обережно: після ходу чи голосу будь-яке інше ім'я, яке натиснеш, одразу стане заміною, і предмет згорить.", 80], ["car", "🚘", "Тачка", "Лише режим «Розширений». Місто вирішило тебе стратити — ти втікаєш і лишаєшся в грі. Раз за гру. Згорає, коли спрацювала.", 150], ["cocktail", "🍸", "Коктейль", "Лише режим «Розширений». Рятує від чар Коханки, кулаків Громили й крадіжки Злодія: твій нічний хід і голос при тобі. Згорає, коли спрацював.", 70]], "spy": {"xp": {"play": 20, "win": 30, "guess": 15, "hunt": 5}, "achievements": [["first", "🎲", "Перша місія", "Зіграй першу гру в Шпигуна", 1, 50, 0, "games"], ["games_50", "🗓", "Постійний агент", "Зіграй 50 ігор у Шпигуна", 50, 150, 0, "games"], ["wins_10", "🏅", "Без провалів", "Виграй 10 ігор у Шпигуна", 10, 100, 0, "wins"], ["spy_10", "🕵️", "Під прикриттям", "Зіграй 10 ігор шпигуном", 10, 100, 0, "spy_games"], ["spy_wins_10", "🕶", "Невловимий", "Виграй 10 разів шпигуном", 10, 200, 1, "spy_wins"], ["guess", "🔓", "Зламав шифр", "Вгадай слово, будучи шпигуном", 1, 100, 0, "guessed"], ["guess_10", "🧠", "Дешифрувальник", "Вгадай слово шпигуном 10 разів", 10, 300, 1, "guessed"], ["hunt", "🎯", "Мисливець", "Проголосуй проти шпигуна, коли його викрили", 1, 50, 0, "hunted"], ["hunt_25", "🦅", "Пильне око", "Вистеж шпигуна 25 разів", 25, 200, 1, "hunted"]]}, "wardrobe": {"slots": [["body", "Персонаж"], ["hat", "Капелюх"], ["outfit", "Одяг"], ["acc", "Аксесуар"], ["bg", "Тло"]], "items": [["hat_none", "hat", "Без капелюха", "free", 0, "доступна", "", ""], ["fedora", "hat", "Федора", "free", 0, "доступна", "", ""], ["cap", "hat", "Кашкет", "price", 150, "купити за 150 💵", "", ""], ["beret", "hat", "Берет", "ach", 0, "досягнення «Невловимий» (🕵️ Шпигун)", "spy", "spy_wins_10"], ["tophat", "hat", "Циліндр", "level", 20, "рівень 20", "", ""], ["crown", "hat", "Корона", "level", 50, "рівень 50", "", ""], ["trench", "outfit", "Плащ детектива", "free", 0, "доступна", "", ""], ["suit", "outfit", "Чорний костюм", "free", 0, "доступна", "", ""], ["burgundy", "outfit", "Бордовий костюм", "price", 250, "купити за 250 💵", "", ""], ["white", "outfit", "Білий костюм", "level", 15, "рівень 15", "", ""], ["police", "outfit", "Форма комісара", "ach", 0, "досягнення «Гроза мафії» (🎭 Мафія)", "mafia", "found_50"], ["medic", "outfit", "Халат лікаря", "ach", 0, "досягнення «Ангел-охоронець» (🎭 Мафія)", "mafia", "saved_25"], ["acc_none", "acc", "Без аксесуара", "free", 0, "доступна", "", ""], ["shades", "acc", "Темні окуляри", "free", 0, "доступна", "", ""], ["monocle", "acc", "Монокль", "price", 200, "купити за 200 💵", "", ""], ["bowtie", "acc", "Метелик", "level", 10, "рівень 10", "", ""], ["rose", "acc", "Троянда в петлиці", "ach", 0, "досягнення «Серцеїдка» (🎭 Мафія)", "mafia", "charmed_10"], ["mask", "acc", "Маска", "ach", 0, "досягнення «Дешифрувальник» (🕵️ Шпигун)", "spy", "guess_10"], ["bg_night", "bg", "Ніч", "free", 0, "доступна", "", ""], ["bg_city", "bg", "Місто вночі", "level", 5, "рівень 5", "", ""], ["bg_rain", "bg", "Дощ", "price", 150, "купити за 150 💵", "", ""], ["bg_curtain", "bg", "Червона завіса", "price", 400, "купити за 400 💵", "", ""], ["bg_gold", "bg", "Золото", "level", 30, "рівень 30", "", ""], ["body_m", "body", "Чоловічий", "free", 0, "доступна", "", ""], ["body_f", "body", "Жіночий", "free", 0, "доступна", "", ""]], "default": ["body_m", "fedora", "trench", "acc_none", "bg_night"]}, "look3": {"fields": [["face", ["angular", "round", "long", "soft", "square", "oval", "diamond"]], ["body", ["broad", "slim", "soft"]], ["skin", ["light", "warm", "tan", "deep"]], ["eyes", ["m", "f"]], ["expr", ["calm", "smile", "laugh", "angry", "sly", "sad", "surprised", "wink", "love", "shy", "scared", "sleepy", "tongue"]], ["hair", ["bald", "crop", "messy", "bob", "bun", "long", "wavy", "ponytail", "braid", "pixie", "bangs", "curls", "pigtails", "sidelong", "slick", "sidepart", "quiff", "buzz"]], ["hairColor", ["brown", "black", "blond", "red", "grey", "pastel", "pink", "lavender", "violet", "plum", "ombrepink", "ombreviolet", "cotton"]], ["hat", ["none", "fedora", "cap", "beret", "tophat", "bowler", "cowboy", "beanie", "bandana", "flatcap", "baseball", "tiara", "ladyhat", "straw", "wreath"]], ["outfit", ["suit", "trench", "burgundy", "sweater", "police", "dress", "vest", "pinstripe", "leather", "corset", "mesh", "spikes", "gothdress", "plaid", "rivets", "noir", "pinkhoodie", "bowdress", "lilac", "tuxedo", "whitesuit", "tweed", "overcoat", "ballgown", "evening", "polka", "sundress", "biker", "bikervest", "punk", "tracksuit", "denim", "hippie", "vyshyvanka", "threepiece", "navysuit", "linen", "velvet", "wedding", "sequin", "cocktail", "floral"]], ["bg", ["none", "night", "city", "curtain", "gold", "teal", "rain", "moon", "street", "bar", "neon", "fog", "snow", "jazz"]], ["sex", ["m", "f"]], ["beard", ["none", "stubble", "mustache", "short", "goatee"]], ["acc", ["none", "round", "shades", "monocle", "mask"]]], "items": [["hat", "fedora", "price", 100, "купити за 100 💵", "", "hat3_fedora", "Федора", 0, 1], ["hat", "cap", "price", 150, "купити за 150 💵", "", "hat3_cap", "Кашкет", 1, 2], ["hat", "beret", "ach", 0, "досягнення «Невловимий» (🕵️ Шпигун)", "spy", "hat3_beret", "Берет", 2, 0], ["outfit", "trench", "price", 150, "купити за 150 💵", "", "outfit3_trench", "Тренч", 3, 2], ["outfit", "burgundy", "price", 250, "купити за 250 💵", "", "outfit3_burgundy", "Бордовий костюм", 4, 2], ["outfit", "sweater", "price", 200, "купити за 200 💵", "", "outfit3_sweater", "Светр", 5, 2], ["outfit", "police", "ach", 0, "досягнення «Гроза мафії» (🎭 Мафія)", "mafia", "outfit3_police", "Форма комісара", 6, 0], ["outfit", "dress", "price", 300, "купити за 300 💵", "", "outfit3_dress", "Сукня", 7, 3], ["bg", "city", "level", 5, "рівень 5", "", "bg3_city", "Місто", 8, 0], ["bg", "curtain", "price", 400, "купити за 400 💵", "", "bg3_curtain", "Завіса", 9, 4], ["bg", "gold", "level", 30, "рівень 30", "", "bg3_gold", "Золото", 10, 0], ["bg", "teal", "price", 150, "купити за 150 💵", "", "bg3_teal", "Смарагд", 11, 2], ["hat", "tophat", "level", 20, "рівень 20", "", "hat3_tophat", "Циліндр", 12, 0], ["hat", "bowler", "price", 200, "купити за 200 💵", "", "hat3_bowler", "Котелок", 13, 2], ["acc", "round", "price", 150, "купити за 150 💵", "", "acc3_round", "Круглі окуляри", 14, 2], ["acc", "shades", "price", 150, "купити за 150 💵", "", "acc3_shades", "Темні окуляри", 15, 2], ["acc", "monocle", "price", 200, "купити за 200 💵", "", "acc3_monocle", "Монокль", 16, 2], ["acc", "mask", "ach", 0, "досягнення «Дешифрувальник» (🕵️ Шпигун)", "spy", "acc3_mask", "Маска", 17, 0], ["outfit", "vest", "price", 200, "купити за 200 💵", "", "outfit3_vest", "Жилет", 18, 2], ["outfit", "pinstripe", "price", 300, "купити за 300 💵", "", "outfit3_pinstripe", "Костюм у смужку", 19, 3], ["outfit", "leather", "price", 250, "купити за 250 💵", "", "outfit3_leather", "Шкірянка", 20, 2], ["bg", "rain", "price", 150, "купити за 150 💵", "", "bg3_rain", "Дощ", 21, 2], ["bg", "moon", "level", 10, "рівень 10", "", "bg3_moon", "Місяць", 22, 0], ["bg", "street", "price", 150, "купити за 150 💵", "", "bg3_street", "Вулиця", 23, 2], ["bg", "bar", "price", 200, "купити за 200 💵", "", "bg3_bar", "Бар", 24, 2], ["bg", "neon", "price", 300, "купити за 300 💵", "", "bg3_neon", "Неон", 25, 3], ["bg", "fog", "price", 150, "купити за 150 💵", "", "bg3_fog", "Туман", 26, 2], ["bg", "snow", "level", 15, "рівень 15", "", "bg3_snow", "Сніг", 27, 0], ["bg", "jazz", "price", 250, "купити за 250 💵", "", "bg3_jazz", "Джаз", 28, 2], ["outfit", "corset", "price", 350, "купити за 350 💵", "", "outfit3_corset", "Чорний корсет", 29, 4], ["outfit", "mesh", "price", 300, "купити за 300 💵", "", "outfit3_mesh", "Сітка", 30, 3], ["outfit", "spikes", "price", 300, "купити за 300 💵", "", "outfit3_spikes", "Худі з шипами", 31, 3], ["outfit", "gothdress", "price", 350, "купити за 350 💵", "", "outfit3_gothdress", "Чорна сукня", 32, 4], ["outfit", "plaid", "price", 250, "купити за 250 💵", "", "outfit3_plaid", "Сорочка в клітинку", 33, 2], ["outfit", "rivets", "price", 300, "купити за 300 💵", "", "outfit3_rivets", "Чорна шкірянка", 34, 3], ["outfit", "noir", "level", 15, "рівень 15", "", "outfit3_noir", "Чорний костюм", 35, 0], ["outfit", "pinkhoodie", "price", 250, "купити за 250 💵", "", "outfit3_pinkhoodie", "Рожеве худі", 36, 2], ["outfit", "bowdress", "price", 350, "купити за 350 💵", "", "outfit3_bowdress", "Рожева сукня з бантом", 37, 4], ["outfit", "lilac", "price", 250, "купити за 250 💵", "", "outfit3_lilac", "Лавандовий кардиган", 38, 2], ["outfit", "tuxedo", "level", 25, "рівень 25", "", "outfit3_tuxedo", "Смокінг", 39, 0], ["outfit", "whitesuit", "price", 300, "купити за 300 💵", "", "outfit3_whitesuit", "Білий костюм", 40, 3], ["outfit", "tweed", "price", 250, "купити за 250 💵", "", "outfit3_tweed", "Твідовий піджак", 41, 2], ["outfit", "overcoat", "price", 300, "купити за 300 💵", "", "outfit3_overcoat", "Пальто з шарфом", 42, 3], ["outfit", "ballgown", "price", 450, "купити за 450 💵", "", "outfit3_ballgown", "Бальна сукня", 43, 4], ["outfit", "evening", "price", 400, "купити за 400 💵", "", "outfit3_evening", "Вечірня сукня", 44, 4], ["outfit", "polka", "price", 300, "купити за 300 💵", "", "outfit3_polka", "Сукня в горошок", 45, 3], ["outfit", "sundress", "price", 250, "купити за 250 💵", "", "outfit3_sundress", "Літня сукня", 46, 2], ["outfit", "biker", "price", 350, "купити за 350 💵", "", "outfit3_biker", "Байкерська куртка", 47, 4], ["outfit", "bikervest", "price", 300, "купити за 300 💵", "", "outfit3_bikervest", "Байкерський жилет", 48, 3], ["outfit", "punk", "price", 300, "купити за 300 💵", "", "outfit3_punk", "Панк-куртка", 49, 3], ["outfit", "tracksuit", "price", 200, "купити за 200 💵", "", "outfit3_tracksuit", "Олімпійка", 50, 2], ["outfit", "denim", "price", 200, "купити за 200 💵", "", "outfit3_denim", "Джинсовка", 51, 2], ["outfit", "hippie", "price", 250, "купити за 250 💵", "", "outfit3_hippie", "Хіпі", 52, 2], ["hat", "cowboy", "price", 200, "купити за 200 💵", "", "hat3_cowboy", "Ковбойський капелюх", 53, 2], ["hat", "beanie", "price", 150, "купити за 150 💵", "", "hat3_beanie", "Шапка-біні", 54, 2], ["hat", "bandana", "price", 150, "купити за 150 💵", "", "hat3_bandana", "Бандана", 55, 2], ["hat", "flatcap", "price", 200, "купити за 200 💵", "", "hat3_flatcap", "Кепі", 56, 2], ["hat", "baseball", "price", 150, "купити за 150 💵", "", "hat3_baseball", "Бейсболка", 57, 2], ["hat", "tiara", "price", 400, "купити за 400 💵", "", "hat3_tiara", "Діадема", 58, 4], ["hat", "ladyhat", "price", 300, "купити за 300 💵", "", "hat3_ladyhat", "Капелюшок з вуаллю", 59, 3], ["hat", "straw", "price", 150, "купити за 150 💵", "", "hat3_straw", "Солом'яний капелюх", 60, 2], ["outfit", "threepiece", "price", 350, "купити за 350 💵", "", "outfit3_threepiece", "Костюм-трійка", 61, 4], ["outfit", "navysuit", "price", 300, "купити за 300 💵", "", "outfit3_navysuit", "Синій двобортний костюм", 62, 3], ["outfit", "linen", "price", 250, "купити за 250 💵", "", "outfit3_linen", "Лляний костюм", 63, 2], ["outfit", "velvet", "price", 400, "купити за 400 💵", "", "outfit3_velvet", "Оксамитовий піджак", 64, 4], ["outfit", "wedding", "price", 500, "купити за 500 💵", "", "outfit3_wedding", "Весільна сукня", 65, 5], ["outfit", "sequin", "price", 400, "купити за 400 💵", "", "outfit3_sequin", "Сукня з блискітками", 66, 4], ["outfit", "cocktail", "price", 350, "купити за 350 💵", "", "outfit3_cocktail", "Коктейльна сукня", 67, 4], ["outfit", "floral", "price", 250, "купити за 250 💵", "", "outfit3_floral", "Квіткова сукня", 68, 2]]}}/*END*/
 </script>
 
 <script>
@@ -1738,6 +1762,23 @@ body.tts .mt-demo { margin: 12px 16px 0; }
     });
     return s;
   }
+  function bowtie(b, col) {   // метелик під коміром
+    var y = b.ny + 8;
+    return P("M100 " + y + "L88 " + (y - 7) + "V" + (y + 7) + "Z", col, 2.6) + P("M100 " + y + "L112 " + (y - 7) + "V" + (y + 7) + "Z", col, 2.6) +
+      '<circle cx="100" cy="' + y + '" r="3.2" fill="' + col + '" stroke="' + INK + '" stroke-width="2"/>';
+  }
+  function pcollar(b, col) {   // круглий комірець «пітер пен»
+    var y = b.ny, lobe = function (m) {
+      var X = function (v) { return m === 1 ? v : 200 - v; };
+      return P("M" + X(100) + " " + (y + 3) + "Q" + X(b.nl + 6) + " " + (y - 1) + " " + X(b.nl - 3) + " " + (y - 1) + "Q" + X(b.nl - 6) + " " + (y + 17) + " " + X(b.nl + 11) + " " + (y + 19) + "Q" + X(95) + " " + (y + 18) + " " + X(100) + " " + (y + 3) + "Z", col, 3);
+    };
+    return lobe(1) + lobe(-1);
+  }
+  function flower(cx, cy, r, petal, mid) {   // квіточка з п'яти пелюсток
+    var s = "", i, a;
+    for (i = 0; i < 5; i += 1) { a = i * 1.2566 - 1.5708; s += '<circle cx="' + (cx + Math.cos(a) * r).toFixed(1) + '" cy="' + (cy + Math.sin(a) * r).toFixed(1) + '" r="' + (r * 0.78).toFixed(1) + '" fill="' + petal + '" stroke="' + INK + '" stroke-width="1"/>'; }
+    return s + '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r * 0.62).toFixed(1) + '" fill="' + mid + '" stroke="' + INK + '" stroke-width="1"/>';
+  }
   var OUTFIT = {
     suit: { label: "Костюм", coat: "#2B2D33", draw: function (b, sk, fem, neck) { return jacket(b, neck, "#1E2026", "#7A1F2A"); } },
     trench: { label: "Тренч", coat: "#9C7B52", draw: function (b, sk, fem, neck) { return jacket(b, neck, "#836542", "#2A2F3A"); } },
@@ -1847,6 +1888,180 @@ body.tts .mt-demo { margin: 12px 16px 0; }
         neck + L("M" + (b.nl + 5) + " " + (y + 6) + "L100 " + (y + 56) + "L" + (b.nr - 5) + " " + (y + 6), 5, "#9F86CC") + L("M100 " + (y + 56) + "V240", 2.4) +
         '<circle cx="100" cy="' + (y + 66) + '" r="2.8" fill="#FFF6FA" stroke="' + INK + '" stroke-width="1.6"/><circle cx="100" cy="' + (y + 79) + '" r="2.8" fill="#FFF6FA" stroke="' + INK + '" stroke-width="1.6"/>' +
         lobe(1) + lobe(-1) + heart(b.nr + 14, y + 36, 4.4, "#F2A2C0", 1.8);
+    } },
+    // четверта хвиля (11.12.2026): класика й бали, пальто, байкери й інші субкультури — лише в кінець
+    tuxedo: { label: "Смокінг", coat: "#17181D", draw: function (b, sk, fem, neck) {
+      var y = b.ny, a = 100 - b.nl;
+      return shirt(b, "#F7F4EC") + neck + L("M100 " + (y + 16) + "V" + (y + 46), 1.4, "#D2CBBC") +
+        '<circle cx="100" cy="' + (y + 25) + '" r="1.9" fill="' + INK + '"/><circle cx="100" cy="' + (y + 36) + '" r="1.9" fill="' + INK + '"/>' +
+        bowtie(b, "#121216") + closure(b) + lapels(b, "#0A0A0D") +
+        L("M" + (100 - a - 5) + " " + (y + 13) + "Q" + (100 - a + 6) + " " + (y + 34) + " 95 " + (y + 46) + "M" + (100 + a + 5) + " " + (y + 13) + "Q" + (100 + a - 6) + " " + (y + 34) + " 105 " + (y + 46), 1.8, "#4A4A56") +
+        P("M" + (b.nr + 12) + " " + (y + 38) + "l7 -8 7 8z", "#F7F4EC", 2.2);
+    } },
+    whitesuit: { label: "Білий костюм", coat: "#ECE6D8", draw: function (b, sk, fem, neck) {
+      return jacket(b, neck, "#DAD2BF", "#B8923F", "#2B2D33") + P("M" + (b.nr + 12) + " " + (b.ny + 38) + "l7 -8 7 8z", "#B8923F", 2.2);
+    } },
+    tweed: { label: "Твідовий піджак", coat: "#7B6446", draw: function (b, sk, fem, neck) {
+      var s = "", k;
+      for (k = 0; k < 220; k += 14) s += "M" + k + " 130V240M-10 " + (130 + k) + "H210";
+      return clipTo(b, '<g opacity=".55">' + L(s, 1.3, "#5A4631") + "</g>") + L(b.o) + jacket(b, neck, "#68533A", "#2F4A3A", "#EFE6D2") +
+        P("M" + (b.nr + 12) + " " + (b.ny + 38) + "l7 -8 7 8z", "#C9A24E", 2.2);
+    } },
+    overcoat: { label: "Пальто з шарфом", coat: "#B08A5C", draw: function (b, sk, fem, neck) {
+      var y = b.ny, s = "";
+      [[-9, 58], [9, 58], [-9, 72], [9, 72]].forEach(function (p) { s += '<circle cx="' + (100 + p[0]) + '" cy="' + (y + p[1]) + '" r="2.6" fill="#5A4128" stroke="' + INK + '" stroke-width="1.4"/>'; });
+      return shirt(b, "#2B2D33") + neck + L("M100 " + (y + 50) + "V236", 2.6) + lapels(b, "#9A764B") + s +
+        P("M104 " + (y + 4) + "L117 " + (y + 4) + "L119 " + (y + 54) + "L106 " + (y + 54) + "Z", "#8E2430", 3) +
+        L("M105 " + (y + 22) + "H118M105.5 " + (y + 32) + "H118.5", 2, "#E2BE6A") + L("M108 " + (y + 56) + "v5M112 " + (y + 56) + "v5M116 " + (y + 56) + "v5", 1.8, "#8E2430") +
+        P("M80 " + (y - 9) + "Q100 " + (y + 3) + " 120 " + (y - 9) + "L123 " + (y + 4) + "Q100 " + (y + 18) + " 77 " + (y + 4) + "Z", "#8E2430", 3) +
+        L("M84 " + (y + 1) + "Q100 " + (y + 10) + " 116 " + (y + 1), 2, "#E2BE6A");
+    } },
+    ballgown: { label: "Бальна сукня", coat: "#F1DFB4", skinNeck: true, draw: function (b, sk, fem) {
+      var y = b.ny, t = y + 34, s = "", i, u, sp = "";
+      s += L("M93 " + (y + 10) + "Q84 " + (y + 15) + " 73 " + (y + 12) + "M107 " + (y + 10) + "Q116 " + (y + 15) + " 127 " + (y + 12), 2.4, sk[1]);
+      s += clipTo(b, P("M-10 " + (t + 2) + "a" + (b.nl - 18) + " 16 0 1 0 " + (2 * (b.nl - 18)) + " 0a" + (b.nl - 18) + " 16 0 1 0 -" + (2 * (b.nl - 18)) + " 0ZM" + (210 - 2 * (b.nl - 18)) + " " + (t + 2) + "a" + (b.nl - 18) + " 16 0 1 0 " + (2 * (b.nl - 18)) + " 0a" + (b.nl - 18) + " 16 0 1 0 -" + (2 * (b.nl - 18)) + " 0Z", "#E8D19C", 3));
+      s += bodice(b, fem, this.coat, t, "#C9A24E");
+      for (i = 0; i < 14; i += 1) sp += '<circle cx="' + (28 + (i * 37) % 146) + '" cy="' + (t + 20 + (i * 23) % 52) + '" r="1.7"/>';
+      s += clipTo(b, '<g fill="#C9A24E">' + sp + "</g>");
+      for (i = 0; i <= 8; i += 1) { u = i / 8; s += '<circle cx="' + (86 + 28 * u).toFixed(1) + '" cy="' + (y - 4 + 32 * u * (1 - u) * 1.15).toFixed(1) + '" r="2.4" fill="#FBF7EC" stroke="' + INK + '" stroke-width="1.1"/>'; }
+      return s + L(b.o);
+    } },
+    evening: { label: "Вечірня сукня", coat: "#1F6B52", skinNeck: true, draw: function (b, sk, fem) {
+      var y = b.ny, t = y + 36;
+      return L("M93 " + (y + 10) + "Q84 " + (y + 15) + " 73 " + (y + 12), 2.4, sk[1]) +
+        clipTo(b, P("M-10 " + (t + 14) + "C40 " + (t + 8) + " 70 " + (t - 2) + " 92 " + (t - 12) + "L" + (b.nr + 2) + " " + (y - 6) + "L210 " + (y - 6) + "V240H-10Z", this.coat, 3.4) +
+          F("M120 " + (y + 6) + "Q150 " + (y + 26) + " 160 " + (y + 70) + "Q140 " + (y + 34) + " 112 " + (y + 16) + "Z", "#fff", 0.16) +
+          F("M40 " + (t + 26) + "Q80 " + (t + 14) + " 110 " + (t + 30) + "Q80 " + (t + 22) + " 40 " + (t + 26) + "Z", "#000", 0.2)) +
+        P("M" + (b.nr + 6) + " " + (y + 2) + "l5 6 -5 6 -5 -6z", "#E2BE6A", 2) + L(b.o);
+    } },
+    polka: { label: "Сукня в горошок", coat: "#1E2E55", draw: function (b, sk, fem, neck) {
+      var y = b.ny, s = "", r, x, n = 0;
+      for (r = y + 14; r < 240; r += 13) { for (x = (n % 2 ? 8 : 15); x < 200; x += 14) s += '<circle cx="' + x + '" cy="' + r + '" r="2.6"/>'; n += 1; }
+      return clipTo(b, '<g fill="#F4F1EA">' + s + "</g>") + neck + pcollar(b, "#F4F1EA") +
+        P("M100 " + (y + 16) + "l-9 -5v10zM100 " + (y + 16) + "l9 -5v10z", "#B3202C", 2) + '<circle cx="100" cy="' + (y + 16) + '" r="2.6" fill="#8E1822" stroke="' + INK + '" stroke-width="1.6"/>';
+    } },
+    sundress: { label: "Літня сукня", coat: "#F2C94C", skinNeck: true, draw: function (b, sk, fem) {
+      var y = b.ny, t = y + 40, fl = "";
+      [[46, t + 22], [86, t + 40], [128, t + 18], [160, t + 44], [64, t + 58], [112, t + 64], [30, t + 50]].forEach(function (p) { fl += flower(p[0], p[1], 3.2, "#FFFDF4", "#E8823A"); });
+      var strap = "M" + (b.nl - 5) + " " + (y + 3) + "Q" + (b.nl - 1) + " " + (y + 18) + " 79 " + (t - 9) + "M" + (b.nr + 5) + " " + (y + 3) + "Q" + (b.nr + 1) + " " + (y + 18) + " 121 " + (t - 9);
+      return L("M93 " + (y + 10) + "Q84 " + (y + 15) + " 73 " + (y + 12) + "M107 " + (y + 10) + "Q116 " + (y + 15) + " 127 " + (y + 12), 2.4, sk[1]) +
+        L(strap, 7, INK) + L(strap, 3.4, this.coat) + bodice(b, fem, this.coat, t, "#FFFDF4") + clipTo(b, fl) + L(b.o);
+    } },
+    biker: { label: "Байкерська куртка", coat: "#141316", draw: function (b, sk, fem, neck) {
+      var y = b.ny, a = 100 - b.nl, sn = "";
+      [[-a - 9, 12], [a + 9, 12], [-a + 10, 40]].forEach(function (p) { sn += '<circle cx="' + (100 + p[0]) + '" cy="' + (y + p[1]) + '" r="2.3" fill="#C9CDD4" stroke="' + INK + '" stroke-width="1.2"/>'; });
+      return clipTo(b, P("M" + (b.nl - 44) + " " + (y + 6) + "l26 -4 2 9 -26 5z" + "M" + (b.nr + 44) + " " + (y + 6) + "l-26 -4 -2 9 26 5z", "#232126", 2.4) +
+          L("M" + (b.nl - 30) + " " + (y + 36) + "l16 -6", 2.6, "#C9CDD4")) +
+        shirt(b, "#E9E4D8") + neck + L("M" + (b.nl + 12) + " " + (y + 30) + "L120 236", 3, "#C9CDD4") + lapels(b, "#211F24") + sn;
+    } },
+    bikervest: { label: "Байкерський жилет", coat: "#1A1719", draw: function (b, sk, fem, neck) {
+      var y = b.ny, pl = "M" + (b.nl - 8) + " " + (y - 2) + "Q" + (b.nl + 2) + " " + (y + 30) + " 93 " + (y + 54) + "V240H-20V" + (y - 2) + "Z";
+      var pr = "M" + (b.nr + 8) + " " + (y - 2) + "Q" + (b.nr - 2) + " " + (y + 30) + " 107 " + (y + 54) + "V240H220V" + (y - 2) + "Z";
+      return neck + L("M86 " + (y - 1) + "Q100 " + (y + 8) + " 114 " + (y - 1), 3, "#000") +
+        clipTo(b, P(pl, "#3F5E86", 3.4) + P(pr, "#3F5E86", 3.4) +
+          '<path d="' + "M" + (b.nl - 2) + " " + (y + 2) + "Q" + (b.nl + 7) + " " + (y + 30) + " 88 " + (y + 54) + "M" + (b.nr + 2) + " " + (y + 2) + "Q" + (b.nr - 7) + " " + (y + 30) + " 112 " + (y + 54) + '" fill="none" stroke="#C9A24E" stroke-width="1.6" stroke-dasharray="3 3"/>') +
+        '<circle cx="' + (b.nr + 18) + '" cy="' + (y + 40) + '" r="9.5" fill="#C9A24E" stroke="' + INK + '" stroke-width="2.4"/>' +
+        L("M" + (b.nr + 11) + " " + (y + 40) + "q7 -7 14 0M" + (b.nr + 13) + " " + (y + 44) + "h10", 2, INK) + L(b.o);
+    } },
+    punk: { label: "Панк-куртка", coat: "#9E1F2C", draw: function (b, sk, fem, neck) {
+      var y = b.ny, s = "", k, st = "", a = 100 - b.nl;
+      for (k = 0; k < 220; k += 22) s += "M" + k + " 130h8v120h-8zM-10 " + (130 + k) + "h220v8h-220z";
+      [[-a - 8, 10], [-a - 3, 20], [-a + 3, 30], [a + 8, 10], [a + 3, 20], [a - 3, 30]].forEach(function (p) { st += P("M" + (100 + p[0]) + " " + (y + p[1] - 3) + "l3 3 -3 3 -3 -3z", "#C9CDD4", 1.2); });
+      return clipTo(b, F(s, "#161314", 0.45) + L("M0 160H210M0 204H210M44 130V240M156 130V240", 1.4, "#E2BE6A")) + L(b.o) +
+        shirt(b, "#1A1719") + neck + lapels(b, "#7A1620") + st +
+        '<circle cx="' + (b.nr + 16) + '" cy="' + (y + 34) + '" r="5" fill="#4FA3D9" stroke="' + INK + '" stroke-width="2"/><circle cx="' + (b.nr + 26) + '" cy="' + (y + 46) + '" r="4.4" fill="#E2BE6A" stroke="' + INK + '" stroke-width="2"/>' +
+        L("M" + (b.nl - 20) + " " + (y + 38) + "l12 -4", 2.4, "#C9CDD4") + '<circle cx="' + (b.nl - 8) + '" cy="' + (y + 34) + '" r="2" fill="none" stroke="#C9CDD4" stroke-width="1.6"/>';
+    } },
+    tracksuit: { label: "Олімпійка", coat: "#22408F", draw: function (b, sk, fem, neck) {
+      var y = b.ny, st = "M" + (b.nl - 28) + " " + (y + 6) + "Q" + (b.nl - 44) + " " + (y + 40) + " " + (b.nl - 50) + " 236M" + (b.nl - 36) + " " + (y + 10) + "Q" + (b.nl - 52) + " " + (y + 42) + " " + (b.nl - 58) + " 236" +
+        "M" + (b.nr + 28) + " " + (y + 6) + "Q" + (b.nr + 44) + " " + (y + 40) + " " + (b.nr + 50) + " 236M" + (b.nr + 36) + " " + (y + 10) + "Q" + (b.nr + 52) + " " + (y + 42) + " " + (b.nr + 58) + " 236";
+      return clipTo(b, L(st, 4, "#F4F1EA")) + L(b.o) + neck +
+        P("M81 " + (y - 11) + "Q100 " + (y - 5) + " 119 " + (y - 11) + "L121 " + (y + 6) + "Q100 " + (y + 12) + " 79 " + (y + 6) + "Z", "#1B3373", 3) +
+        L("M100 " + (y + 9) + "V236", 2.6, "#C9CDD4") + P("M97 " + (y + 12) + "h6v9h-6z", "#C9CDD4", 1.6);
+    } },
+    denim: { label: "Джинсовка", coat: "#4C6E9E", draw: function (b, sk, fem, neck) {
+      var y = b.ny, pk = function (x) {
+        return P("M" + (x - 11) + " " + (y + 26) + "h22v6l-11 5 -11 -5z", "#3D5B85", 2.4) + L("M" + (x - 9) + " " + (y + 38) + "V" + (y + 52) + "h18V" + (y + 38), 1.4, "#E2BE6A") +
+          '<circle cx="' + x + '" cy="' + (y + 33) + '" r="1.9" fill="#C17A3A"/>';
+      };
+      return shirt(b, "#F1ECE0") + neck + L("M100 " + (y + 48) + "V236", 2.4) + '<circle cx="104" cy="' + (y + 60) + '" r="2.2" fill="#C17A3A"/><circle cx="104" cy="' + (y + 76) + '" r="2.2" fill="#C17A3A"/>' +
+        clipTo(b, pk(b.nl - 14) + pk(b.nr + 14)) + collar(b, "#3D5B85");
+    } },
+    hippie: { label: "Хіпі", coat: "#8A5BC2", draw: function (b, sk, fem, neck) {
+      var y = b.ny, s = "", cols = ["#8A5BC2", "#4A8FD9", "#5BB86F", "#F2D04C", "#E8A33D", "#D94A6A"], i;
+      for (i = 0; i < 12; i += 1) s += '<circle cx="100" cy="' + (y + 70) + '" r="' + (96 - i * 8) + '" fill="' + cols[i % 6] + '"/>';
+      return clipTo(b, s) + L(b.o) + neck + L("M86 " + (y - 1) + "Q100 " + (y + 8) + " 114 " + (y - 1), 3, INK) +
+        L("M87 " + (y + 1) + "Q100 " + (y + 34) + " 113 " + (y + 1), 1.6, "#7A5232") +
+        '<circle cx="100" cy="' + (y + 26) + '" r="7" fill="#F4F1EA" stroke="' + INK + '" stroke-width="2.2"/>' + L("M100 " + (y + 19.5) + "V" + (y + 32.5) + "M100 " + (y + 26) + "l-4.6 4.6M100 " + (y + 26) + "l4.6 4.6", 1.6);
+    } },
+    vyshyvanka: { label: "Вишиванка", coat: "#F7F3EA", draw: function (b, sk, fem, neck) {
+      var y = b.ny, e = "", i;
+      for (i = 0; i < 7; i += 1) {
+        e += P("M90 " + (y + 8 + i * 8) + "l3.4 3.4 -3.4 3.4 -3.4 -3.4z", i % 2 ? "#161314" : "#B3202C", 1) +
+          P("M110 " + (y + 8 + i * 8) + "l3.4 3.4 -3.4 3.4 -3.4 -3.4z", i % 2 ? "#161314" : "#B3202C", 1);
+      }
+      for (i = 0; i < 5; i += 1) e += L("M" + (89 + i * 5.5) + " " + (y - 3 + (i === 2 ? 2 : i % 4 ? 1.4 : 0)) + "l2 2", 2, "#B3202C");
+      return clipTo(b, L("M" + (b.nl - 40) + " " + (y + 14) + "l10 -4M" + (b.nr + 40) + " " + (y + 14) + "l-10 -4", 5, "#B3202C")) +
+        neck + P("M84 " + (y - 7) + "Q100 " + (y - 1) + " 116 " + (y - 7) + "V" + (y + 1) + "Q100 " + (y + 7) + " 84 " + (y + 1) + "Z", "#F7F3EA", 2.4) +
+        L("M100 " + (y + 4) + "V" + (y + 60), 2.2) + e +
+        L("M97 " + (y + 4) + "l-5 14M103 " + (y + 4) + "l5 14", 2, "#B3202C") + '<circle cx="92" cy="' + (y + 19) + '" r="2.2" fill="#B3202C"/><circle cx="108" cy="' + (y + 19) + '" r="2.2" fill="#B3202C"/>';
+    } },
+    // п'ята хвиля (11.12.2026): ще костюми й сукні — лише в кінець
+    threepiece: { label: "Костюм-трійка", coat: "#5B5F67", draw: function (b, sk, fem, neck) {
+      var y = b.ny, vest = "#3F434B";
+      return shirt(b, "#F1ECE2") + neck +
+        P("M" + (b.nl + 3) + " " + (y + 10) + "L96 " + (y + 47) + "V236H" + (b.nl + 3) + "Z", vest, 2.6) +
+        P("M" + (b.nr - 3) + " " + (y + 10) + "L104 " + (y + 47) + "V236H" + (b.nr - 3) + "Z", vest, 2.6) + tie(b, "#7A2230") +
+        '<circle cx="100" cy="' + (y + 55) + '" r="2" fill="#C9A24E" stroke="' + INK + '" stroke-width="1.2"/><circle cx="100" cy="' + (y + 65) + '" r="2" fill="#C9A24E" stroke="' + INK + '" stroke-width="1.2"/>' +
+        L("M102 " + (y + 59) + "Q112 " + (y + 68) + " 121 " + (y + 58), 1.6, "#E2BE6A") + lapels(b, "#4E525A");
+    } },
+    navysuit: { label: "Синій двобортний костюм", coat: "#1F2D4E", draw: function (b, sk, fem, neck) {
+      var y = b.ny, s = "";
+      [[-9, 52], [9, 52], [-9, 66], [9, 66]].forEach(function (q) { s += '<circle cx="' + (100 + q[0]) + '" cy="' + (y + q[1]) + '" r="2.4" fill="#C9A24E" stroke="' + INK + '" stroke-width="1.3"/>'; });
+      return shirt(b, "#F4F1EA") + neck + tie(b, "#6E9BD1") + lapels(b, "#18243F") + s +
+        P("M" + (b.nr + 12) + " " + (y + 38) + "l7 -8 7 8z", "#F4F1EA", 2.2);
+    } },
+    linen: { label: "Лляний костюм", coat: "#D8C3A0", draw: function (b, sk, fem, neck) {
+      var y = b.ny;
+      return shirt(b, "#BFD5EA") + neck + collar(b, "#BFD5EA") + L("M100 " + (y + 14) + "V" + (y + 46), 1.6, "#8FA9C4") + closure(b) + lapels(b, "#C7B08A") +
+        P("M" + (b.nr + 12) + " " + (y + 38) + "l7 -8 7 8z", "#8E2430", 2.2);
+    } },
+    velvet: { label: "Оксамитовий піджак", coat: "#1F5A45", draw: function (b, sk, fem, neck) {
+      var y = b.ny;
+      return clipTo(b, F("M120 " + (y + 10) + "Q156 " + (y + 30) + " 166 " + (y + 76) + "Q146 " + (y + 40) + " 112 " + (y + 22) + "ZM80 " + (y + 10) + "Q44 " + (y + 30) + " 34 " + (y + 76) + "Q54 " + (y + 40) + " 88 " + (y + 22) + "Z", "#fff", 0.13)) +
+        shirt(b, "#F7F4EC") + neck + bowtie(b, "#121216") + closure(b) + lapels(b, "#0E0F12");
+    } },
+    wedding: { label: "Весільна сукня", coat: "#FBF8F1", skinNeck: true, draw: function (b, sk, fem) {
+      var y = b.ny, t = y + 34, lace = "", i, u, s = "";
+      s += L("M93 " + (y + 10) + "Q84 " + (y + 15) + " 73 " + (y + 12) + "M107 " + (y + 10) + "Q116 " + (y + 15) + " 127 " + (y + 12), 2.4, sk[1]);
+      s += bodice(b, fem, this.coat, t, "#D9CDB4");
+      for (i = 0; i < 22; i += 1) lace += flower((i % 11) * 18 + (i < 11 ? 8 : 17), t + (i < 11 ? 14 : 26), 2.4, "#FBF8F1", "#E6DCC6");
+      s += clipTo(b, lace);
+      for (i = 0; i <= 8; i += 1) { u = i / 8; s += '<circle cx="' + (86 + 28 * u).toFixed(1) + '" cy="' + (y - 4 + 32 * u * (1 - u) * 1.15).toFixed(1) + '" r="2.2" fill="#FBF7EC" stroke="' + INK + '" stroke-width="1.1"/>'; }
+      return s + L(b.o);
+    } },
+    sequin: { label: "Сукня з блискітками", coat: "#D4AE55", skinNeck: true, draw: function (b, sk, fem) {
+      var y = b.ny, t = y + 38, sq = "", r, x, n = 0;
+      var strap = "M" + (b.nl - 5) + " " + (y + 3) + "Q" + (b.nl - 1) + " " + (y + 18) + " 79 " + (t - 9) + "M" + (b.nr + 5) + " " + (y + 3) + "Q" + (b.nr + 1) + " " + (y + 18) + " 121 " + (t - 9);
+      for (r = t - 6; r < 240; r += 7) { for (x = (n % 2 ? 3 : 6.5); x < 200; x += 7) sq += '<circle cx="' + x + '" cy="' + r + '" r="1.5" fill="' + ((x * 7 + r * 3) % 5 < 2 ? "#FFF1C2" : "#A9852F") + '"/>'; n += 1; }
+      return L("M93 " + (y + 10) + "Q84 " + (y + 15) + " 73 " + (y + 12) + "M107 " + (y + 10) + "Q116 " + (y + 15) + " 127 " + (y + 12), 2.4, sk[1]) +
+        L(strap, 5, INK) + L(strap, 2, "#E9CF86") + bodice(b, fem, this.coat, t) +
+        clipTo(b, '<clipPath id="sqc"><path d="' + (fem ? "M0 " + (t + 4) + "C36 " + (t + 2) + " 62 " + (t - 12) + " 82 " + (t - 10) + "Q95 " + (t - 8) + " 100 " + (t + 6) + "Q105 " + (t - 8) + " 118 " + (t - 10) + "C138 " + (t - 12) + " 164 " + (t + 2) + " 200 " + (t + 4) : "M0 " + (t + 2) + "C50 " + (t - 6) + " 82 " + (t - 8) + " 100 " + (t - 2) + "C118 " + (t - 8) + " 150 " + (t - 6) + " 200 " + (t + 2)) + 'V240H0Z"/></clipPath><g clip-path="url(#sqc)">' + sq + "</g>") +
+        L("M60 " + (t + 30) + "l4 -4M64 " + (t + 30) + "l-4 -4M142 " + (t + 52) + "l5 -5M147 " + (t + 52) + "l-5 -5", 1.8, "#FFF7DD") + L(b.o);
+    } },
+    cocktail: { label: "Коктейльна сукня", coat: "#6E1F3A", skinNeck: true, draw: function (b, sk, fem) {
+      var y = b.ny, t = y + 36;
+      var halter = "M" + (b.nl + 2) + " " + (y - 2) + "Q" + (b.nl + 8) + " " + (y + 14) + " 86 " + (t - 8) + "M" + (b.nr - 2) + " " + (y - 2) + "Q" + (b.nr - 8) + " " + (y + 14) + " 114 " + (t - 8);
+      return L(halter, 9, INK) + L(halter, 5.4, this.coat) + bodice(b, fem, this.coat, t) +
+        clipTo(b, F("M122 " + (t + 4) + "Q150 " + (t + 12) + " 160 " + (t + 40) + "Q142 " + (t + 18) + " 116 " + (t + 12) + "Z", "#fff", 0.16)) +
+        P("M100 " + (t + 10) + "l-8 -5v10zM100 " + (t + 10) + "l8 -5v10z", "#141316", 2) + '<circle cx="100" cy="' + (t + 10) + '" r="2.4" fill="#E2BE6A" stroke="' + INK + '" stroke-width="1.4"/>' + L(b.o);
+    } },
+    floral: { label: "Квіткова сукня", coat: "#8DB4E2", skinNeck: true, draw: function (b, sk, fem) {
+      var y = b.ny, t = y + 32, fl = "", i;
+      var strap = "M" + (b.nl - 7) + " " + (y + 2) + "Q" + (b.nl - 3) + " " + (y + 16) + " 77 " + (t - 8) + "M" + (b.nr + 7) + " " + (y + 2) + "Q" + (b.nr + 3) + " " + (y + 16) + " 123 " + (t - 8);
+      for (i = 0; i < 20; i += 1) fl += flower((i % 10) * 21 + (i < 10 ? 6 : 16), t + (i < 10 ? 15 : 29), 3.3, i % 3 ? "#F2A2C0" : "#FFFDF4", "#F2C94C");
+      return L("M93 " + (y + 10) + "Q84 " + (y + 15) + " 73 " + (y + 12) + "M107 " + (y + 10) + "Q116 " + (y + 15) + " 127 " + (y + 12), 2.4, sk[1]) +
+        L(strap, 13, INK) + L(strap, 9.4, this.coat) + bodice(b, fem, this.coat, t, "#FFFDF4") + clipTo(b, fl) + L(b.o);
     } }
   };
 
@@ -1902,6 +2117,47 @@ body.tts .mt-demo { margin: 12px 16px 0; }
     sly: { label: "Хитрий", draw: function (f) {
       return brows([59, 76, 91, 74], [141, 66, 109, 69], f ? 3.2 : 5.4) + eye(77, "half", false, f) + eye(123, "open", true, f) + NOSE + (f ? blush(0.3) : "") + "MOUTH" +
         (f ? F("M90 121Q96 120 101 121.5Q107 119 112 116Q105 131 90 121Z", "LIP") : "") + L("M90 121Q102 126 112 116", f ? 2.8 : 3.2);
+    } },
+    // нові емоції (11.12.2026) — лише в кінець
+    sad: { label: "Сум", draw: function (f) {
+      return brows([59, 77, 91, 68], [141, 77, 109, 68], f ? 3.2 : 5.4, 2) + eye(77, "open", false, f) + eye(123, "open", true, f) + NOSE +
+        P("M130 108Q125 117 130 121Q135 117 130 108Z", "#8FC3EA", 1.6) + "MOUTH" +
+        (f ? F("M90 127Q100 118 110 127Q100 122 90 127Z", "LIP") : "") + L("M90 127Q100 119 110 127", f ? 2.8 : 3.2);
+    } },
+    surprised: { label: "Подив", draw: function (f) {
+      var m = "M94 125a6 7.5 0 1 0 12 0a6 7.5 0 1 0 -12 0Z";
+      return brows([59, 65, 91, 62], [141, 65, 109, 62], f ? 3.2 : 5.4, 7) + eye(77, "open", false, f) + eye(123, "open", true, f) + NOSE + (f ? blush(0.3) : "") + "MOUTH" +
+        (f ? L(m, 5.6, "LIP") : "") + P(m, "#6A1C22", 3);
+    } },
+    wink: { label: "Підморгування", draw: function (f) {
+      return brows([59, 72, 91, 69], [141, 74, 109, 72], f ? 3.2 : 5.4, 6) + eye(77, "open", false, f) + eye(123, "closed", true, f) + NOSE + blush(f ? 0.42 : 0.28) + "MOUTH" +
+        (f ? F("M88 119Q94 118 100 120.5Q106 118 112 119Q100 134 88 119Z", "LIP") : "") + L("M88 119Q100 130 112 119", f ? 2.8 : 3.2);
+    } },
+    love: { label: "Закоханість", draw: function (f) {
+      return brows([59, 71, 91, 68], [141, 71, 109, 68], f ? 3.2 : 5.4, 6) + heart(77, 94, 11, "#E8435A", 3.4) + heart(123, 94, 11, "#E8435A", 3.4) +
+        '<circle cx="72" cy="89" r="2.6" fill="#fff"/><circle cx="118" cy="89" r="2.6" fill="#fff"/>' + NOSE + blush(0.5) + "MOUTH" +
+        (f ? F("M87 118.5Q94 117.5 100 120Q106 117.5 113 118.5Q100 135 87 118.5Z", "LIP") : "") + L("M87 118.5Q100 131 113 118.5", f ? 2.8 : 3.2);
+    } },
+    shy: { label: "Сором'язливість", draw: function (f) {
+      return brows([59, 75, 91, 70], [141, 75, 109, 70], f ? 3.2 : 5.4, 4) + eye(77, "half", false, f) + eye(123, "half", true, f) + NOSE + blush(0.7) +
+        L("M55 111l4 -4M61 113l4 -4M67 115l4 -4M133 111l4 -4M139 113l4 -4M145 115l4 -4", 1.6, "#C9604E") + "MOUTH" +
+        L("M93 123Q96.5 120.5 100 123Q103.5 125.5 107 123", f ? 2.8 : 3);
+    } },
+    scared: { label: "Страх", draw: function (f) {
+      return brows([59, 70, 91, 63], [141, 70, 109, 63], f ? 3.2 : 5.4, 3) + eye(77, "open", false, f) + eye(123, "open", true, f) + NOSE +
+        P("M147 76Q142 86 147 90Q152 86 147 76Z", "#8FC3EA", 1.6) + "MOUTH" +
+        (f ? L("M89 120Q100 117 111 120Q113 124 111 128Q100 131 89 128Q87 124 89 120Z", 5.4, "LIP") : "") +
+        P("M89 120Q100 117 111 120Q113 124 111 128Q100 131 89 128Q87 124 89 120Z", "#fff", 3) + L("M89 124H111M95 120V128M100 119V129M105 120V128", 1.6);
+    } },
+    sleepy: { label: "Сонний", draw: function (f) {
+      return brows([59, 76, 91, 74], [141, 76, 109, 74], f ? 3.2 : 5.4, 3) + L("M61 97Q77 105 91 97M139 97Q123 105 109 97", 4.8) +
+        (f ? L("M61 97l-5 2M139 97l5 2", 2.6) : "") + L("M165 48h10l-10 11h10M178 30h7l-7 8h7", 2.6, "#B9C3D6") + NOSE + (f ? blush(0.3) : "") + "MOUTH" +
+        P("M96 124a4 5 0 1 0 8 0a4 5 0 1 0 -8 0Z", "#6A1C22", 2.6);
+    } },
+    tongue: { label: "Язик", draw: function (f) {
+      var m = "M88 118Q100 122 112 118Q110 130 100 130Q90 130 88 118Z";
+      return brows([59, 72, 91, 69], [141, 72, 109, 69], f ? 3.2 : 5.4, 6) + eye(77, "closed", false, f) + eye(123, "closed", true, f) + NOSE + blush(0.45) + "MOUTH" +
+        (f ? L(m, 6, "LIP") : "") + P(m, "#6A1C22", 3) + P("M94 125Q100 121 106 125Q108 137 100 139Q92 137 94 125Z", "#E3828A", 2.6) + L("M100 126V133", 1.6, "#B85A64");
     } }
   };
   var EYES = { m: { label: "Чоловічі" }, f: { label: "Жіночі" } };
@@ -2070,7 +2326,42 @@ body.tts .mt-demo { margin: 12px 16px 0; }
       P("M54 27C84 33 116 33 146 27L144 46C116 52 84 52 56 46Z", "#8E2430", 3) + L("M62 -3Q64 10 64 20", 2.6, "#4A4C56") },
     bowler: { label: "Котелок", draw: P("M26 50C28 39 44 45 54 45H146C156 45 172 39 174 50C160 63 40 63 26 50Z", "#1D1E23") +
       P("M52 46C48 10 70 -8 100 -8S152 10 148 46C118 52 82 52 52 46Z", "#2B2C33") +
-      P("M52 35C82 41 118 41 148 35V46C118 52 82 52 52 46Z", "#141519", 3) + L("M68 6Q62 16 62 26", 2.6, "#4A4C56") }
+      P("M52 35C82 41 118 41 148 35V46C118 52 82 52 52 46Z", "#141519", 3) + L("M68 6Q62 16 62 26", 2.6, "#4A4C56") },
+    // нові головні убори (11.12.2026) — лише в кінець; onHair: сидить на волоссі, зачіску не зрізає
+    cowboy: { label: "Ковбойський", draw: P("M10 44C24 28 50 44 100 44C150 44 176 28 190 44C178 62 22 62 10 44Z", "#7A5232") +
+      P("M54 46C50 18 58 -6 76 -8Q90 -1 100 -9Q110 -1 124 -8C142 -6 150 18 146 46C118 52 82 52 54 46Z", "#8C6239") +
+      P("M53 34C82 40 118 40 147 34V45C118 51 82 51 53 45Z", "#3A2719", 3) + L("M100 -8V10", 2.4, "#5E3F27") },
+    beanie: { label: "Шапка-біні", draw: P("M40 58C36 20 64 -4 100 -4C136 -4 164 20 160 58C130 66 70 66 40 58Z", "#B8422F") +
+      P("M38 42C70 50 130 50 162 42L162 58C130 66 70 66 38 58Z", "#9A3424", 3) +
+      L("M52 48v10M66 50v11M80 51v11M94 52v11M108 52v11M122 51v11M136 50v11M150 48v10", 1.8, "#7A281C") +
+      P("M89 -8a11 11 0 1 0 22 0a11 11 0 1 0 -22 0", "#E6DCC8", 3) },
+    bandana: { label: "Бандана", draw: P("M40 60C38 22 66 2 100 2C134 2 162 22 160 60C130 50 70 50 40 60Z", "#1A1719") +
+      '<g fill="#E9E4D8">' + '<circle cx="70" cy="24" r="2.2"/><circle cx="96" cy="14" r="2.2"/><circle cx="124" cy="22" r="2.2"/><circle cx="84" cy="38" r="2.2"/><circle cx="112" cy="36" r="2.2"/><circle cx="140" cy="40" r="2.2"/><circle cx="58" cy="44" r="2.2"/>' + "</g>" +
+      P("M44 52L22 66L30 72L46 60Z", "#1A1719", 3) + P("M44 56L30 74L38 76L48 62Z", "#1A1719", 3) },
+    flatcap: { label: "Кепі", draw: P("M38 54C36 30 60 12 104 12C142 12 168 28 166 48C140 56 60 60 38 54Z", "#6E6A63") +
+      L("M60 26l8 10M76 20l8 12M94 16l8 14M112 16l8 14M130 20l8 12M146 28l6 10", 1.6, "#56524C") +
+      P("M46 52C72 60 128 60 156 50C150 62 124 66 100 66C76 66 54 62 46 52Z", "#5A564F") },
+    baseball: { label: "Бейсболка", draw: P("M38 58C36 20 66 -4 102 -4C138 -4 166 20 162 58C130 64 70 64 38 58Z", "#C0392B") +
+      L("M100 -4V60M70 2Q66 30 62 60M132 2Q136 30 140 60", 2.4, "#922B21") + P("M96 -7a5 4 0 1 0 10 0a5 4 0 1 0 -10 0", "#922B21", 2) +
+      P("M58 56C78 63 122 63 142 56C142 66 122 71 100 71C78 71 58 66 58 56Z", "#A93226") },
+    tiara: { label: "Діадема", onHair: true, draw: P("M64 30Q100 14 136 30L134 37Q100 22 66 37Z", "#E2BE6A", 2.6) +
+      P("M80 25L84 9L90 21ZM95 19L100 0L105 19ZM110 21L116 9L120 25Z", "#E2BE6A", 2.4) +
+      '<circle cx="100" cy="21" r="3.4" fill="#C0392B" stroke="' + INK + '" stroke-width="1.6"/><circle cx="84" cy="27" r="2.4" fill="#4A8FD9" stroke="' + INK + '" stroke-width="1.4"/><circle cx="116" cy="27" r="2.4" fill="#4A8FD9" stroke="' + INK + '" stroke-width="1.4"/>' },
+    ladyhat: { label: "Капелюшок з вуаллю", onHair: true, draw: '<g opacity=".5">' + L("M100 34L164 30M98 44L166 42M100 54L164 54M104 64L158 64M112 30L106 70M126 28L122 72M140 28L140 70M154 30L156 66", 1.1) + "</g>" +
+      L("M98 32Q94 56 104 72Q132 76 160 66Q170 48 164 30", 1.8, INK) +
+      P("M104 30C102 14 116 2 136 4C154 6 166 16 164 32C146 40 118 40 104 30Z", "#1E1C22") + P("M104 28C120 36 148 36 164 28V34C148 42 120 42 104 34Z", "#8E2430", 2.4) +
+      P("M150 6C162 -10 178 -12 186 -4C176 -2 166 4 156 14Z", "#2E2A31", 2.4) },
+    straw: { label: "Солом'яний капелюх", draw: P("M10 48C30 36 170 36 190 48C170 64 30 64 10 48Z", "#E3C68A") +
+      L("M30 48Q100 40 170 48M40 54Q100 48 160 54", 1.6, "#C2A15F") +
+      P("M54 46C52 18 72 4 100 4S148 18 146 46C118 52 82 52 54 46Z", "#EAD29C") + P("M54 34C82 40 118 40 146 34V45C118 51 82 51 54 45Z", "#2B4A8A", 3) },
+    wreath: { label: "Вінок", onHair: true, draw: (function () {   // український вінок: квіти дугою від скроні до скроні
+      var s = "", i, a, x, y, n = 11, cols = ["#C0392B", "#F2C94C", "#4A8FD9", "#C0392B", "#F4F1EA", "#C0392B", "#F4F1EA", "#C0392B", "#4A8FD9", "#F2C94C", "#C0392B"];
+      var at = function (k) { a = 3.31 + k * (2.80 / (n - 1)); return [100 + Math.cos(a) * 62, 56 + Math.sin(a) * 46]; };
+      for (i = 0; i < n - 1; i += 1) { x = (at(i)[0] + at(i + 1)[0]) / 2; y = (at(i)[1] + at(i + 1)[1]) / 2 - 3;
+        s += '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="7" ry="3.4" fill="#3E8A4A" stroke="' + INK + '" stroke-width="1.4" transform="rotate(' + Math.round(a * 57.3 + 90) + " " + x.toFixed(1) + " " + y.toFixed(1) + ')"/>'; }
+      for (i = 0; i < n; i += 1) { x = at(i); s += flower(+x[0].toFixed(1), +x[1].toFixed(1), i % 2 ? 5.6 : 7, cols[i], "#E8A33D"); }
+      return s;
+    })() }
   };
 
   // ---------- тло ----------
@@ -2196,7 +2487,7 @@ body.tts .mt-demo { margin: 12px 16px 0; }
       hdefs = '<linearGradient id="' + hgid + '" gradientUnits="userSpaceOnUse" x1="0" y1="' + Math.round(gy[0] + gh * 0.3) + '" x2="0" y2="' + Math.round(gy[1] - gh * 0.08) + '"><stop offset="0" stop-color="' + hg[0] + '"/><stop offset="1" stop-color="' + hg[1] + '"/></linearGradient>';
       hc = ["url(#" + hgid + ")", hc[1]];
     }
-    var headD = FACE[o.face].d, hatOn = o.hat !== "none";
+    var headD = FACE[o.face].d, hatOn = o.hat !== "none" && !HAT[o.hat].onHair;   // діадема й вінок волосся не зрізають
 
     var ear = function (s) {
       var x = function (v) { return s === 1 ? v : 200 - v; };
@@ -2256,7 +2547,26 @@ body.tts .mt-demo { margin: 12px 16px 0; }
     beard: { label: "Борода", items: list(BEARD) }, acc: { label: "Аксесуар", items: list(ACC) }
   };
 
-  root.TTChar = { render: render, part: part, CATALOG: CATALOG, DEFAULT: DEFAULT };
+  // Код образу з сервера (look3_code): номер значення на поле — один символ base36, з 36-го — «_» і два символи.
+  // Повертає номери за порядком полів (зіпсоване — NaN: таке значення стає стандартним).
+  function codeIdx(code) {
+    var out = [], i = 0;
+    code = typeof code === "string" ? code : "";
+    while (i < code.length) {
+      if (code.charAt(i) === "_") { out.push(parseInt(code.substr(i + 1, 2), 36)); i += 3; }
+      else { out.push(parseInt(code.charAt(i), 36)); i += 1; }
+    }
+    return out;
+  }
+  // Біт i маски відкритого: рядок — шістнадцятковий (openx, будь-якої довжини), число — старе поле open (до 2**53).
+  function bit(mask, i) {
+    if (typeof mask === "string") {
+      var d = parseInt(mask.charAt(mask.length - 1 - Math.floor(i / 4)), 16);
+      return !!(d && Math.floor(d / Math.pow(2, i % 4)) % 2);
+    }
+    return !!(Math.floor((mask || 0) / Math.pow(2, i)) % 2);
+  }
+  root.TTChar = { render: render, part: part, codeIdx: codeIdx, bit: bit, CATALOG: CATALOG, DEFAULT: DEFAULT };
 })(typeof window !== "undefined" ? window : this);
 /*TTCHAR-END*/
 </script>
@@ -2717,6 +3027,62 @@ body.tts .mt-demo { margin: 12px 16px 0; }
   }
   try { hscroll(); } catch (e) {}
 
+  // ---------- кнопка «на весь екран» у правому верхньому куті кожного вікна (рішення Максима 06.12) ----------
+  // Telegram 8.0+ (телефон і ПК) — повний екран Telegram; поза Telegram (браузер, сайт) — повний екран браузера.
+  // Де не вийде (старий Telegram, iPhone поза Telegram, Discord) — кнопки просто немає. Вимкнути на сторінці:
+  // <html data-tts-fs="off"> до підключення tt-shell.js.
+  function fsApi() {
+    var tg = window.Telegram && window.Telegram.WebApp;
+    if (tg && tg.platform && tg.platform !== "unknown") {   // відкрито в Telegram
+      if (typeof tg.requestFullscreen !== "function" || !tg.isVersionAtLeast || !tg.isVersionAtLeast("8.0")) return null;
+      return { tg: tg, on: function () { return !!tg.isFullscreen; },
+               go: function (v) { try { if (v) tg.requestFullscreen(); else tg.exitFullscreen(); } catch (e) {} } };
+    }
+    var d = document, el = d.documentElement;
+    var req = el.requestFullscreen || el.webkitRequestFullscreen, exit = d.exitFullscreen || d.webkitExitFullscreen;
+    if (!req || !exit || !(d.fullscreenEnabled || d.webkitFullscreenEnabled)) return null;
+    return { on: function () { return !!(d.fullscreenElement || d.webkitFullscreenElement); },
+             go: function (v) { try { var p = v ? req.call(el) : exit.call(d); if (p && p.catch) p.catch(function () {}); } catch (e) {} } };
+  }
+  var FS_OPEN = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+  var FS_CLOSE = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+  function fullscreenButton() {
+    if (document.documentElement.getAttribute("data-tts-fs") === "off" || document.querySelector(".tts-fs")) return;
+    var api = fsApi();
+    if (!api) return;
+    var st = document.createElement("style");
+    st.textContent = "button.tts-fs{position:fixed;z-index:2147483000;top:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px) + 8px);" +
+      "right:calc(var(--tg-safe-area-inset-right,0px) + 8px);width:36px;height:36px;margin:0;padding:0;border:1px solid rgba(255,255,255,.18);border-radius:10px;" +
+      "background:rgba(15,18,32,.62);color:#ECE7DA;display:flex;align-items:center;justify-content:center;cursor:pointer;" +
+      "-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);-webkit-tap-highlight-color:transparent;opacity:.8;transition:opacity .15s ease}" +
+      "button.tts-fs:hover,button.tts-fs:focus-visible{opacity:1}button.tts-fs:focus-visible{outline:2px solid #E2BE6A;outline-offset:2px}" +
+      "button.tts-fs svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}" +
+      "@media (max-width:760px){.tts .tts-head-in{padding-right:54px}}" +
+      "@media (max-width:1284px){.tts.tts-2col .tts-head-in{padding-right:54px}}";   // шапка по центру, max-width 640 / 1180 (2col): кнопка налазить, поки вікно вужче за шапку + 2×52
+    document.head.appendChild(st);
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "tts-fs";
+    function paint() {
+      var on = api.on();
+      b.innerHTML = on ? FS_CLOSE : FS_OPEN;
+      b.setAttribute("aria-label", on ? "Вийти з повного екрана" : "На весь екран");
+      b.title = on ? "Вийти з повного екрана" : "На весь екран";
+    }
+    b.addEventListener("click", function () { haptic(); api.go(!api.on()); });
+    if (api.tg) {
+      api.tg.onEvent("fullscreenChanged", paint);
+      api.tg.onEvent("fullscreenFailed", function () { b.parentNode && b.parentNode.removeChild(b); });   // цей Telegram не вміє — кнопку прибрати
+    } else {
+      document.addEventListener("fullscreenchange", paint);
+      document.addEventListener("webkitfullscreenchange", paint);
+    }
+    paint();
+    document.body.appendChild(b);
+  }
+  if (document.body) { try { fullscreenButton(); } catch (e) {} }
+  else document.addEventListener("DOMContentLoaded", function () { try { fullscreenButton(); } catch (e) {} });
+
   window.TTShell = { version: 2, mount: mount, setSeason: setSeason, season: function () { return season; }, fonts: fonts, city: city, pills: pills, idle: idle, idleHtml: idleHtml, idleScene: idleScene };
 })();
 /*TTSHELL-END*/
@@ -2933,6 +3299,23 @@ body.tts .mt-demo { margin: 12px 16px 0; }
     });
     return s;
   }
+  function bowtie(b, col) {   // метелик під коміром
+    var y = b.ny + 8;
+    return P("M100 " + y + "L88 " + (y - 7) + "V" + (y + 7) + "Z", col, 2.6) + P("M100 " + y + "L112 " + (y - 7) + "V" + (y + 7) + "Z", col, 2.6) +
+      '<circle cx="100" cy="' + y + '" r="3.2" fill="' + col + '" stroke="' + INK + '" stroke-width="2"/>';
+  }
+  function pcollar(b, col) {   // круглий комірець «пітер пен»
+    var y = b.ny, lobe = function (m) {
+      var X = function (v) { return m === 1 ? v : 200 - v; };
+      return P("M" + X(100) + " " + (y + 3) + "Q" + X(b.nl + 6) + " " + (y - 1) + " " + X(b.nl - 3) + " " + (y - 1) + "Q" + X(b.nl - 6) + " " + (y + 17) + " " + X(b.nl + 11) + " " + (y + 19) + "Q" + X(95) + " " + (y + 18) + " " + X(100) + " " + (y + 3) + "Z", col, 3);
+    };
+    return lobe(1) + lobe(-1);
+  }
+  function flower(cx, cy, r, petal, mid) {   // квіточка з п'яти пелюсток
+    var s = "", i, a;
+    for (i = 0; i < 5; i += 1) { a = i * 1.2566 - 1.5708; s += '<circle cx="' + (cx + Math.cos(a) * r).toFixed(1) + '" cy="' + (cy + Math.sin(a) * r).toFixed(1) + '" r="' + (r * 0.78).toFixed(1) + '" fill="' + petal + '" stroke="' + INK + '" stroke-width="1"/>'; }
+    return s + '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r * 0.62).toFixed(1) + '" fill="' + mid + '" stroke="' + INK + '" stroke-width="1"/>';
+  }
   var OUTFIT = {
     suit: { label: "Костюм", coat: "#2B2D33", draw: function (b, sk, fem, neck) { return jacket(b, neck, "#1E2026", "#7A1F2A"); } },
     trench: { label: "Тренч", coat: "#9C7B52", draw: function (b, sk, fem, neck) { return jacket(b, neck, "#836542", "#2A2F3A"); } },
@@ -3042,6 +3425,180 @@ body.tts .mt-demo { margin: 12px 16px 0; }
         neck + L("M" + (b.nl + 5) + " " + (y + 6) + "L100 " + (y + 56) + "L" + (b.nr - 5) + " " + (y + 6), 5, "#9F86CC") + L("M100 " + (y + 56) + "V240", 2.4) +
         '<circle cx="100" cy="' + (y + 66) + '" r="2.8" fill="#FFF6FA" stroke="' + INK + '" stroke-width="1.6"/><circle cx="100" cy="' + (y + 79) + '" r="2.8" fill="#FFF6FA" stroke="' + INK + '" stroke-width="1.6"/>' +
         lobe(1) + lobe(-1) + heart(b.nr + 14, y + 36, 4.4, "#F2A2C0", 1.8);
+    } },
+    // четверта хвиля (11.12.2026): класика й бали, пальто, байкери й інші субкультури — лише в кінець
+    tuxedo: { label: "Смокінг", coat: "#17181D", draw: function (b, sk, fem, neck) {
+      var y = b.ny, a = 100 - b.nl;
+      return shirt(b, "#F7F4EC") + neck + L("M100 " + (y + 16) + "V" + (y + 46), 1.4, "#D2CBBC") +
+        '<circle cx="100" cy="' + (y + 25) + '" r="1.9" fill="' + INK + '"/><circle cx="100" cy="' + (y + 36) + '" r="1.9" fill="' + INK + '"/>' +
+        bowtie(b, "#121216") + closure(b) + lapels(b, "#0A0A0D") +
+        L("M" + (100 - a - 5) + " " + (y + 13) + "Q" + (100 - a + 6) + " " + (y + 34) + " 95 " + (y + 46) + "M" + (100 + a + 5) + " " + (y + 13) + "Q" + (100 + a - 6) + " " + (y + 34) + " 105 " + (y + 46), 1.8, "#4A4A56") +
+        P("M" + (b.nr + 12) + " " + (y + 38) + "l7 -8 7 8z", "#F7F4EC", 2.2);
+    } },
+    whitesuit: { label: "Білий костюм", coat: "#ECE6D8", draw: function (b, sk, fem, neck) {
+      return jacket(b, neck, "#DAD2BF", "#B8923F", "#2B2D33") + P("M" + (b.nr + 12) + " " + (b.ny + 38) + "l7 -8 7 8z", "#B8923F", 2.2);
+    } },
+    tweed: { label: "Твідовий піджак", coat: "#7B6446", draw: function (b, sk, fem, neck) {
+      var s = "", k;
+      for (k = 0; k < 220; k += 14) s += "M" + k + " 130V240M-10 " + (130 + k) + "H210";
+      return clipTo(b, '<g opacity=".55">' + L(s, 1.3, "#5A4631") + "</g>") + L(b.o) + jacket(b, neck, "#68533A", "#2F4A3A", "#EFE6D2") +
+        P("M" + (b.nr + 12) + " " + (b.ny + 38) + "l7 -8 7 8z", "#C9A24E", 2.2);
+    } },
+    overcoat: { label: "Пальто з шарфом", coat: "#B08A5C", draw: function (b, sk, fem, neck) {
+      var y = b.ny, s = "";
+      [[-9, 58], [9, 58], [-9, 72], [9, 72]].forEach(function (p) { s += '<circle cx="' + (100 + p[0]) + '" cy="' + (y + p[1]) + '" r="2.6" fill="#5A4128" stroke="' + INK + '" stroke-width="1.4"/>'; });
+      return shirt(b, "#2B2D33") + neck + L("M100 " + (y + 50) + "V236", 2.6) + lapels(b, "#9A764B") + s +
+        P("M104 " + (y + 4) + "L117 " + (y + 4) + "L119 " + (y + 54) + "L106 " + (y + 54) + "Z", "#8E2430", 3) +
+        L("M105 " + (y + 22) + "H118M105.5 " + (y + 32) + "H118.5", 2, "#E2BE6A") + L("M108 " + (y + 56) + "v5M112 " + (y + 56) + "v5M116 " + (y + 56) + "v5", 1.8, "#8E2430") +
+        P("M80 " + (y - 9) + "Q100 " + (y + 3) + " 120 " + (y - 9) + "L123 " + (y + 4) + "Q100 " + (y + 18) + " 77 " + (y + 4) + "Z", "#8E2430", 3) +
+        L("M84 " + (y + 1) + "Q100 " + (y + 10) + " 116 " + (y + 1), 2, "#E2BE6A");
+    } },
+    ballgown: { label: "Бальна сукня", coat: "#F1DFB4", skinNeck: true, draw: function (b, sk, fem) {
+      var y = b.ny, t = y + 34, s = "", i, u, sp = "";
+      s += L("M93 " + (y + 10) + "Q84 " + (y + 15) + " 73 " + (y + 12) + "M107 " + (y + 10) + "Q116 " + (y + 15) + " 127 " + (y + 12), 2.4, sk[1]);
+      s += clipTo(b, P("M-10 " + (t + 2) + "a" + (b.nl - 18) + " 16 0 1 0 " + (2 * (b.nl - 18)) + " 0a" + (b.nl - 18) + " 16 0 1 0 -" + (2 * (b.nl - 18)) + " 0ZM" + (210 - 2 * (b.nl - 18)) + " " + (t + 2) + "a" + (b.nl - 18) + " 16 0 1 0 " + (2 * (b.nl - 18)) + " 0a" + (b.nl - 18) + " 16 0 1 0 -" + (2 * (b.nl - 18)) + " 0Z", "#E8D19C", 3));
+      s += bodice(b, fem, this.coat, t, "#C9A24E");
+      for (i = 0; i < 14; i += 1) sp += '<circle cx="' + (28 + (i * 37) % 146) + '" cy="' + (t + 20 + (i * 23) % 52) + '" r="1.7"/>';
+      s += clipTo(b, '<g fill="#C9A24E">' + sp + "</g>");
+      for (i = 0; i <= 8; i += 1) { u = i / 8; s += '<circle cx="' + (86 + 28 * u).toFixed(1) + '" cy="' + (y - 4 + 32 * u * (1 - u) * 1.15).toFixed(1) + '" r="2.4" fill="#FBF7EC" stroke="' + INK + '" stroke-width="1.1"/>'; }
+      return s + L(b.o);
+    } },
+    evening: { label: "Вечірня сукня", coat: "#1F6B52", skinNeck: true, draw: function (b, sk, fem) {
+      var y = b.ny, t = y + 36;
+      return L("M93 " + (y + 10) + "Q84 " + (y + 15) + " 73 " + (y + 12), 2.4, sk[1]) +
+        clipTo(b, P("M-10 " + (t + 14) + "C40 " + (t + 8) + " 70 " + (t - 2) + " 92 " + (t - 12) + "L" + (b.nr + 2) + " " + (y - 6) + "L210 " + (y - 6) + "V240H-10Z", this.coat, 3.4) +
+          F("M120 " + (y + 6) + "Q150 " + (y + 26) + " 160 " + (y + 70) + "Q140 " + (y + 34) + " 112 " + (y + 16) + "Z", "#fff", 0.16) +
+          F("M40 " + (t + 26) + "Q80 " + (t + 14) + " 110 " + (t + 30) + "Q80 " + (t + 22) + " 40 " + (t + 26) + "Z", "#000", 0.2)) +
+        P("M" + (b.nr + 6) + " " + (y + 2) + "l5 6 -5 6 -5 -6z", "#E2BE6A", 2) + L(b.o);
+    } },
+    polka: { label: "Сукня в горошок", coat: "#1E2E55", draw: function (b, sk, fem, neck) {
+      var y = b.ny, s = "", r, x, n = 0;
+      for (r = y + 14; r < 240; r += 13) { for (x = (n % 2 ? 8 : 15); x < 200; x += 14) s += '<circle cx="' + x + '" cy="' + r + '" r="2.6"/>'; n += 1; }
+      return clipTo(b, '<g fill="#F4F1EA">' + s + "</g>") + neck + pcollar(b, "#F4F1EA") +
+        P("M100 " + (y + 16) + "l-9 -5v10zM100 " + (y + 16) + "l9 -5v10z", "#B3202C", 2) + '<circle cx="100" cy="' + (y + 16) + '" r="2.6" fill="#8E1822" stroke="' + INK + '" stroke-width="1.6"/>';
+    } },
+    sundress: { label: "Літня сукня", coat: "#F2C94C", skinNeck: true, draw: function (b, sk, fem) {
+      var y = b.ny, t = y + 40, fl = "";
+      [[46, t + 22], [86, t + 40], [128, t + 18], [160, t + 44], [64, t + 58], [112, t + 64], [30, t + 50]].forEach(function (p) { fl += flower(p[0], p[1], 3.2, "#FFFDF4", "#E8823A"); });
+      var strap = "M" + (b.nl - 5) + " " + (y + 3) + "Q" + (b.nl - 1) + " " + (y + 18) + " 79 " + (t - 9) + "M" + (b.nr + 5) + " " + (y + 3) + "Q" + (b.nr + 1) + " " + (y + 18) + " 121 " + (t - 9);
+      return L("M93 " + (y + 10) + "Q84 " + (y + 15) + " 73 " + (y + 12) + "M107 " + (y + 10) + "Q116 " + (y + 15) + " 127 " + (y + 12), 2.4, sk[1]) +
+        L(strap, 7, INK) + L(strap, 3.4, this.coat) + bodice(b, fem, this.coat, t, "#FFFDF4") + clipTo(b, fl) + L(b.o);
+    } },
+    biker: { label: "Байкерська куртка", coat: "#141316", draw: function (b, sk, fem, neck) {
+      var y = b.ny, a = 100 - b.nl, sn = "";
+      [[-a - 9, 12], [a + 9, 12], [-a + 10, 40]].forEach(function (p) { sn += '<circle cx="' + (100 + p[0]) + '" cy="' + (y + p[1]) + '" r="2.3" fill="#C9CDD4" stroke="' + INK + '" stroke-width="1.2"/>'; });
+      return clipTo(b, P("M" + (b.nl - 44) + " " + (y + 6) + "l26 -4 2 9 -26 5z" + "M" + (b.nr + 44) + " " + (y + 6) + "l-26 -4 -2 9 26 5z", "#232126", 2.4) +
+          L("M" + (b.nl - 30) + " " + (y + 36) + "l16 -6", 2.6, "#C9CDD4")) +
+        shirt(b, "#E9E4D8") + neck + L("M" + (b.nl + 12) + " " + (y + 30) + "L120 236", 3, "#C9CDD4") + lapels(b, "#211F24") + sn;
+    } },
+    bikervest: { label: "Байкерський жилет", coat: "#1A1719", draw: function (b, sk, fem, neck) {
+      var y = b.ny, pl = "M" + (b.nl - 8) + " " + (y - 2) + "Q" + (b.nl + 2) + " " + (y + 30) + " 93 " + (y + 54) + "V240H-20V" + (y - 2) + "Z";
+      var pr = "M" + (b.nr + 8) + " " + (y - 2) + "Q" + (b.nr - 2) + " " + (y + 30) + " 107 " + (y + 54) + "V240H220V" + (y - 2) + "Z";
+      return neck + L("M86 " + (y - 1) + "Q100 " + (y + 8) + " 114 " + (y - 1), 3, "#000") +
+        clipTo(b, P(pl, "#3F5E86", 3.4) + P(pr, "#3F5E86", 3.4) +
+          '<path d="' + "M" + (b.nl - 2) + " " + (y + 2) + "Q" + (b.nl + 7) + " " + (y + 30) + " 88 " + (y + 54) + "M" + (b.nr + 2) + " " + (y + 2) + "Q" + (b.nr - 7) + " " + (y + 30) + " 112 " + (y + 54) + '" fill="none" stroke="#C9A24E" stroke-width="1.6" stroke-dasharray="3 3"/>') +
+        '<circle cx="' + (b.nr + 18) + '" cy="' + (y + 40) + '" r="9.5" fill="#C9A24E" stroke="' + INK + '" stroke-width="2.4"/>' +
+        L("M" + (b.nr + 11) + " " + (y + 40) + "q7 -7 14 0M" + (b.nr + 13) + " " + (y + 44) + "h10", 2, INK) + L(b.o);
+    } },
+    punk: { label: "Панк-куртка", coat: "#9E1F2C", draw: function (b, sk, fem, neck) {
+      var y = b.ny, s = "", k, st = "", a = 100 - b.nl;
+      for (k = 0; k < 220; k += 22) s += "M" + k + " 130h8v120h-8zM-10 " + (130 + k) + "h220v8h-220z";
+      [[-a - 8, 10], [-a - 3, 20], [-a + 3, 30], [a + 8, 10], [a + 3, 20], [a - 3, 30]].forEach(function (p) { st += P("M" + (100 + p[0]) + " " + (y + p[1] - 3) + "l3 3 -3 3 -3 -3z", "#C9CDD4", 1.2); });
+      return clipTo(b, F(s, "#161314", 0.45) + L("M0 160H210M0 204H210M44 130V240M156 130V240", 1.4, "#E2BE6A")) + L(b.o) +
+        shirt(b, "#1A1719") + neck + lapels(b, "#7A1620") + st +
+        '<circle cx="' + (b.nr + 16) + '" cy="' + (y + 34) + '" r="5" fill="#4FA3D9" stroke="' + INK + '" stroke-width="2"/><circle cx="' + (b.nr + 26) + '" cy="' + (y + 46) + '" r="4.4" fill="#E2BE6A" stroke="' + INK + '" stroke-width="2"/>' +
+        L("M" + (b.nl - 20) + " " + (y + 38) + "l12 -4", 2.4, "#C9CDD4") + '<circle cx="' + (b.nl - 8) + '" cy="' + (y + 34) + '" r="2" fill="none" stroke="#C9CDD4" stroke-width="1.6"/>';
+    } },
+    tracksuit: { label: "Олімпійка", coat: "#22408F", draw: function (b, sk, fem, neck) {
+      var y = b.ny, st = "M" + (b.nl - 28) + " " + (y + 6) + "Q" + (b.nl - 44) + " " + (y + 40) + " " + (b.nl - 50) + " 236M" + (b.nl - 36) + " " + (y + 10) + "Q" + (b.nl - 52) + " " + (y + 42) + " " + (b.nl - 58) + " 236" +
+        "M" + (b.nr + 28) + " " + (y + 6) + "Q" + (b.nr + 44) + " " + (y + 40) + " " + (b.nr + 50) + " 236M" + (b.nr + 36) + " " + (y + 10) + "Q" + (b.nr + 52) + " " + (y + 42) + " " + (b.nr + 58) + " 236";
+      return clipTo(b, L(st, 4, "#F4F1EA")) + L(b.o) + neck +
+        P("M81 " + (y - 11) + "Q100 " + (y - 5) + " 119 " + (y - 11) + "L121 " + (y + 6) + "Q100 " + (y + 12) + " 79 " + (y + 6) + "Z", "#1B3373", 3) +
+        L("M100 " + (y + 9) + "V236", 2.6, "#C9CDD4") + P("M97 " + (y + 12) + "h6v9h-6z", "#C9CDD4", 1.6);
+    } },
+    denim: { label: "Джинсовка", coat: "#4C6E9E", draw: function (b, sk, fem, neck) {
+      var y = b.ny, pk = function (x) {
+        return P("M" + (x - 11) + " " + (y + 26) + "h22v6l-11 5 -11 -5z", "#3D5B85", 2.4) + L("M" + (x - 9) + " " + (y + 38) + "V" + (y + 52) + "h18V" + (y + 38), 1.4, "#E2BE6A") +
+          '<circle cx="' + x + '" cy="' + (y + 33) + '" r="1.9" fill="#C17A3A"/>';
+      };
+      return shirt(b, "#F1ECE0") + neck + L("M100 " + (y + 48) + "V236", 2.4) + '<circle cx="104" cy="' + (y + 60) + '" r="2.2" fill="#C17A3A"/><circle cx="104" cy="' + (y + 76) + '" r="2.2" fill="#C17A3A"/>' +
+        clipTo(b, pk(b.nl - 14) + pk(b.nr + 14)) + collar(b, "#3D5B85");
+    } },
+    hippie: { label: "Хіпі", coat: "#8A5BC2", draw: function (b, sk, fem, neck) {
+      var y = b.ny, s = "", cols = ["#8A5BC2", "#4A8FD9", "#5BB86F", "#F2D04C", "#E8A33D", "#D94A6A"], i;
+      for (i = 0; i < 12; i += 1) s += '<circle cx="100" cy="' + (y + 70) + '" r="' + (96 - i * 8) + '" fill="' + cols[i % 6] + '"/>';
+      return clipTo(b, s) + L(b.o) + neck + L("M86 " + (y - 1) + "Q100 " + (y + 8) + " 114 " + (y - 1), 3, INK) +
+        L("M87 " + (y + 1) + "Q100 " + (y + 34) + " 113 " + (y + 1), 1.6, "#7A5232") +
+        '<circle cx="100" cy="' + (y + 26) + '" r="7" fill="#F4F1EA" stroke="' + INK + '" stroke-width="2.2"/>' + L("M100 " + (y + 19.5) + "V" + (y + 32.5) + "M100 " + (y + 26) + "l-4.6 4.6M100 " + (y + 26) + "l4.6 4.6", 1.6);
+    } },
+    vyshyvanka: { label: "Вишиванка", coat: "#F7F3EA", draw: function (b, sk, fem, neck) {
+      var y = b.ny, e = "", i;
+      for (i = 0; i < 7; i += 1) {
+        e += P("M90 " + (y + 8 + i * 8) + "l3.4 3.4 -3.4 3.4 -3.4 -3.4z", i % 2 ? "#161314" : "#B3202C", 1) +
+          P("M110 " + (y + 8 + i * 8) + "l3.4 3.4 -3.4 3.4 -3.4 -3.4z", i % 2 ? "#161314" : "#B3202C", 1);
+      }
+      for (i = 0; i < 5; i += 1) e += L("M" + (89 + i * 5.5) + " " + (y - 3 + (i === 2 ? 2 : i % 4 ? 1.4 : 0)) + "l2 2", 2, "#B3202C");
+      return clipTo(b, L("M" + (b.nl - 40) + " " + (y + 14) + "l10 -4M" + (b.nr + 40) + " " + (y + 14) + "l-10 -4", 5, "#B3202C")) +
+        neck + P("M84 " + (y - 7) + "Q100 " + (y - 1) + " 116 " + (y - 7) + "V" + (y + 1) + "Q100 " + (y + 7) + " 84 " + (y + 1) + "Z", "#F7F3EA", 2.4) +
+        L("M100 " + (y + 4) + "V" + (y + 60), 2.2) + e +
+        L("M97 " + (y + 4) + "l-5 14M103 " + (y + 4) + "l5 14", 2, "#B3202C") + '<circle cx="92" cy="' + (y + 19) + '" r="2.2" fill="#B3202C"/><circle cx="108" cy="' + (y + 19) + '" r="2.2" fill="#B3202C"/>';
+    } },
+    // п'ята хвиля (11.12.2026): ще костюми й сукні — лише в кінець
+    threepiece: { label: "Костюм-трійка", coat: "#5B5F67", draw: function (b, sk, fem, neck) {
+      var y = b.ny, vest = "#3F434B";
+      return shirt(b, "#F1ECE2") + neck +
+        P("M" + (b.nl + 3) + " " + (y + 10) + "L96 " + (y + 47) + "V236H" + (b.nl + 3) + "Z", vest, 2.6) +
+        P("M" + (b.nr - 3) + " " + (y + 10) + "L104 " + (y + 47) + "V236H" + (b.nr - 3) + "Z", vest, 2.6) + tie(b, "#7A2230") +
+        '<circle cx="100" cy="' + (y + 55) + '" r="2" fill="#C9A24E" stroke="' + INK + '" stroke-width="1.2"/><circle cx="100" cy="' + (y + 65) + '" r="2" fill="#C9A24E" stroke="' + INK + '" stroke-width="1.2"/>' +
+        L("M102 " + (y + 59) + "Q112 " + (y + 68) + " 121 " + (y + 58), 1.6, "#E2BE6A") + lapels(b, "#4E525A");
+    } },
+    navysuit: { label: "Синій двобортний костюм", coat: "#1F2D4E", draw: function (b, sk, fem, neck) {
+      var y = b.ny, s = "";
+      [[-9, 52], [9, 52], [-9, 66], [9, 66]].forEach(function (q) { s += '<circle cx="' + (100 + q[0]) + '" cy="' + (y + q[1]) + '" r="2.4" fill="#C9A24E" stroke="' + INK + '" stroke-width="1.3"/>'; });
+      return shirt(b, "#F4F1EA") + neck + tie(b, "#6E9BD1") + lapels(b, "#18243F") + s +
+        P("M" + (b.nr + 12) + " " + (y + 38) + "l7 -8 7 8z", "#F4F1EA", 2.2);
+    } },
+    linen: { label: "Лляний костюм", coat: "#D8C3A0", draw: function (b, sk, fem, neck) {
+      var y = b.ny;
+      return shirt(b, "#BFD5EA") + neck + collar(b, "#BFD5EA") + L("M100 " + (y + 14) + "V" + (y + 46), 1.6, "#8FA9C4") + closure(b) + lapels(b, "#C7B08A") +
+        P("M" + (b.nr + 12) + " " + (y + 38) + "l7 -8 7 8z", "#8E2430", 2.2);
+    } },
+    velvet: { label: "Оксамитовий піджак", coat: "#1F5A45", draw: function (b, sk, fem, neck) {
+      var y = b.ny;
+      return clipTo(b, F("M120 " + (y + 10) + "Q156 " + (y + 30) + " 166 " + (y + 76) + "Q146 " + (y + 40) + " 112 " + (y + 22) + "ZM80 " + (y + 10) + "Q44 " + (y + 30) + " 34 " + (y + 76) + "Q54 " + (y + 40) + " 88 " + (y + 22) + "Z", "#fff", 0.13)) +
+        shirt(b, "#F7F4EC") + neck + bowtie(b, "#121216") + closure(b) + lapels(b, "#0E0F12");
+    } },
+    wedding: { label: "Весільна сукня", coat: "#FBF8F1", skinNeck: true, draw: function (b, sk, fem) {
+      var y = b.ny, t = y + 34, lace = "", i, u, s = "";
+      s += L("M93 " + (y + 10) + "Q84 " + (y + 15) + " 73 " + (y + 12) + "M107 " + (y + 10) + "Q116 " + (y + 15) + " 127 " + (y + 12), 2.4, sk[1]);
+      s += bodice(b, fem, this.coat, t, "#D9CDB4");
+      for (i = 0; i < 22; i += 1) lace += flower((i % 11) * 18 + (i < 11 ? 8 : 17), t + (i < 11 ? 14 : 26), 2.4, "#FBF8F1", "#E6DCC6");
+      s += clipTo(b, lace);
+      for (i = 0; i <= 8; i += 1) { u = i / 8; s += '<circle cx="' + (86 + 28 * u).toFixed(1) + '" cy="' + (y - 4 + 32 * u * (1 - u) * 1.15).toFixed(1) + '" r="2.2" fill="#FBF7EC" stroke="' + INK + '" stroke-width="1.1"/>'; }
+      return s + L(b.o);
+    } },
+    sequin: { label: "Сукня з блискітками", coat: "#D4AE55", skinNeck: true, draw: function (b, sk, fem) {
+      var y = b.ny, t = y + 38, sq = "", r, x, n = 0;
+      var strap = "M" + (b.nl - 5) + " " + (y + 3) + "Q" + (b.nl - 1) + " " + (y + 18) + " 79 " + (t - 9) + "M" + (b.nr + 5) + " " + (y + 3) + "Q" + (b.nr + 1) + " " + (y + 18) + " 121 " + (t - 9);
+      for (r = t - 6; r < 240; r += 7) { for (x = (n % 2 ? 3 : 6.5); x < 200; x += 7) sq += '<circle cx="' + x + '" cy="' + r + '" r="1.5" fill="' + ((x * 7 + r * 3) % 5 < 2 ? "#FFF1C2" : "#A9852F") + '"/>'; n += 1; }
+      return L("M93 " + (y + 10) + "Q84 " + (y + 15) + " 73 " + (y + 12) + "M107 " + (y + 10) + "Q116 " + (y + 15) + " 127 " + (y + 12), 2.4, sk[1]) +
+        L(strap, 5, INK) + L(strap, 2, "#E9CF86") + bodice(b, fem, this.coat, t) +
+        clipTo(b, '<clipPath id="sqc"><path d="' + (fem ? "M0 " + (t + 4) + "C36 " + (t + 2) + " 62 " + (t - 12) + " 82 " + (t - 10) + "Q95 " + (t - 8) + " 100 " + (t + 6) + "Q105 " + (t - 8) + " 118 " + (t - 10) + "C138 " + (t - 12) + " 164 " + (t + 2) + " 200 " + (t + 4) : "M0 " + (t + 2) + "C50 " + (t - 6) + " 82 " + (t - 8) + " 100 " + (t - 2) + "C118 " + (t - 8) + " 150 " + (t - 6) + " 200 " + (t + 2)) + 'V240H0Z"/></clipPath><g clip-path="url(#sqc)">' + sq + "</g>") +
+        L("M60 " + (t + 30) + "l4 -4M64 " + (t + 30) + "l-4 -4M142 " + (t + 52) + "l5 -5M147 " + (t + 52) + "l-5 -5", 1.8, "#FFF7DD") + L(b.o);
+    } },
+    cocktail: { label: "Коктейльна сукня", coat: "#6E1F3A", skinNeck: true, draw: function (b, sk, fem) {
+      var y = b.ny, t = y + 36;
+      var halter = "M" + (b.nl + 2) + " " + (y - 2) + "Q" + (b.nl + 8) + " " + (y + 14) + " 86 " + (t - 8) + "M" + (b.nr - 2) + " " + (y - 2) + "Q" + (b.nr - 8) + " " + (y + 14) + " 114 " + (t - 8);
+      return L(halter, 9, INK) + L(halter, 5.4, this.coat) + bodice(b, fem, this.coat, t) +
+        clipTo(b, F("M122 " + (t + 4) + "Q150 " + (t + 12) + " 160 " + (t + 40) + "Q142 " + (t + 18) + " 116 " + (t + 12) + "Z", "#fff", 0.16)) +
+        P("M100 " + (t + 10) + "l-8 -5v10zM100 " + (t + 10) + "l8 -5v10z", "#141316", 2) + '<circle cx="100" cy="' + (t + 10) + '" r="2.4" fill="#E2BE6A" stroke="' + INK + '" stroke-width="1.4"/>' + L(b.o);
+    } },
+    floral: { label: "Квіткова сукня", coat: "#8DB4E2", skinNeck: true, draw: function (b, sk, fem) {
+      var y = b.ny, t = y + 32, fl = "", i;
+      var strap = "M" + (b.nl - 7) + " " + (y + 2) + "Q" + (b.nl - 3) + " " + (y + 16) + " 77 " + (t - 8) + "M" + (b.nr + 7) + " " + (y + 2) + "Q" + (b.nr + 3) + " " + (y + 16) + " 123 " + (t - 8);
+      for (i = 0; i < 20; i += 1) fl += flower((i % 10) * 21 + (i < 10 ? 6 : 16), t + (i < 10 ? 15 : 29), 3.3, i % 3 ? "#F2A2C0" : "#FFFDF4", "#F2C94C");
+      return L("M93 " + (y + 10) + "Q84 " + (y + 15) + " 73 " + (y + 12) + "M107 " + (y + 10) + "Q116 " + (y + 15) + " 127 " + (y + 12), 2.4, sk[1]) +
+        L(strap, 13, INK) + L(strap, 9.4, this.coat) + bodice(b, fem, this.coat, t, "#FFFDF4") + clipTo(b, fl) + L(b.o);
     } }
   };
 
@@ -3097,6 +3654,47 @@ body.tts .mt-demo { margin: 12px 16px 0; }
     sly: { label: "Хитрий", draw: function (f) {
       return brows([59, 76, 91, 74], [141, 66, 109, 69], f ? 3.2 : 5.4) + eye(77, "half", false, f) + eye(123, "open", true, f) + NOSE + (f ? blush(0.3) : "") + "MOUTH" +
         (f ? F("M90 121Q96 120 101 121.5Q107 119 112 116Q105 131 90 121Z", "LIP") : "") + L("M90 121Q102 126 112 116", f ? 2.8 : 3.2);
+    } },
+    // нові емоції (11.12.2026) — лише в кінець
+    sad: { label: "Сум", draw: function (f) {
+      return brows([59, 77, 91, 68], [141, 77, 109, 68], f ? 3.2 : 5.4, 2) + eye(77, "open", false, f) + eye(123, "open", true, f) + NOSE +
+        P("M130 108Q125 117 130 121Q135 117 130 108Z", "#8FC3EA", 1.6) + "MOUTH" +
+        (f ? F("M90 127Q100 118 110 127Q100 122 90 127Z", "LIP") : "") + L("M90 127Q100 119 110 127", f ? 2.8 : 3.2);
+    } },
+    surprised: { label: "Подив", draw: function (f) {
+      var m = "M94 125a6 7.5 0 1 0 12 0a6 7.5 0 1 0 -12 0Z";
+      return brows([59, 65, 91, 62], [141, 65, 109, 62], f ? 3.2 : 5.4, 7) + eye(77, "open", false, f) + eye(123, "open", true, f) + NOSE + (f ? blush(0.3) : "") + "MOUTH" +
+        (f ? L(m, 5.6, "LIP") : "") + P(m, "#6A1C22", 3);
+    } },
+    wink: { label: "Підморгування", draw: function (f) {
+      return brows([59, 72, 91, 69], [141, 74, 109, 72], f ? 3.2 : 5.4, 6) + eye(77, "open", false, f) + eye(123, "closed", true, f) + NOSE + blush(f ? 0.42 : 0.28) + "MOUTH" +
+        (f ? F("M88 119Q94 118 100 120.5Q106 118 112 119Q100 134 88 119Z", "LIP") : "") + L("M88 119Q100 130 112 119", f ? 2.8 : 3.2);
+    } },
+    love: { label: "Закоханість", draw: function (f) {
+      return brows([59, 71, 91, 68], [141, 71, 109, 68], f ? 3.2 : 5.4, 6) + heart(77, 94, 11, "#E8435A", 3.4) + heart(123, 94, 11, "#E8435A", 3.4) +
+        '<circle cx="72" cy="89" r="2.6" fill="#fff"/><circle cx="118" cy="89" r="2.6" fill="#fff"/>' + NOSE + blush(0.5) + "MOUTH" +
+        (f ? F("M87 118.5Q94 117.5 100 120Q106 117.5 113 118.5Q100 135 87 118.5Z", "LIP") : "") + L("M87 118.5Q100 131 113 118.5", f ? 2.8 : 3.2);
+    } },
+    shy: { label: "Сором'язливість", draw: function (f) {
+      return brows([59, 75, 91, 70], [141, 75, 109, 70], f ? 3.2 : 5.4, 4) + eye(77, "half", false, f) + eye(123, "half", true, f) + NOSE + blush(0.7) +
+        L("M55 111l4 -4M61 113l4 -4M67 115l4 -4M133 111l4 -4M139 113l4 -4M145 115l4 -4", 1.6, "#C9604E") + "MOUTH" +
+        L("M93 123Q96.5 120.5 100 123Q103.5 125.5 107 123", f ? 2.8 : 3);
+    } },
+    scared: { label: "Страх", draw: function (f) {
+      return brows([59, 70, 91, 63], [141, 70, 109, 63], f ? 3.2 : 5.4, 3) + eye(77, "open", false, f) + eye(123, "open", true, f) + NOSE +
+        P("M147 76Q142 86 147 90Q152 86 147 76Z", "#8FC3EA", 1.6) + "MOUTH" +
+        (f ? L("M89 120Q100 117 111 120Q113 124 111 128Q100 131 89 128Q87 124 89 120Z", 5.4, "LIP") : "") +
+        P("M89 120Q100 117 111 120Q113 124 111 128Q100 131 89 128Q87 124 89 120Z", "#fff", 3) + L("M89 124H111M95 120V128M100 119V129M105 120V128", 1.6);
+    } },
+    sleepy: { label: "Сонний", draw: function (f) {
+      return brows([59, 76, 91, 74], [141, 76, 109, 74], f ? 3.2 : 5.4, 3) + L("M61 97Q77 105 91 97M139 97Q123 105 109 97", 4.8) +
+        (f ? L("M61 97l-5 2M139 97l5 2", 2.6) : "") + L("M165 48h10l-10 11h10M178 30h7l-7 8h7", 2.6, "#B9C3D6") + NOSE + (f ? blush(0.3) : "") + "MOUTH" +
+        P("M96 124a4 5 0 1 0 8 0a4 5 0 1 0 -8 0Z", "#6A1C22", 2.6);
+    } },
+    tongue: { label: "Язик", draw: function (f) {
+      var m = "M88 118Q100 122 112 118Q110 130 100 130Q90 130 88 118Z";
+      return brows([59, 72, 91, 69], [141, 72, 109, 69], f ? 3.2 : 5.4, 6) + eye(77, "closed", false, f) + eye(123, "closed", true, f) + NOSE + blush(0.45) + "MOUTH" +
+        (f ? L(m, 6, "LIP") : "") + P(m, "#6A1C22", 3) + P("M94 125Q100 121 106 125Q108 137 100 139Q92 137 94 125Z", "#E3828A", 2.6) + L("M100 126V133", 1.6, "#B85A64");
     } }
   };
   var EYES = { m: { label: "Чоловічі" }, f: { label: "Жіночі" } };
@@ -3265,7 +3863,42 @@ body.tts .mt-demo { margin: 12px 16px 0; }
       P("M54 27C84 33 116 33 146 27L144 46C116 52 84 52 56 46Z", "#8E2430", 3) + L("M62 -3Q64 10 64 20", 2.6, "#4A4C56") },
     bowler: { label: "Котелок", draw: P("M26 50C28 39 44 45 54 45H146C156 45 172 39 174 50C160 63 40 63 26 50Z", "#1D1E23") +
       P("M52 46C48 10 70 -8 100 -8S152 10 148 46C118 52 82 52 52 46Z", "#2B2C33") +
-      P("M52 35C82 41 118 41 148 35V46C118 52 82 52 52 46Z", "#141519", 3) + L("M68 6Q62 16 62 26", 2.6, "#4A4C56") }
+      P("M52 35C82 41 118 41 148 35V46C118 52 82 52 52 46Z", "#141519", 3) + L("M68 6Q62 16 62 26", 2.6, "#4A4C56") },
+    // нові головні убори (11.12.2026) — лише в кінець; onHair: сидить на волоссі, зачіску не зрізає
+    cowboy: { label: "Ковбойський", draw: P("M10 44C24 28 50 44 100 44C150 44 176 28 190 44C178 62 22 62 10 44Z", "#7A5232") +
+      P("M54 46C50 18 58 -6 76 -8Q90 -1 100 -9Q110 -1 124 -8C142 -6 150 18 146 46C118 52 82 52 54 46Z", "#8C6239") +
+      P("M53 34C82 40 118 40 147 34V45C118 51 82 51 53 45Z", "#3A2719", 3) + L("M100 -8V10", 2.4, "#5E3F27") },
+    beanie: { label: "Шапка-біні", draw: P("M40 58C36 20 64 -4 100 -4C136 -4 164 20 160 58C130 66 70 66 40 58Z", "#B8422F") +
+      P("M38 42C70 50 130 50 162 42L162 58C130 66 70 66 38 58Z", "#9A3424", 3) +
+      L("M52 48v10M66 50v11M80 51v11M94 52v11M108 52v11M122 51v11M136 50v11M150 48v10", 1.8, "#7A281C") +
+      P("M89 -8a11 11 0 1 0 22 0a11 11 0 1 0 -22 0", "#E6DCC8", 3) },
+    bandana: { label: "Бандана", draw: P("M40 60C38 22 66 2 100 2C134 2 162 22 160 60C130 50 70 50 40 60Z", "#1A1719") +
+      '<g fill="#E9E4D8">' + '<circle cx="70" cy="24" r="2.2"/><circle cx="96" cy="14" r="2.2"/><circle cx="124" cy="22" r="2.2"/><circle cx="84" cy="38" r="2.2"/><circle cx="112" cy="36" r="2.2"/><circle cx="140" cy="40" r="2.2"/><circle cx="58" cy="44" r="2.2"/>' + "</g>" +
+      P("M44 52L22 66L30 72L46 60Z", "#1A1719", 3) + P("M44 56L30 74L38 76L48 62Z", "#1A1719", 3) },
+    flatcap: { label: "Кепі", draw: P("M38 54C36 30 60 12 104 12C142 12 168 28 166 48C140 56 60 60 38 54Z", "#6E6A63") +
+      L("M60 26l8 10M76 20l8 12M94 16l8 14M112 16l8 14M130 20l8 12M146 28l6 10", 1.6, "#56524C") +
+      P("M46 52C72 60 128 60 156 50C150 62 124 66 100 66C76 66 54 62 46 52Z", "#5A564F") },
+    baseball: { label: "Бейсболка", draw: P("M38 58C36 20 66 -4 102 -4C138 -4 166 20 162 58C130 64 70 64 38 58Z", "#C0392B") +
+      L("M100 -4V60M70 2Q66 30 62 60M132 2Q136 30 140 60", 2.4, "#922B21") + P("M96 -7a5 4 0 1 0 10 0a5 4 0 1 0 -10 0", "#922B21", 2) +
+      P("M58 56C78 63 122 63 142 56C142 66 122 71 100 71C78 71 58 66 58 56Z", "#A93226") },
+    tiara: { label: "Діадема", onHair: true, draw: P("M64 30Q100 14 136 30L134 37Q100 22 66 37Z", "#E2BE6A", 2.6) +
+      P("M80 25L84 9L90 21ZM95 19L100 0L105 19ZM110 21L116 9L120 25Z", "#E2BE6A", 2.4) +
+      '<circle cx="100" cy="21" r="3.4" fill="#C0392B" stroke="' + INK + '" stroke-width="1.6"/><circle cx="84" cy="27" r="2.4" fill="#4A8FD9" stroke="' + INK + '" stroke-width="1.4"/><circle cx="116" cy="27" r="2.4" fill="#4A8FD9" stroke="' + INK + '" stroke-width="1.4"/>' },
+    ladyhat: { label: "Капелюшок з вуаллю", onHair: true, draw: '<g opacity=".5">' + L("M100 34L164 30M98 44L166 42M100 54L164 54M104 64L158 64M112 30L106 70M126 28L122 72M140 28L140 70M154 30L156 66", 1.1) + "</g>" +
+      L("M98 32Q94 56 104 72Q132 76 160 66Q170 48 164 30", 1.8, INK) +
+      P("M104 30C102 14 116 2 136 4C154 6 166 16 164 32C146 40 118 40 104 30Z", "#1E1C22") + P("M104 28C120 36 148 36 164 28V34C148 42 120 42 104 34Z", "#8E2430", 2.4) +
+      P("M150 6C162 -10 178 -12 186 -4C176 -2 166 4 156 14Z", "#2E2A31", 2.4) },
+    straw: { label: "Солом'яний капелюх", draw: P("M10 48C30 36 170 36 190 48C170 64 30 64 10 48Z", "#E3C68A") +
+      L("M30 48Q100 40 170 48M40 54Q100 48 160 54", 1.6, "#C2A15F") +
+      P("M54 46C52 18 72 4 100 4S148 18 146 46C118 52 82 52 54 46Z", "#EAD29C") + P("M54 34C82 40 118 40 146 34V45C118 51 82 51 54 45Z", "#2B4A8A", 3) },
+    wreath: { label: "Вінок", onHair: true, draw: (function () {   // український вінок: квіти дугою від скроні до скроні
+      var s = "", i, a, x, y, n = 11, cols = ["#C0392B", "#F2C94C", "#4A8FD9", "#C0392B", "#F4F1EA", "#C0392B", "#F4F1EA", "#C0392B", "#4A8FD9", "#F2C94C", "#C0392B"];
+      var at = function (k) { a = 3.31 + k * (2.80 / (n - 1)); return [100 + Math.cos(a) * 62, 56 + Math.sin(a) * 46]; };
+      for (i = 0; i < n - 1; i += 1) { x = (at(i)[0] + at(i + 1)[0]) / 2; y = (at(i)[1] + at(i + 1)[1]) / 2 - 3;
+        s += '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="7" ry="3.4" fill="#3E8A4A" stroke="' + INK + '" stroke-width="1.4" transform="rotate(' + Math.round(a * 57.3 + 90) + " " + x.toFixed(1) + " " + y.toFixed(1) + ')"/>'; }
+      for (i = 0; i < n; i += 1) { x = at(i); s += flower(+x[0].toFixed(1), +x[1].toFixed(1), i % 2 ? 5.6 : 7, cols[i], "#E8A33D"); }
+      return s;
+    })() }
   };
 
   // ---------- тло ----------
@@ -3391,7 +4024,7 @@ body.tts .mt-demo { margin: 12px 16px 0; }
       hdefs = '<linearGradient id="' + hgid + '" gradientUnits="userSpaceOnUse" x1="0" y1="' + Math.round(gy[0] + gh * 0.3) + '" x2="0" y2="' + Math.round(gy[1] - gh * 0.08) + '"><stop offset="0" stop-color="' + hg[0] + '"/><stop offset="1" stop-color="' + hg[1] + '"/></linearGradient>';
       hc = ["url(#" + hgid + ")", hc[1]];
     }
-    var headD = FACE[o.face].d, hatOn = o.hat !== "none";
+    var headD = FACE[o.face].d, hatOn = o.hat !== "none" && !HAT[o.hat].onHair;   // діадема й вінок волосся не зрізають
 
     var ear = function (s) {
       var x = function (v) { return s === 1 ? v : 200 - v; };
@@ -3451,7 +4084,26 @@ body.tts .mt-demo { margin: 12px 16px 0; }
     beard: { label: "Борода", items: list(BEARD) }, acc: { label: "Аксесуар", items: list(ACC) }
   };
 
-  root.TTChar = { render: render, part: part, CATALOG: CATALOG, DEFAULT: DEFAULT };
+  // Код образу з сервера (look3_code): номер значення на поле — один символ base36, з 36-го — «_» і два символи.
+  // Повертає номери за порядком полів (зіпсоване — NaN: таке значення стає стандартним).
+  function codeIdx(code) {
+    var out = [], i = 0;
+    code = typeof code === "string" ? code : "";
+    while (i < code.length) {
+      if (code.charAt(i) === "_") { out.push(parseInt(code.substr(i + 1, 2), 36)); i += 3; }
+      else { out.push(parseInt(code.charAt(i), 36)); i += 1; }
+    }
+    return out;
+  }
+  // Біт i маски відкритого: рядок — шістнадцятковий (openx, будь-якої довжини), число — старе поле open (до 2**53).
+  function bit(mask, i) {
+    if (typeof mask === "string") {
+      var d = parseInt(mask.charAt(mask.length - 1 - Math.floor(i / 4)), 16);
+      return !!(d && Math.floor(d / Math.pow(2, i % 4)) % 2);
+    }
+    return !!(Math.floor((mask || 0) / Math.pow(2, i)) % 2);
+  }
+  root.TTChar = { render: render, part: part, codeIdx: codeIdx, bit: bit, CATALOG: CATALOG, DEFAULT: DEFAULT };
 })(typeof window !== "undefined" ? window : this);
 /*TTCHAR-END*/
     return window.TTChar;
@@ -3462,94 +4114,300 @@ body.tts .mt-demo { margin: 12px 16px 0; }
     var rcMap = {};
     function rc(r) { return rcMap[r] || "#B8BCC6"; }
     /*GSKIN*/
-    // ---------- скін як справжня зброя: силует за моделлю (назви Time Town) + фарбування за назвою забарвлення ----------
-    // Лише малюнок (SVG у рядку, без файлів): модель → тип зброї; забарвлення → кольори й візерунок (сталі для того самого
-    // скіна, бо від хешу назви); рідкість — підсвітка; зношеність — подряпини. Невідома модель — автомат.
+    // ---------- скін як справжня зброя (реалістичніше, 10.12): силует із деталей + «стиль» фарбування + зношеність ----------
+    // Лише малюнок (SVG у рядку, без файлів). Модель (справжня назва зброї) → тип зброї з частинами: d — фарбується скіном,
+    // k — темний метал, p — пластик/руків'я, l — шви, прорізи, насічки, s — гвинти, hl — відблиски, tt — де TimeTrak.
+    // Забарвлення → стиль і кольори за словами в назві (анодоване, градієнт, камуфляж, цифровий, тигр, дамаська сталь,
+    // мармур, карбон, соти, загартовка, дорогоцінне, перламутр, неон, арт: полум'я, хвилі, луска, бризки…); невідоме —
+    // стиль за рідкістю й кольори з хешу назви. Зношеність — відколи фарби до металу й подряпини (більше — гірший стан).
+    // Усе стале для того самого скіна (від хешу назви). Невідома модель — автомат.
     var GUN_KIND = {
-      "Тихоня": "pistol", "Кишеньковий": "pistol", "Малюк": "pistol", "П'ятірка": "pistol", "Близнюки": "pistol", "Служник": "pistol",
-      "Пташка": "pistol", "Сокіл": "pistol", "Вуличний": "pistol", "Барабан": "revolver",
-      "Оса": "smg", "Скоростріл": "smg", "Капсула": "smg", "Шершень": "smg", "Шнек": "smg", "Кулак": "smg", "Ураган": "smg", "Блискавка": "smg",
-      "Вартовий": "ak", "Бастіон": "ak", "Беркут": "ak", "Степовик": "ak", "Грім": "ak",
-      "Тиша": "m4", "Приціл": "m4", "Злива": "m4",
-      "Далекобій": "sniper", "Шепіт": "sniper",
-      "Обріз": "shotgun", "Помпа": "shotgun", "Бульдог": "shotgun", "Горн": "lmg"};
-    // d — шматки, що фарбуються скіном; k — темний метал; h — світлі відблиски (лінії)
+      "USP-S": "pistol", "Glock-18": "pistol", "P250": "pistol", "Five-SeveN": "pistol", "Dual Berettas": "pistol", "P2000": "pistol",
+      "CZ75-Auto": "pistol", "M1911": "pistol", "Tec-9": "pistol", "R8 Revolver": "revolver", "Desert Eagle": "deagle",
+      "MP9": "smg", "MAC-10": "smg", "P90": "smg", "MP7": "smg", "PP-Bizon": "smg", "UMP-45": "smg", "MP5-SD": "smg", "Vector": "smg",
+      "AK-47": "ak", "Galil AR": "ak", "SG 553": "ak", "FAMAS": "bullpup", "AKM": "ak",
+      "M4A1-S": "m4", "SCAR-H": "m4", "HK416": "m4", "M4A4": "m4", "AUG": "bullpup",
+      "AWP": "sniper", "SSG 08": "sniper", "Barrett M82": "sniper",
+      "Sawed-Off": "shotgun", "Nova": "shotgun", "MAG-7": "shotgun", "M249": "lmg"};
+    function gunRep(f, n){ var s = "", i; for (i = 0; i < n; i++) s += f(i); return s; }
     var GUN = {
-      pistol: {d: ["M28 14h64v10H28z", "M36 27h17l-4 17H35l-2-9z"], k: ["M33 24h58v4H33z", "M92 16.5h5v5h-5z", "M53 28q0 8 10 8v-2.5q-7 0-7-5.5z", "M30 14l3-2.5h6l1 2.5z"],
-               h: ["M34 16.5h50"]},
-      revolver: {d: ["M40 12.5h19v15H40z", "M24 23l13-1 3 5-5 16H22l2-14z", "M29 12.5h12v12H29z"], k: ["M58 15h46v6H58z", "M100 11.5h3v3.5h-3z", "M27 9.5l5 3h-4z",
-                 "M42 27q0 7 9 7v-2.5q-6 0-6-4.5z"], h: ["M43 17h13", "M43 22h13", "M60 16.5h40"]},
-      smg: {d: ["M20 13h60v12H52l-6 8H36l2-8H20z"], k: ["M4 16h17v3H4z", "M4 16h3v11H4z", "M80 17h22v3.5H80z", "M54 25h7l2 17h-7z", "M38 9h30v4H38z"],
-            h: ["M24 16h50"]},
-      ak: {d: ["M2 21L27 16.5V25L7 33Q2 33.5 2 30z", "M27 15.5h44v8.5H27z", "M71 18.5h20l2 4.5H71z"],
-           k: ["M93 19h25v2.2H93z", "M117 17.8h6v4.6h-6z", "M108 14.5h2.6v5H108z", "M71 15h25v3H71z", "M50 24h9q1 9 8 16l-7 4q-8-8-10-20z",
-               "M37 24h7.5l-4.5 12.5q-1.5 2-4.5 1z", "M45 24q0 6 5 6v-1.6q-3.4 0-3.4-4.4z", "M30 13.5h20v2H30z"], h: ["M30 18h38", "M73 20.5h16"]},
-      m4: {d: ["M4 17h18v10H8l-4 4z", "M28 14h42v11H28z", "M70 14.5h26v8.5H70z"],
-           k: ["M18 19h12v4H18z", "M32 10.5h34V14H32z", "M96 17.5h8V20h-8z", "M104 15.5h20v6.5h-20z", "M48 25h8l3 14h-8z", "M36 25h7l-4 12h-6z"], h: ["M31 17h36", "M72 17h22"]},
-      sniper: {d: ["M2 18l28-1 2 11H20l-6 6H4z", "M30 16h36v8H30z"],
-               k: ["M34 8h30v5H34z", "M31 7h5v7h-5z", "M62 7h5v7h-5z", "M66 18h58v2.6H66z", "M46 24h7v6h-7z", "M48 13h3v3h-3z", "M118 15h3v3h-3z"], h: ["M33 18.5h30", "M38 9.5h22"]},
-      shotgun: {d: ["M2 19l26-2 2 9-24 7-4-2z", "M28 15h26v10H28z", "M74 18.5h22V25H74z"],
-                k: ["M54 15.5h70v3H54z", "M54 19.5h56v3H54z", "M40 25q0 7 8 7v-2.5q-5 0-5-4.5z"], h: ["M31 17.5h20", "M76 20.5h18"]},
+      ak: {d: ["M3 19.5L28 16.6V25.4L8.5 33.2Q3 34.6 3 30.5z", "M28 15.6h43v9.6H28z", "M71 19h21.5l1.2 5.2H71z",
+               "M48.5 25.2h9.2q1.2 8.6 7.6 15.2l-7.4 4.6q-8-7.6-9.4-19.8z"],
+           k: ["M2 19.8h2.4v14.2H2z", "M71 15.6h24.5v3H71z", "M93.5 19.6h24v2H93.5z", "M107.5 14.6h2.4v5h-2.4z", "M116.5 18.3h7.4v4.6h-7.4z",
+               "M64 13.8h5v1.8h-5z", "M45 25.2q0 6.2 5.2 6.2v-1.6q-3.6 0-3.6-4.6z", "M56 17.2h9v3.4h-9z"],
+           p: ["M37 25.2h7.6l-4.6 12.6q-1.6 2-4.6 1z"],
+           l: ["M30 18.2h24", "M75 20.4v2.4M79 20.4v2.4M83 20.4v2.4M87 20.4v2.4", "M50.5 30h8.2M52 34.6h8.8", "M10 27.2l16-4.2", "M28 15.6v9.6M71 15.6v9.6"],
+           s: [[31, 22.6], [67, 22.6], [94.5, 22.3]], hl: ["M30 16.9h38", "M73 19.9h17", "M6 21.9l20-3.6"], tt: [33, 20.5]},
+      m4: {d: ["M3 16.8h17.5v11.2H9.5L3 32.4z", "M27.5 14.6h41v10.8h-41z", "M68.5 14.6h27.5v9.4H68.5z", "M47 25.4h8.8l2.6 14.4h-8.8z"],
+           k: ["M18 19.8h10v4H18z", "M30 11.2h36v3.4H30z", "M96 17.8h12v2.6H96z", "M107.5 16.6h9.5v5h-9.5z", "M93 10.6h3v4h-3z",
+               "M42 25.4q0 5.6 5 5.6v-1.6q-3.4 0-3.4-4z", "M53 17.2h9v3.4h-9z", "M2 16.8h2v15.6H2z"],
+           p: ["M35 25.4h7.2l-4 12.6h-6.4z"],
+           l: [gunRep(function(i){ return "M" + (32 + i * 3) + " 11.2v3.4"; }, 12), "M72 17.2h4M79 17.2h4M86 17.2h4M72 21.2h4M79 21.2h4M86 21.2h4",
+               "M48.5 30.2h8.2M49.2 34.8h8.4", "M6 22h12", "M68.5 14.6v9.4"],
+           s: [[31, 22.6], [65.5, 22.6]], hl: ["M30 16.2h36", "M70.5 15.9h23", "M5 18.4h13"], tt: [32, 20.4]},
+      pistol: {d: ["M30 13.4h62.5l2 2.2v7.6H30z", "M34 23.2h52v3.4H34z"],
+               k: ["M92.5 17h3.4v4.4h-3.4z", "M31.5 11.8h4.6v1.6h-4.6z", "M88 11.8h2.4v1.6H88z", "M51 26.6q-.6 6.6 7.6 6.6l2.6-.1v-2.2h-2.4q-5 0-5-4.3z",
+                   "M54.6 26.6l1.2 3.8h1.2l-.4-3.8z", "M56 14.2h12v3.2H56z", "M30 14.6l-3-1.8.8-1.6 3.4 1.2z", "M31.6 44.2h13l-.4 1.8H31.2z"],
+               p: ["M36 26.6h15l-5.4 17.4q-.5 1.4-2 1.4h-9.4q-1.8 0-1.4-1.8z"],
+               l: ["M33.5 15v6.6M35.5 15v6.6M37.5 15v6.6M39.5 15v6.6", "M30 20.6h62", "M39.4 30h9.4M38.4 33.4h9.4M37.4 36.8h9.4M36.4 40.2h9.4"],
+               s: [[47.6, 28.4]], hl: ["M42 14.8h48"], tt: [70, 18.4]},
+      deagle: {d: ["M27 12.2h68l2.4 3v8.6H27z", "M31 23.8h56v3.8H31z"],
+               k: ["M97.4 15.2h3.6v5.6h-3.6z", "M29 10.4h6v1.8h-6z", "M90 10.4h3v1.8h-3z", "M50 27.6q-.6 7.2 8.4 7.2l2.6-.1v-2.2h-2.4q-5.8 0-5.6-4.9z",
+                   "M58 13.2h13v3.6H58z", "M54 27.6l1.4 4.2h1.2l-.6-4.2z", "M30.4 45.2h13.6l-.4 1.8H30z", "M27 13.6l-3.2-1.6.8-1.8 3.4 1.4z"],
+               p: ["M34 27.6h16l-5 17.4q-.5 1.4-2 1.4H32.6q-1.8 0-1.4-1.8z"],
+               l: ["M30 14v8M32.4 14v8M34.8 14v8", "M27 19.6h70", "M37.4 31.4h10.2M36.4 35h10.2M35.4 38.6h10.2M34.4 42.2h10"],
+               s: [[46.6, 29.6], [62, 25.7]], hl: ["M38 13.8h54"], tt: [74, 16.6]},
+      revolver: {d: ["M38 12.6h22v14.6H38z", "M24 22.8l13.6-1 3.2 5.2-5.6 16.8H22l2.2-14.6z", "M58 14.6h44v6.4H58z"],
+                 k: ["M41 13.4h15v12.6H41z", "M60 21h30v2H60z", "M98 11.4h3v3.2h-3z", "M33 9l6 3.6h-4.4z", "M42 27.2q0 7 9 7v-2.4q-6.4 0-6.4-4.6z"],
+                 p: ["M27 25l9-1-4 16h-7z"],
+                 l: ["M44 15v9M48.5 15v9M53 15v9", "M60 16.6h40", "M28 29h7M27.2 33h6.6M26.6 37h6"],
+                 s: [[39.5, 24.5], [30, 35]], hl: ["M60 15.8h40", "M39 14h19"], tt: [66, 17]},
+      smg: {d: ["M21 13h60v12.2H21z", "M81 15h16v8H81z"],
+            k: ["M4 15.6h18v3H4z", "M4 15.6h3v11.6H4z", "M97 17.6h10v3H97z", "M106 16.6h6v5h-6z", "M34 9.6h30v3.4H34z",
+                "M53 25.2h7.4l1.8 17.2h-7.4z", "M72 11h6v2h-6z", "M43 25.2q0 5.4 4.6 5.4v-1.6q-3-0-3-3.8z"],
+            p: ["M36 25.2h7l-3.4 13h-6.4z", "M80 23h5.5l-1 10.5h-4.5z"],
+            l: [gunRep(function(i){ return "M" + (36 + i * 3) + " 9.6v3.4"; }, 10), "M24 19.4h54", "M84 17.6h10M84 20.6h10", "M54.6 31h6.6M55 36h6.8"],
+            s: [[24.5, 22.4], [76, 22.4]], hl: ["M24 14.8h54", "M83 16.4h12"], tt: [28, 16.5]},
+      sniper: {d: ["M2 18.6l30-1.4 2.2 11H21l-5.6 6.4H4z", "M32 16.4h36v8.6H32z"],
+               k: ["M68 18.4h52v2.8H68z", "M117 17.4h8v4.8h-8z", "M36 7.6h30v5.2H36z", "M62 6.4h7v7.6h-7z", "M33 6.8h5v6.8h-5z",
+                   "M42 12.8h3v3.6h-3zM56 12.8h3v3.6h-3z", "M52 24.6h2.4v3h3v2.4h-5.4z", "M40 25q0 5.6 5 5.6V29q-3.4 0-3.4-4z",
+                   "M18.6 21.2a3.4 2.2 0 1 0 6.8 0a3.4 2.2 0 1 0-6.8 0z"],
+               p: ["M2 18.8h2.4v15.6H4z"],
+               l: ["M8 25.6l22-4", "M32 16.4v8.6M68 16.4v8.6", "M72 19.8h44"],
+               s: [[35, 22.6], [65, 22.6]], hl: ["M38 8.8h24", "M34 17.8h31", "M6 21l22-2.6"], tt: [47, 19]},
+      shotgun: {d: ["M2 19l26-2 2 9.4-24 7.2-4-2z", "M28 15h27v10.4H28z", "M74 18.8h22v6.6H74z"],
+                k: ["M55 15.4h70v3H55z", "M55 19.6h56v3H55z", "M40 25.4q0 7 8 7v-2.4q-5 0-5-4.6z", "M121 13.6h2v1.8h-2z"],
+                p: [],
+                l: ["M77 19.6v5M80 19.6v5M83 19.6v5M86 19.6v5M89 19.6v5M92 19.6v5", "M30 21h22", "M8 25.4l18-5"],
+                s: [[31, 22.8], [52, 22.8]], hl: ["M31 16.4h20", "M76 20h18", "M57 16.2h64"], tt: [36, 18]},
       lmg: {d: ["M2 18l22-2 2 12-20 4z", "M24 13h52v12H24z", "M76 15h24v8H76z"],
-            k: ["M100 17.5h24V20h-24z", "M44 25h16v11H44z", "M30 9h30v4H30z", "M104 20l-6 16 2 1 6-16z", "M108 20l4 16 2-1-4-16z", "M34 25h7l-3 11h-6z"],
-            h: ["M27 16h46", "M78 18h20"]},
-      knife: {d: ["M42 17L120 19Q104 30 42 29z"], k: ["M6 19h34v10H6z", "M38 14h5v20h-5z"], h: ["M46 21L110 21"]},
-      karambit: {d: ["M40 18Q76 8 104 22Q90 18 74 26Q58 30 40 28z"], k: ["M8 18h30v10H8z", "M38 14h5v18h-5z"], h: ["M46 21Q70 14 96 20"]},
-      kukri: {d: ["M42 16Q80 12 112 26Q100 34 82 26Q64 30 42 29z"], k: ["M6 19h34v10H6z", "M38 14h5v20h-5z"], h: ["M48 20Q78 17 104 25"]},
+            k: ["M100 17.5h24V20h-24z", "M44 25h16v11H44z", "M30 9h30v4H30z", "M104 20l-6 16 2 1 6-16z", "M108 20l4 16 2-1-4-16z",
+                "M118 16h6v5h-6z"],
+            p: ["M34 25h7l-3 11h-6z"],
+            l: [gunRep(function(i){ return "M" + (32 + i * 3) + " 9v4"; }, 9), "M80 17.4h16M80 20.4h16", "M46 28.4h12M46 32h12"],
+            s: [[27, 22], [72, 22]], hl: ["M27 14.6h46", "M78 16.4h20"], tt: [52, 17]},
+      bullpup: {d: ["M6 16h74v9.4H32l-6 6.4H10L6 27z", "M80 16.6h16v7.6H80z"],
+                k: ["M44 10h32v2.4H44z", "M46 12.4h3v3.6h-3zM71 12.4h3v3.6h-3z", "M96 18.4h16v2.6H96z", "M111 17.4h7v4.6h-7z",
+                    "M30 25.4h8l1 12h-8z", "M62 25.4q0 5 4.4 5V29q-2.8 0-2.8-3.6z", "M4 16h2.4v12H4z"],
+                p: ["M57 25.4h7l-3.4 12.6h-6.4z", "M80 24.2h6l-1 8h-4.6z"],
+                l: ["M10 20.6h66", "M83 18.6h10M83 21.6h10", "M31 30h7M31.4 34h7"],
+                s: [[12, 22.6], [76, 22.6]], hl: ["M10 17.4h66", "M82 17.8h12"], tt: [20, 18.6]},
+      knife: {d: ["M44 17.4L118 19.6Q108 26.4 94 28.6L44 29.6z"], k: ["M3 19.6h4v8.8H3z", "M39 14.4h5.4v19.6H39z"], p: ["M6 18.8h33v10.4H6z"],
+              l: ["M50 21.4L100 22.2", "M44 25.8L102 25", "M11 19.4v9.4M17 19.4v9.4M23 19.4v9.4M29 19.4v9.4"],
+              s: [[14, 24], [32, 24]], hl: ["M48 18.6L110 20.4"], tt: null},
+      butterfly: {d: ["M44 18L118 20Q108 26.6 92 28.4L44 29z"], k: ["M4 18.4h36v11.2H4z", "M40 16.4h4v15.2h-4z", "M2 21.4h3v5.2H2z"],
+                  p: ["M9 21.6h6v4.6H9zM19 21.6h6v4.6h-6zM29 21.6h6v4.6h-6z"],
+                  l: ["M4 24h36", "M48 21.6L104 22.4", "M44 26L100 25.4"], s: [[42, 19], [42, 29]], hl: ["M48 19.2L110 20.8"], tt: null},
+      stiletto: {d: ["M44 19.6L122 22.6L44 26.8z"], k: ["M39 15.4h5v16.6h-5z", "M3 20h5v7.8H3z"], p: ["M8 19.4h31v8.8H8z"],
+                 l: ["M44 23L118 22.7", "M13 19.8v8M19 19.8v8M25 19.8v8M31 19.8v8"], s: [[35, 24]], hl: ["M48 20.8L114 22.4"], tt: null},
+      bayonet: {d: ["M44 16.6L116 18.6Q110 25 100 27.8L44 29.8z"], k: ["M39 13.6h5.4v20.4H39z", "M3 19h4v10H3z",
+                  "M37.2 9.4a3.2 3.2 0 1 0 .1 0zM37.3 11a1.6 1.6 0 1 1-.1 0z"],
+                p: ["M7 18.6h32v10.8H7z"],
+                l: ["M48 21.6L104 22.6", "M44 26.2L104 25.2", "M10 19v10M14 19v10M18 19v10M22 19v10M26 19v10M30 19v10M34 19v10"],
+                s: [[20, 24]], hl: ["M48 18L110 19.8"], tt: null},
+      karambit: {d: ["M40 17.6Q78 6.6 108 22.6Q92 17.4 76 25.8Q60 30.6 40 28.2z"],
+                 k: ["M3 23.4a5.4 5.4 0 1 0 10.8 0a5.4 5.4 0 1 0-10.8 0zM5.8 23.4a2.6 2.6 0 1 1 5.2 0a2.6 2.6 0 1 1-5.2 0z", "M37 15.4h4.6v15.4H37z"],
+                 p: ["M12 18.6h25v9.6H12z"],
+                 l: ["M44 22.4Q72 14.4 98 21", "M16 19v9M21 19v9M26 19v9M31 19v9"], s: [[19, 23.4], [32, 23.4]], hl: ["M46 19.6Q72 11.6 100 20.4"], tt: null},
+      kukri: {d: ["M42 16Q80 12 112 26Q100 34 82 26Q64 30 42 29z"], k: ["M3 19.6h4v8.8H3z", "M38 14h5v20h-5z"], p: ["M6 19h32v10H6z"],
+              l: ["M48 20Q78 17 104 25", "M10 19.4v9.2M16 19.4v9.2M22 19.4v9.2M28 19.4v9.2"], s: [[14, 24], [30, 24]], hl: ["M48 18.4Q78 15 106 23.6"], tt: null},
       gloves: {d: ["M28 40V22q0-8 6-8l2-8q2-3 4 0l1 8 4-10q2-3 4 0l-1 10 5-8q2-3 4 0l-3 10 5-4q3-2 4 1l-7 13q0 8-4 14z",
                    "M66 40V22q0-8 6-8l2-8q2-3 4 0l1 8 4-10q2-3 4 0l-1 10 5-8q2-3 4 0l-3 10 5-4q3-2 4 1l-7 13q0 8-4 14z"],
-               k: ["M26 40h30v6H26z", "M64 40h30v6H64z"], h: ["M32 26h18", "M70 26h18"]}};
-    var PAINT = [  // забарвлення за словом у назві → [колір 1, колір 2, візерунок]
-      [/сяйво/i, ["#7B4DFF", "#2EE6A8", "grad"]], [/Світанок/i, ["#FF7AB6", "#FFD36B", "grad"]], [/Багрян|Червон|Кров|Кармін/i, ["#B3122B", "#5A0712", "grad"]],
-      [/Неон/i, ["#2BF0FF", "#FF3DCB", "stripe"]], [/Сакура|Рожев/i, ["#FFB3D1", "#F0F0F0", "dots"]], [/Банан|Жовт/i, ["#FFD83A", "#4A3A10", "stripe"]],
-      [/Смарагд|Нефрит|Гоночна зелень/i, ["#13B67A", "#08573A", "grad"]], [/Мармур/i, ["#E8E3DA", "#7A6E66", "camo"]], [/Тигр|Ягуар|Жираф|барс/i, ["#F09A2B", "#2A1A0A", "stripe"]],
-      [/Іржа|Бронза|Мідн/i, ["#B5642A", "#5B2E12", "camo"]], [/Бетон|Скотч|Дим|Сірий/i, ["#8A8E93", "#4D5156", "camo"]],
-      [/Ліс|камуфляж|Савана|Пустел|Тайга|Шавлія|Трава|Мангри|Строкатий|Дюна|Пісок/i, ["#6E7A45", "#3A3F22", "camo"]],
-      [/Павутина|Безодня|Тінь|Ніч|Сова|Кажан|Чорн/i, ["#2B2D3A", "#7A7F9A", "stripe"]], [/Синя|Сині|Іній|Лід|Сніж/i, ["#3A7BFF", "#BFE3FF", "grad"]],
-      [/Загартування|Хроматика|Гібрид|Пурпур/i, ["#3F5BFF", "#C24DFF", "grad"]], [/Золот|Магнат|Сонний/i, ["#E2BE6A", "#7A5A1A", "grad"]]];
+               k: ["M26 39.6h30v6.4H26z", "M64 39.6h30v6.4H64z"], p: ["M33 19h14v6H33z", "M71 19h14v6H71z"],
+               l: ["M30 33h22", "M68 33h22", "M35 21.8h10M73 21.8h10", "M38.6 14l-1 6M44.4 11.4l-1.2 7.6M50 13l-2 6.4M76.6 14l-1 6M82.4 11.4l-1.2 7.6M88 13l-2 6.4",
+                   "M28 30q12 3 24-1M66 30q12 3 24-1"], s: [[30, 42.8], [68, 42.8]], hl: ["M32 26h16", "M70 26h16"], tt: null}};
+    // [регулярний вираз за назвою забарвлення, стиль, [колір 1, колір 2, колір 3]]
+    var PAINT = [
+      [/сяйво/i, "fade", ["#7B4DFF", "#2EE6A8", "#0FB4FF"]], [/Світанок/i, "fade", ["#FF7AB6", "#FFD36B", "#FF9A5A"]],
+      [/Рубін/i, "gem", ["#E0103A", "#4A0010", "#FF7A96"]], [/Аметист/i, "gem", ["#8A3CFF", "#22084C", "#D9A6FF"]],
+      [/Смарагд|Нефрит/i, "gem", ["#14C77F", "#033524", "#8BFFD0"]], [/Перламутр|Діамант|сітка/i, "pearl", ["#EEF4FF", "#B9A7FF", "#8FE3FF"]],
+      [/Кобальт|Загартування|загартовка/i, "case", ["#3554D8", "#D4A33A", "#7A3DC8"]], [/Дамаськ/i, "damascus", ["#A7AFB8", "#3E444C", "#DCE1E6"]],
+      [/Карбон/i, "carbon", ["#2A2D33", "#14161A", "#5A6170"]], [/Полум|Вогн|Багрян|Кров|Кармін|Червон/i, "flame", ["#FF4D1A", "#FFC23A", "#1A0A06"]],
+      [/Неон|неон|Квант/i, "neon", ["#0E1022", "#2BF0FF", "#FF3DCB"]], [/Сакура|Рожев|квітка/i, "floral", ["#F7EEF2", "#FF8FBF", "#C2306A"]],
+      [/Золот|Магнат|Корона|Імператор|лихоманк|Банан|Жовт|Бронза/i, "metal", ["#F6D77A", "#9A6A14", "#FFF1BF"]],
+      [/Мармур/i, "marble", ["#ECE7DE", "#6E625A", "#B5A99E"]], [/Тигр|Ягуар|барс|Жираф|Хижий/i, "tiger", ["#F09A2B", "#1E1208", "#FFD08A"]],
+      [/дракон|Дракон|змія|гідра|Гідра|Ящір|луск/i, "scales", ["#1FA36B", "#0B2E22", "#C6FF6A"]],
+      [/Око|буря|бурі|Безодня|Видіння/i, "eye", ["#3B1E78", "#0B0718", "#FFB02E"]], [/Кислот|бризк|град/i, "splat", ["#B6FF2E", "#14180A", "#3AF0C8"]],
+      [/Іржа|Мідн/i, "camo", ["#B5642A", "#5B2E12", "#E0A36B"]], [/Обсидіан|Чорн|Шовк|Шахов/i, "anod", ["#3A3E48", "#0E0F13", "#7C8494"]],
+      [/Бетон|Скотч|Дим|Сір/i, "hex", ["#8A8E93", "#4D5156", "#C2C6CB"]],
+      [/Ліс|камуфляж|Камуфляж|Савана|Пустел|пустел|Тайга|Шавлія|Трава|Мангри|Строкатий|Дюна|Пісок|Полігон|Польов/i, "camo", ["#6E7A45", "#3A3F22", "#B6A879"]],
+      [/Павутина|Тінь|Ніч|Сова|Кажан|Безсон|Нічник/i, "digital", ["#2B2D3A", "#4A4F6A", "#8A90B0"]],
+      [/Синя|Сині|Синій|синій|Іній|Лід|Сніж|Ціан|хвиля|Хвиля/i, "wave", ["#2F6BFF", "#0A1F57", "#BFE3FF"]],
+      [/Хроматика|Гібрид|Пурпур|пурпур|фаза|Королівськ/i, "fade", ["#3F5BFF", "#C24DFF", "#FF5FA2"]], [/Смарагд|зелен/i, "anod", ["#17B26A", "#06402A", "#7CF0B8"]]];
+    var GUN_STYLE = {common: ["camo", "digital"], industrial: ["camo", "digital", "hex"], milspec: ["camo", "digital", "hex", "anod", "wave"],
+      restricted: ["anod", "tiger", "carbon", "digital", "fade", "wave"], classified: ["splat", "fade", "damascus", "case", "neon", "scales", "flame"],
+      covert: ["eye", "neon", "flame", "scales", "marble", "fade"], rare: ["fade", "case", "damascus", "gem", "marble"]};
     var gunN = 0;
     function gunHash(s){ var h = 2166136261, i; for (i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+    function gunRnd(seed){ var a = seed >>> 0; return function(){ a = (a + 0x6D2B79F5) >>> 0; var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
     function gunKind(model){
       if (/Рукавиці|Бинти/.test(model)) return "gloves";
-      if (/Серп/.test(model)) return "karambit";
-      if (/Кукрі|Тесак/.test(model)) return "kukri";
-      if (/Метелик|Мисливець|Тіньові леза/.test(model)) return "knife";
+      if (/Керамбіт|Ніж-кіготь/.test(model)) return "karambit";
+      if (/Кукрі|Боуї/.test(model)) return "kukri";
+      if (/метелик/.test(model)) return "butterfly";
+      if (/Багнет/.test(model)) return "bayonet";
+      if (/Стилет/.test(model)) return "stiletto";
+      if (/Мисливський|Тичкові/.test(model)) return "knife";
       return GUN_KIND[model] || "ak";
     }
+    function gunBlob(cx, cy, r, R){                  // органічна пляма (камуфляж, загартовка): 7 точок, згладжено
+      var n = 7, pts = [], i, a, q, s = "";
+      for (i = 0; i < n; i++){ a = i / n * Math.PI * 2; q = r * (0.55 + R() * 0.75); pts.push([cx + Math.cos(a) * q * 1.6, cy + Math.sin(a) * q]); }
+      for (i = 0; i < n; i++){
+        var p0 = pts[i], p1 = pts[(i + 1) % n], mx = ((p0[0] + p1[0]) / 2).toFixed(1), my = ((p0[1] + p1[1]) / 2).toFixed(1);
+        s += (i ? "Q" : "M" + ((pts[n - 1][0] + p0[0]) / 2).toFixed(1) + " " + ((pts[n - 1][1] + p0[1]) / 2).toFixed(1) + "Q") +
+          p0[0].toFixed(1) + " " + p0[1].toFixed(1) + " " + mx + " " + my;
+      }
+      return s + "z";
+    }
+    function gunPaint(st, c, id, R){                 // → {defs, fill, over}: заливка фарби й візерунок поверх (уже в межах фарби)
+      var g = function(x1, y1, x2, y2, stops){ return '<linearGradient id="' + id + 'g" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '">' +
+        stops.map(function(s, i){ return '<stop offset="' + (i / (stops.length - 1)).toFixed(2) + '" stop-color="' + s + '"/>'; }).join("") + "</linearGradient>"; };
+      var o = {defs: "", fill: "url(#" + id + "g)", over: ""}, i, x, y, w, s;
+      if (st === "fade"){ o.defs = g(0, .2, 1, .8, [c[0], c[1], c[2]]); }
+      else if (st === "anod" || st === "wave"){
+        o.defs = g(0, 0, .35, 1, [c[2], c[0], c[1]]);
+        if (st === "anod"){                          // двоколірне анодування: низ темніший, метал шліфований
+          o.over += '<rect y="23.4" width="128" height="25" fill="' + c[1] + '" opacity=".45"/>';
+          for (i = 0; i < 14; i++){ y = 9 + i * 2.6 + R(); o.over += '<path d="M0 ' + y.toFixed(1) + 'h128" stroke="#fff" stroke-width=".25" opacity="' + (.05 + R() * .08).toFixed(2) + '"/>'; }
+        }
+        if (st === "wave") for (i = 0; i < 4; i++){ y = 14 + i * 7 + R() * 3;
+          o.over += '<path d="M0 ' + y.toFixed(1) + gunRep(function(k){ return "q8 " + (k % 2 ? 5 : -5) + " 16 0"; }, 8) + '" fill="none" stroke="' + c[2] +
+            '" stroke-width="' + (1 + R() * 1.6).toFixed(1) + '" opacity=".55"/>'; }
+      }
+      else if (st === "metal"){
+        o.defs = g(0, 0, 1, 1, [c[2], c[0], c[1], c[0], c[2]]);
+        for (i = 0; i < 7; i++){ x = 10 + i * 17 + R() * 6; y = 16 + R() * 14;     // гравіювання: завитки
+          o.over += '<path d="M' + x.toFixed(1) + " " + y.toFixed(1) + "q4 -5 8 0t8 0q-4 4 -8 0" + '" fill="none" stroke="' + c[1] + '" stroke-width=".55" opacity=".8"/>'; }
+      }
+      else if (st === "camo" || st === "case"){
+        o.fill = st === "case" ? "#8C939B" : c[0]; o.defs = "";
+        for (i = 0; i < (st === "case" ? 16 : 22); i++){
+          o.over += '<path d="' + gunBlob(R() * 128, 8 + R() * 38, 2.5 + R() * (st === "case" ? 6 : 4.5), R) + '" fill="' +
+            (st === "case" ? c[i % 3] : i % 4 === 3 ? "rgba(0,0,0,.45)" : c[1 + i % 2]) + '" opacity="' + (st === "case" ? (.45 + R() * .4).toFixed(2) : 1) + '"/>'; }
+      }
+      else if (st === "digital"){
+        o.fill = c[0];
+        for (i = 0; i < 150; i++){ x = Math.floor(R() * 64) * 2; y = 8 + Math.floor(R() * 19) * 2; w = 2 + Math.floor(R() * 3) * 2;
+          o.over += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="2" fill="' + c[1 + i % 2] + '"/>'; }
+      }
+      else if (st === "hex"){
+        o.fill = c[1];
+        o.defs = '<pattern id="' + id + 'p" width="6" height="10.4" patternUnits="userSpaceOnUse"><path d="M3 0l3 1.7v3.5L3 6.9 0 5.2V1.7zM0 6.9v3.5M6 6.9v3.5" fill="' + c[0] +
+          '" stroke="' + c[1] + '" stroke-width=".6"/></pattern>';
+        o.over = '<rect width="128" height="48" fill="url(#' + id + 'p)"/>';
+        for (i = 0; i < 6; i++) o.over += '<path d="' + gunBlob(R() * 128, 10 + R() * 30, 3 + R() * 3, R) + '" fill="' + c[2] + '" opacity=".35"/>';
+      }
+      else if (st === "tiger"){
+        o.defs = g(0, 0, 0, 1, [c[2], c[0]]);
+        for (i = 0; i < 16; i++){ x = i * 8 + R() * 4; w = 1 + R() * 2.4;
+          o.over += '<path d="M' + x.toFixed(1) + " 6q" + (3 - R() * 6).toFixed(1) + " 10 " + (R() * 4).toFixed(1) + " 20t" + (2 - R() * 4).toFixed(1) +
+            ' 20" fill="none" stroke="' + c[1] + '" stroke-width="' + w.toFixed(1) + '" stroke-linecap="round"/>'; }
+      }
+      else if (st === "damascus"){
+        o.fill = c[0];
+        for (i = 0; i < 18; i++){ y = 8 + i * 2.2;
+          o.over += '<path d="M0 ' + y.toFixed(1) + gunRep(function(k){ return "q4 " + ((k % 2 ? 1 : -1) * (1 + R() * 2)).toFixed(1) + " 8 0"; }, 16) +
+            '" fill="none" stroke="' + (i % 2 ? c[1] : c[2]) + '" stroke-width=".9" opacity=".85"/>'; }
+      }
+      else if (st === "marble" || st === "pearl" || st === "gem"){
+        o.defs = st === "gem" ? '<radialGradient id="' + id + 'g" cx=".55" cy=".45" r=".8"><stop offset="0" stop-color="' + c[2] + '"/><stop offset=".35" stop-color="' +
+          c[0] + '"/><stop offset="1" stop-color="' + c[1] + '"/></radialGradient>' : g(0, 0, 1, 1, st === "pearl" ? [c[0], c[1], c[2], c[0], c[1]] : [c[0], c[2], c[0]]);
+        for (i = 0; i < 6; i++){ y = 10 + R() * 30;
+          o.over += '<path d="M' + (R() * 30 - 10).toFixed(1) + " " + y.toFixed(1) + "c20 " + (R() * 20 - 10).toFixed(1) + " 30 " + (R() * 20 - 10).toFixed(1) +
+            " 60 " + (R() * 10 - 5).toFixed(1) + "s40 " + (R() * 16 - 8).toFixed(1) + ' 70 0" fill="none" stroke="' + (st === "marble" ? c[1] : c[i % 2 ? 2 : 1]) +
+            '" stroke-width="' + (st === "marble" ? .6 + R() : 1.5 + R() * 2.5).toFixed(1) + '" opacity="' + (st === "marble" ? .7 : .35) + '"/>'; }
+        if (st === "gem") for (i = 0; i < 6; i++) o.over += '<circle cx="' + (40 + R() * 70).toFixed(1) + '" cy="' + (17 + R() * 10).toFixed(1) + '" r=".55" fill="#fff" opacity=".9"/>';
+      }
+      else if (st === "carbon"){
+        o.fill = c[1];
+        o.defs = '<pattern id="' + id + 'p" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="2" height="2" fill="' + c[0] + '"/><rect x="2" y="2" width="2" height="2" fill="' +
+          c[0] + '"/><rect x="2" width="2" height="2" fill="' + c[2] + '" opacity=".35"/></pattern>';
+        o.over = '<rect width="128" height="48" fill="url(#' + id + 'p)"/>';
+      }
+      else if (st === "neon"){
+        o.fill = c[0];
+        for (i = 0; i < 5; i++){ s = "M" + (R() * 20).toFixed(1) + " " + (12 + R() * 26).toFixed(1);
+          for (x = 0; x < 6; x++) s += "l" + (14 + R() * 10).toFixed(1) + " " + (R() * 12 - 6).toFixed(1);
+          o.over += '<path d="' + s + '" fill="none" stroke="' + c[1 + i % 2] + '" stroke-width="3" opacity=".25"/><path d="' + s + '" fill="none" stroke="' +
+            c[1 + i % 2] + '" stroke-width=".9"/>'; }
+      }
+      else if (st === "flame"){                     // язики полум'я від приклада до ствола: темна основа, жовте ядро
+        o.defs = g(0, 0, 1, 0, [c[2], c[2], c[0]]);
+        for (i = 0; i < 11; i++){ x = -6 + R() * 70; y = 14 + R() * 24; w = 26 + R() * 34;
+          var t = function(k){ var L = w * k; return "M" + x.toFixed(1) + " " + (y - 3 * k).toFixed(1) + "C" + (x + L * .4).toFixed(1) + " " + (y - 7 * k).toFixed(1) + " " +
+            (x + L * .65).toFixed(1) + " " + (y - 1 * k).toFixed(1) + " " + (x + L).toFixed(1) + " " + (y - 5 * k).toFixed(1) + "C" + (x + L * .7).toFixed(1) + " " +
+            (y + 1.5 * k).toFixed(1) + " " + (x + L * .45).toFixed(1) + " " + (y + 3.5 * k).toFixed(1) + " " + x.toFixed(1) + " " + (y + 3 * k).toFixed(1) + "z"; };
+          o.over += '<path d="' + t(1) + '" fill="' + c[0] + '" stroke="' + c[2] + '" stroke-width=".5"/><path d="' + t(.55) + '" fill="' + c[1] + '"/>'; }
+      }
+      else if (st === "floral"){
+        o.fill = c[0];
+        for (i = 0; i < 14; i++){ x = R() * 128; y = 10 + R() * 32; w = 1.4 + R() * 1.8;
+          o.over += gunRep(function(k){ var a = k * 72 + i * 13; return '<ellipse cx="' + x.toFixed(1) + '" cy="' + (y - w).toFixed(1) + '" rx="' + (w * .7).toFixed(1) +
+            '" ry="' + w.toFixed(1) + '" fill="' + c[1] + '" transform="rotate(' + a + " " + x.toFixed(1) + " " + y.toFixed(1) + ')"/>'; }, 5) +
+            '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (w * .45).toFixed(1) + '" fill="' + c[2] + '"/>'; }
+      }
+      else if (st === "scales"){
+        o.defs = g(0, 0, 1, 1, [c[0], c[1]]);
+        for (y = 8; y < 46; y += 3.2) for (x = (y * 1.6) % 5; x < 128; x += 5)
+          o.over += '<path d="M' + x.toFixed(1) + " " + y.toFixed(1) + 'q2.5 3.4 5 0" fill="none" stroke="' + (R() < .12 ? c[2] : "rgba(0,0,0,.45)") + '" stroke-width=".6"/>';
+        o.over += '<path d="M60 30q8-12 22-8 10 3 18-4" fill="none" stroke="' + c[2] + '" stroke-width="1.6" opacity=".8"/>';
+      }
+      else if (st === "eye"){
+        o.defs = g(0, 0, 1, 1, [c[0], c[1]]);
+        for (i = 0; i < 7; i++){ s = "M" + (55 + R() * 10).toFixed(1) + " 20"; for (x = 0; x < 4; x++) s += "l" + (R() * 16 - 8).toFixed(1) + " " + (R() * 10 - 5).toFixed(1);
+          o.over += '<path d="' + s + '" fill="none" stroke="' + c[2] + '" stroke-width=".7" opacity=".6"/>'; }
+        o.over += '<ellipse cx="62" cy="20" rx="9" ry="4.6" fill="#120A04" stroke="' + c[2] + '" stroke-width="1"/><circle cx="62" cy="20" r="3.4" fill="' + c[2] +
+          '"/><ellipse cx="62" cy="20" rx=".9" ry="3" fill="#120A04"/><circle cx="60.8" cy="18.8" r=".7" fill="#fff"/>';
+      }
+      else if (st === "splat"){
+        o.fill = c[1];
+        for (i = 0; i < 18; i++){ x = R() * 128; y = 8 + R() * 36;
+          o.over += '<path d="' + gunBlob(x, y, 1 + R() * 3.5, R) + '" fill="' + c[i % 3 ? 0 : 2] + '"/>';
+          if (i % 3 === 0) o.over += '<path d="M' + x.toFixed(1) + " " + y.toFixed(1) + "l" + (R() * 10 - 5).toFixed(1) + " " + (4 + R() * 6).toFixed(1) + '" stroke="' + c[0] + '" stroke-width=".9"/>'; }
+      }
+      else o.defs = g(0, 0, 1, 1, [c[0], c[1]]);
+      return o;
+    }
     function gunArt(it){
-      var p = String(it.name || "").split(" | "), model = p[0].replace(/^[★⏱\s]+|TimeTrak\s*/g, "").trim(), paint = p[1] || "", kind = gunKind(model), g = GUN[kind];
-      var h = gunHash(it.name || ""), id = "gp" + (++gunN), pal = null, i;
-      for (i = 0; i < PAINT.length && !pal; i++) if (PAINT[i][0].test(paint)) pal = PAINT[i][1];
-      if (!pal){                                     // своє забарвлення: два відтінки з назви; рідкісніше — яскравіше
-        var hue = h % 360, sat = {common: 12, industrial: 25, milspec: 45, restricted: 60, classified: 70, covert: 78, rare: 70}[it.rarity] || 45;
-        pal = ["hsl(" + hue + "," + sat + "%,52%)", "hsl(" + ((hue + 40 + (h >> 9) % 140) % 360) + "," + sat + "%,28%)", ["grad", "stripe", "camo", "dots"][(h >> 4) % 4]];
+      var p = String(it.name || "").split(" | "), model = p[0].replace(/^[★⏱\s]+|TimeTrak\s*/g, "").trim(), paint = p[1] || "", kind = gunKind(model), G = GUN[kind];
+      var h = gunHash(it.name || ""), R = gunRnd(h), id = "gp" + (++gunN), st = "", c = null, i;
+      for (i = 0; i < PAINT.length && !c; i++) if (PAINT[i][0].test(paint)){ st = PAINT[i][1]; c = PAINT[i][2]; }
+      if (!c){                                       // своє забарвлення: стиль — за рідкістю, кольори — з назви; рідкісніше — яскравіше
+        var list = GUN_STYLE[it.rarity] || GUN_STYLE.milspec, hue = h % 360, sat = {common: 14, industrial: 24, milspec: 42, restricted: 58,
+          classified: 70, covert: 80, rare: 70}[it.rarity] || 42;
+        st = list[(h >> 5) % list.length];
+        c = ["hsl(" + hue + "," + sat + "%,50%)", "hsl(" + ((hue + 25 + (h >> 9) % 60) % 360) + "," + sat + "%,22%)", "hsl(" + ((hue + 160 + (h >> 13) % 60) % 360) + "," +
+          Math.min(95, sat + 15) + "%,66%)"];
+        if (st === "flame") c = ["hsl(" + hue + ",90%,55%)", "hsl(" + ((hue + 40) % 360) + ",95%,62%)", "#14080A"];
       }
-      var c1 = pal[0], c2 = pal[1], pat = pal[2], fill;
-      var defs = '<linearGradient id="' + id + 'g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '"/></linearGradient>';
-      defs += '<linearGradient id="' + id + 'v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/>' +
-        '<stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>';
-      if (pat === "stripe") defs += '<pattern id="' + id + 'p" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(' + (25 + h % 40) + ')">' +
-        '<rect width="9" height="9" fill="' + c1 + '"/><rect width="3.2" height="9" fill="' + c2 + '"/></pattern>';
-      else if (pat === "dots") defs += '<pattern id="' + id + 'p" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="' + c1 +
-        '"/><circle cx="3.5" cy="3.5" r="1.6" fill="' + c2 + '"/></pattern>';
-      else if (pat === "camo"){
-        var blobs = "", k, r = h;
-        for (k = 0; k < 9; k++){ r = Math.imul(r ^ (r >>> 15), 2246822507) >>> 0;
-          blobs += '<ellipse cx="' + (r % 28) + '" cy="' + ((r >> 8) % 20) + '" rx="' + (3 + (r >> 16) % 5) + '" ry="' + (2 + (r >> 20) % 3) + '" fill="' + (k % 3 ? c2 : "rgba(0,0,0,.25)") + '"/>'; }
-        defs += '<pattern id="' + id + 'p" width="28" height="20" patternUnits="userSpaceOnUse"><rect width="28" height="20" fill="' + c1 + '"/>' + blobs + "</pattern>";
+      var P = gunPaint(st, c, id, R), paintD = G.d.join(" "), wear = {FN: 0, MW: 3, FT: 8, WW: 15, BS: 26}[it.wear] || 0, out;
+      var defs = P.defs + '<clipPath id="' + id + 'c"><path d="' + paintD + '"/></clipPath>' +
+        '<linearGradient id="' + id + 'v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".38" stop-color="#fff" stop-opacity=".04"/>' +
+        '<stop offset=".62" stop-color="#000" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient>' +
+        '<linearGradient id="' + id + 'm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A4F58"/><stop offset=".5" stop-color="#25282E"/><stop offset="1" stop-color="#15171B"/></linearGradient>';
+      out = '<svg class="gun" viewBox="0 0 128 48" aria-hidden="true"><defs>' + defs + "</defs>";
+      out += '<g fill="url(#' + id + 'm)" stroke="#07080A" stroke-width=".7" stroke-linejoin="round" fill-rule="evenodd">' + G.k.map(function(d){ return '<path d="' + d + '"/>'; }).join("") + "</g>";
+      if (G.p.length) out += '<g fill="#1A1B20" stroke="#07080A" stroke-width=".7" stroke-linejoin="round" fill-rule="evenodd">' + G.p.map(function(d){ return '<path d="' + d + '"/>'; }).join("") + "</g>";
+      out += '<g clip-path="url(#' + id + 'c)"><rect width="128" height="48" fill="' + P.fill + '"/>' + P.over;
+      if (wear){                                     // зношеність: відколи фарби (видно метал) і подряпини — лише на фарбі
+        var chips = "", scr = "";
+        for (i = 0; i < wear; i++){
+          chips += '<path d="' + gunBlob(4 + R() * 120, 10 + R() * 34, .35 + R() * (it.wear === "BS" ? 1.6 : 1), R) + '"/>';
+          if (i % 2 === 0){ var sx = 20 + R() * 90, sy = 13 + R() * 22; scr += '<path d="M' + sx.toFixed(1) + " " + sy.toFixed(1) + "l" + (2 + R() * 6).toFixed(1) + " " + (R() * 2 - 1).toFixed(1) + '"/>'; }
+        }
+        out += '<g fill="#A3A9B1" stroke="#5E646C" stroke-width=".25">' + chips + '</g><g stroke="rgba(235,238,242,.55)" stroke-width=".4" stroke-linecap="round">' + scr + "</g>";
       }
-      fill = pat === "grad" ? "url(#" + id + "g)" : "url(#" + id + "p)";
-      var wear = {FN: 0, MW: .12, FT: .25, WW: .38, BS: .55}[it.wear] || 0, rcol = rc(it.rarity);
-      var paintD = g.d.join(" "), out = '<svg class="gun" viewBox="0 0 128 48" aria-hidden="true"><defs>' + defs + "</defs>";
-      out += '<g fill="#23262D" stroke="#0B0C10" stroke-width=".8" stroke-linejoin="round">' + g.k.map(function(d){ return '<path d="' + d + '"/>'; }).join("") + "</g>";
-      out += '<path d="' + paintD + '" fill="' + fill + '" stroke="#0B0C10" stroke-width=".9" stroke-linejoin="round"/>';
-      out += '<path d="' + paintD + '" fill="url(#' + id + 'v)"/>';                       // об'єм: світліше вгорі
-      out += '<g fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1" stroke-linecap="round">' + g.h.map(function(d){ return '<path d="' + d + '"/>'; }).join("") + "</g>";
-      if (wear) out += '<g stroke="rgba(230,230,230,' + wear + ')" stroke-width=".7" stroke-linecap="round">' + [0, 1, 2, 3, 4].map(function(k){
-        var x = 30 + ((h >> (k * 3)) % 60), y = 15 + ((h >> (k * 4)) % 10);
-        return '<path d="M' + x + " " + y + "l" + (3 + k) + " " + (k % 2 ? 1.5 : -1.2) + '"/>'; }).join("") + "</g>";
+      out += '<rect width="128" height="48" fill="url(#' + id + 'v)"/></g>';
+      out += '<path d="' + paintD + '" fill="none" stroke="#07080A" stroke-width=".85" stroke-linejoin="round"/>';
+      out += '<g fill="none" stroke="rgba(0,0,0,.55)" stroke-width=".55" stroke-linecap="round">' + G.l.map(function(d){ return '<path d="' + d + '"/>'; }).join("") + "</g>";
+      out += '<g fill="none" stroke="rgba(255,255,255,.42)" stroke-width=".8" stroke-linecap="round">' + G.hl.map(function(d){ return '<path d="' + d + '"/>'; }).join("") + "</g>";
+      out += G.s.map(function(s){ return '<circle cx="' + s[0] + '" cy="' + s[1] + '" r=".9" fill="#6B7079" stroke="#07080A" stroke-width=".35"/>'; }).join("");
+      if (it.tt && G.tt) out += '<rect x="' + G.tt[0] + '" y="' + G.tt[1] + '" width="9" height="3.4" rx=".6" fill="#0B0C0F" stroke="#3A3F48" stroke-width=".35"/>' +
+        '<path d="M' + (G.tt[0] + 1.2) + " " + (G.tt[1] + 1.7) + 'h6.6" stroke="#FF9F1C" stroke-width="1.1" stroke-dasharray="1 .5"/>';
       if (it.rarity === "covert" || it.rarity === "rare" || it.rarity === "classified")
-        out += '<path d="' + paintD + '" fill="none" stroke="' + rcol + '" stroke-width=".6" opacity=".8"/>';
+        out += '<path d="' + paintD + '" fill="none" stroke="' + rc(it.rarity) + '" stroke-width=".55" opacity=".75"/>';
       return out + "</svg>";
     }
     /*GSKIN-END*/
@@ -3683,7 +4541,7 @@ body.tts .mt-demo { margin: 12px 16px 0; }
         if (window.TTShell && window.TTShell.setSeason && typeof res.season === "string") window.TTShell.setSeason(res.season);   // зимове чи звичайне оформлення
         var R = res.rules || {};
         L3R = R.fields && R.items ? R : L3R;
-        L3ITEMS = L3R.items.map(function (w, i) { return { i: i, field: w[0], value: w[1], how: w[2], n: w[3], hint: w[4], game: w[5], key: w[6], name: w[7] }; });
+        L3ITEMS = L3R.items.map(function (w, i) { return { i: w[8] != null ? w[8] : i, field: w[0], value: w[1], how: w[2], n: w[3], hint: w[4], game: w[5], key: w[6], name: w[7], g: w[9] || 0 }; });   // g — ціна в 💎 (з 10.12)
         if (Array.isArray(R.frames) && R.frames.length) FRAMES = R.frames.map(function (f, i) {
           return { i: i, key: String(f[0]), name: String(f[1]), color: hex(f[2], NO_FRAME.color), level: Number(f[3]) || 0, hint: String(f[4] || ""), outline: hex(f[5], ""), ach: !!f[6] };
         });
@@ -3754,7 +4612,10 @@ body.tts .mt-demo { margin: 12px 16px 0; }
     // ---------- персонаж і рамка ----------
     function l3look(v) {   // образ із сервера (рядок номерів) або об'єкт → лише значення з каталогу; сирий текст у малюнок не йде
       var o = {};
-      if (typeof v === "string") L3R.fields.forEach(function (f, i) { var val = f[1][parseInt(v.charAt(i), 36)]; if (val) o[f[0]] = val; });
+      if (typeof v === "string") {   // старий файл персонажа в кеші телефона — розбираємо по символу, як раніше
+        var ix = TTChar.codeIdx ? TTChar.codeIdx(v) : v.split("").map(function (c) { return parseInt(c, 36); });
+        L3R.fields.forEach(function (f, i) { var val = f[1][ix[i]]; if (val) o[f[0]] = val; });
+      }
       else if (v && typeof v === "object") L3R.fields.forEach(function (f) { if (f[1].indexOf(v[f[0]]) >= 0) o[f[0]] = v[f[0]]; });
       o = merge(TTChar.DEFAULT, o);
       if (o.sex !== "m" && o.sex !== "f") o.sex = o.eyes === "f" ? "f" : "m";
@@ -3783,7 +4644,11 @@ body.tts .mt-demo { margin: 12px 16px 0; }
         '<div class="ttp-ava-in" style="font-size:' + Math.round(size * .36) + 'px">' + esc(letter) + '</div></div>';
     }
     function l3Item(field, value) { for (var i = 0; i < L3ITEMS.length; i++) if (L3ITEMS[i].field === field && L3ITEMS[i].value === value) return L3ITEMS[i]; return null; }
-    function l3Open(it) { return !it || !!(Math.floor((D.me.open || 0) / Math.pow(2, it.i)) % 2); }   // маска довша за 32 біти — без «>>»
+    function l3Open(it) {   // openx — повна маска рядком; число open — запас (точне до 2**53)
+      if (!it) return true;
+      if (TTChar && TTChar.bit) return TTChar.bit(typeof D.me.openx === "string" ? D.me.openx : D.me.open, it.i);
+      return !!(Math.floor((D.me.open || 0) / Math.pow(2, it.i)) % 2);
+    }   // маска довша за 32 біти — без «>>»
     function l3Same(a, b) { return L3R.fields.every(function (f) { return a[f[0]] === b[f[0]]; }); }
     function xpBar(m) {
       var pct = Math.max(0, Math.min(100, Math.round(m.xp * 100 / Math.max(1, m.need))));
@@ -3856,7 +4721,8 @@ body.tts .mt-demo { margin: 12px 16px 0; }
           '<button class="ttp-btn ttp-edit" type="button" data-ttp-bio="edit">' + (m.bio ? "✏️ Змінити" : "✏️ Написати") + '</button>';
       }
       h += '<button class="ttp-use ttp-ht" type="button" data-ttp-ht="1" role="switch" aria-checked="' + on + '"' + (state.busy ? " disabled" : "") + '><span>🕶 Анонімність</span><span class="ttp-sw' + (on ? " ttp-on" : "") + '"></span></button>' +
-        '<div class="ttp-note">До ' + BIO_MAX + ' символів, без посилань і @згадок. ' + (on ? "Анонімність увімкнена: тебе немає в топах, а інші бачать лише ім’я й персонажа — без статистики, досягнень і шлюбу." : "Інші гравці бачать твій профіль без грошей і складу. Анонімність сховає тебе з топів і прибере з публічного профілю статистику, досягнення й шлюб.") + '</div></div>';
+        '<button class="ttp-use ttp-ht" type="button" data-ttp-cp="1" role="switch" aria-checked="' + !!m.cp + '"' + (state.busy ? " disabled" : "") + '><span>🧍 Персонаж замість фото в /profile</span><span class="ttp-sw' + (m.cp ? " ttp-on" : "") + '"></span></button>' +
+        '<div class="ttp-note">До ' + BIO_MAX + ' символів, без посилань і @згадок. ' + (m.cp ? "На картці /profile у всіх ботах — твій персонаж, а не фото. " : "") + (on ? "Анонімність увімкнена: тебе немає в топах, а інші бачать лише ім’я й персонажа — без статистики, досягнень і шлюбу." : "Інші гравці бачать твій профіль без грошей і складу. Анонімність сховає тебе з топів і прибере з публічного профілю статистику, досягнення й шлюб.") + '</div></div>';
       return h;
     }
     // Досьє гри: блоки сторінки (opts.dossier) + блоки сервера (dossier); лише рядки й числа, усе через esc()
@@ -3986,6 +4852,7 @@ body.tts .mt-demo { margin: 12px 16px 0; }
         if (!answered(res)) return;
         if (typeof res.bio === "string") D.me.bio = res.bio;
         if (res.ht === 0 || res.ht === 1) D.me.ht = res.ht;
+        if (res.cp === 0 || res.cp === 1) D.me.cp = res.cp;
         if (res.ok) { if (closing) state.editBio = false; haptic("success"); }
         render(); toast(res.text || res.error || (res.ok ? "Збережено" : "Не вийшло"));
         changed();
@@ -4005,7 +4872,7 @@ body.tts .mt-demo { margin: 12px 16px 0; }
       if (draft[field] === value && l3Open(it)) return ["Обрано", "var(--ttp-gold2)"];
       if (!it) return [L3ITEMS.some(function (x) { return x.field === field; }) ? "Безкоштовно" : "", "var(--ttp-muted)"];
       if (l3Open(it)) return ["Є", "var(--ttp-soft)"];
-      if (it.how === "price") return [num(it.n) + " 💵", "var(--ttp-gold2)"];
+      if (it.how === "price") return [num(it.n) + " 💵" + (it.g ? " · " + num(it.g) + " 💎" : ""), "var(--ttp-gold2)"];
       if (it.how === "level") return ["🔒 Рівень " + it.n, "var(--ttp-muted)"];
       return ["🔒 " + (it.game === "spy" ? "Шпигун" : "Мафія"), "var(--ttp-muted)"];
     }
@@ -4031,11 +4898,14 @@ body.tts .mt-demo { margin: 12px 16px 0; }
       // що в чернетці ще закрите: спершу з відкритої категорії
       var locked = ["hat", "acc", "outfit", "bg"].map(function (f) { return l3Item(f, draft[f]); }).filter(function (it) { return it && !l3Open(it); });
       locked.sort(function (a, b) { return (b.field === cat) - (a.field === cat); });
-      var diff = !l3Same(draft, LOOK), lk = locked[0], btn, ok = false, action = "", cap;
+      var diff = !l3Same(draft, LOOK), lk = locked[0], btn, ok = false, action = "", cap, gemBtn = "";
       if (lk && lk.how === "price") {
-        var enough = D.me.money >= lk.n;
+        var enough = D.me.money >= lk.n, gems = D.me.gems || 0;
         btn = enough ? "Купити «" + lk.name + "» за " + num(lk.n) + " 💵" : "На «" + lk.name + "» не вистачає 💵 (" + num(lk.n) + ")";
-        ok = enough; action = "buy"; cap = "«" + lk.name + "» коштує " + num(lk.n) + " 💵 · у тебе " + num(D.me.money) + " 💵";
+        ok = enough; action = "buy"; cap = "«" + lk.name + "» коштує " + num(lk.n) + " 💵" + (lk.g ? " або " + num(lk.g) + " 💎" : "") +
+          " · у тебе " + num(D.me.money) + " 💵" + (lk.g ? " · " + num(gems) + " 💎" : "");
+        if (lk.g) gemBtn = '<button class="ttp-btn" data-ttp-apply="buy" data-ttp-pay="gems" data-ttp-key="' + esc(lk.key) + '"' +
+          (gems >= lk.g && !state.busy ? "" : " disabled") + '>' + (gems >= lk.g ? "Купити за " + num(lk.g) + " 💎" : "Не вистачає 💎 (" + num(lk.g) + ")") + '</button>';
       } else if (lk) { btn = "Закрито: " + lk.hint; cap = "«" + lk.name + "» відкриває " + lk.hint; }
       else if (diff) { btn = "Зберегти"; ok = true; action = "save"; cap = "Є незбережені зміни"; }
       else { btn = "Образ збережено"; cap = "Один на всі ігри Time Town"; }
@@ -4047,8 +4917,8 @@ body.tts .mt-demo { margin: 12px 16px 0; }
       h += '<div class="ttp-chips ttp-slots" role="tablist">' + order.map(function (f) {
         return '<button class="ttp-chip' + (cat === f ? " ttp-on" : "") + '" role="tab" aria-selected="' + (cat === f) + '" data-ttp-cat="' + f + '">' + esc(TTChar.CATALOG[f].label) + '</button>';
       }).join("") + '</div><div class="ttp-section">' + section(cat) +
-        '<div class="ttp-note">Стать, обличчя, тіло, шкіра, очі, зачіска, борода й вираз — безкоштовні. Капелюхи, аксесуари, одяг і тло купуються за спільні 💵 або відкриваються рівнем і досягненнями з Мафії та Шпигуна.</div></div>';
-      h += '<div class="ttp-bottom"><button class="ttp-btn ttp-primary" data-ttp-apply="' + action + '" data-ttp-key="' + (lk ? esc(lk.key) : "") + '"' + (ok && !state.busy ? "" : " disabled") + '>' + esc(btn) + '</button>' +
+        '<div class="ttp-note">Стать, обличчя, тіло, шкіра, очі, зачіска, борода й вираз — безкоштовні. Капелюхи, аксесуари, одяг і тло купуються за спільні 💵 або 💎 самоцвіти, або відкриваються рівнем і досягненнями в іграх Time Town.</div></div>';
+      h += '<div class="ttp-bottom"><button class="ttp-btn ttp-primary" data-ttp-apply="' + action + '" data-ttp-key="' + (lk ? esc(lk.key) : "") + '"' + (ok && !state.busy ? "" : " disabled") + '>' + esc(btn) + '</button>' + gemBtn +
         (diff ? '<button class="ttp-reset" data-ttp-reset="1">Скинути зміни</button>' : "") + '</div>';
       return h;
     }
@@ -4057,13 +4927,15 @@ body.tts .mt-demo { margin: 12px 16px 0; }
       var action = el.getAttribute("data-ttp-apply"), draft = state.l3 || LOOK;
       if (action !== "buy" && action !== "save") return;
       state.busy = true; el.disabled = true;
-      post(LOOK3, action === "buy" ? { action: "buy", key: el.getAttribute("data-ttp-key") } : { action: "save", look: draft }).then(function (res) {
+      var pay = el.getAttribute("data-ttp-pay") === "gems" ? "gems" : "money";
+      post(LOOK3, action === "buy" ? { action: "buy", key: el.getAttribute("data-ttp-key"), pay: pay } : { action: "save", look: draft }).then(function (res) {
         if (!alive) return;
         state.busy = false;
         if (!answered(res)) return;
         if (typeof res.look === "string") { D.me.look = res.look; LOOK = l3look(res.look); }
-        if (typeof res.open === "number") D.me.open = res.open;
+        if (typeof res.open === "number") { D.me.open = res.open; D.me.openx = res.openx; }
         if (typeof res.money === "number") D.me.money = res.money;
+        if (typeof res.gems === "number") D.me.gems = res.gems;
         if (res.ok) {
           if (action === "save") { state.l3 = null; syncPortrait(); }
           haptic("success");
@@ -4267,8 +5139,8 @@ body.tts .mt-demo { margin: 12px 16px 0; }
         }).join("") + '</div><div class="ttp-note">Ігрова валюта діє у своїй грі (💰 Time Coins — ще й на весілля): на 💵 і 💎 вона не міняється.</div>';
       }
       h += '<div class="ttp-card ttp-support"><div class="ttp-label">Підтримка міста</div><div class="ttp-cap">' +
-        (D.me.patron ? "💎 Дякуємо, ти — Меценат Time Town! Значок видно у твоєму профілі." : "Time Town росте завдяки гравцям. Підтримай місто зірками Telegram — і отримай значок «Меценат» у профілі.") + '</div>' +
-        (donate ? '<button class="ttp-btn ttp-primary" data-ttp-donate="1">💎 Підтримати Time Town</button>' : '<div class="ttp-note">Підтримати можна в боті Мафії: /donate.</div>') + '</div>';
+        (D.me.patron ? "💎 Дякуємо, ти — Меценат Time Town! Значок видно у твоєму профілі." : "💎 Самоцвіти купуються за зірки Telegram. За них у гардеробі — одяг, капелюхи, аксесуари й тло персонажа, а ще значок «Меценат» у профілі.") + '</div>' +
+        (donate ? '<button class="ttp-btn ttp-primary" data-ttp-donate="1">💎 Купити самоцвіти</button>' : '<div class="ttp-note">Підтримати можна в боті Мафії: /donate.</div>') + '</div>';
       return h + '</div>';
     }
     // «Для весілля»: ті самі речі й ціни, що в салоні Inquisitor (купівля на сервері — town.buy_wedding_item)
@@ -4343,6 +5215,7 @@ body.tts .mt-demo { margin: 12px 16px 0; }
       if (a("bio") === "cancel") { state.editBio = false; haptic(); return render(); }
       if (a("bio") === "save") return bioSave();
       if (a("ht")) { haptic(); return aboutPost({ ht: D.me.ht ? 0 : 1 }, false); }
+      if (a("cp")) { haptic(); return aboutPost({ cp: D.me.cp ? 0 : 1 }, false); }
       if (a("tab")) { haptic(); return setTab(a("tab")); }
       if (a("go") === "stash") { haptic(); state.ssub = "inv"; return setTab("stash"); }
       if (a("ssub")) { state.ssub = a("ssub"); haptic(); return render(true); }
@@ -4473,6 +5346,20 @@ body.tts .mt-demo { margin: 12px 16px 0; }
     el.addEventListener("click", function () { open(options); });
     return el;
   }
+
+  // ❄️ оформлення вікна одразу при відкритті, хоч би яка вкладка перша (панель, стіл, гра): раніше тему
+  // приносив лише профіль, і вікна, що відкриваються не на профілі, лишались звичайними. Бот без маршруту — 404, мовчки.
+  function syncSeason() {
+    var sh = window.TTShell;
+    if (!sh || typeof sh.setSeason !== "function") return;
+    var act = window.TT_ACTIVITY && typeof window.TT_ACTIVITY.post === "function" ? window.TT_ACTIVITY.post : null;
+    var o = typeof defaults.post === "function" ? defaults : act ? merge(defaults, { post: act }) : defaults;
+    if (typeof o.post !== "function" && !initData(o)) return;   // не з Telegram і не з Discord — нема кого питати
+    poster(o)("/api/town/season", {}).then(function (res) {
+      if (res && res.ok && typeof res.season === "string") sh.setSeason(res.season);
+    });
+  }
+  if (typeof setTimeout === "function") setTimeout(syncSeason, 0);   // після сторінки: вона могла викликати TTProfile.setup({post|base})
 
   window.TTProfile = {
     version: 4,
@@ -4900,13 +5787,13 @@ body.tts .mt-demo { margin: 12px 16px 0; }
   // Персонаж v3 (стиль емодзі, модуль TTChar вище). Порядок полів і платні частини — з ядра Time Town (R.look3).
   var HAS3 = typeof TTChar !== "undefined";
   var L3R = R.look3 || { fields: [], items: [] };
-  var L3ITEMS = L3R.items.map(function (w, i) { return { i: i, field: w[0], value: w[1], how: w[2], n: w[3], hint: w[4], game: w[5], key: w[6], name: w[7] }; });
+  var L3ITEMS = L3R.items.map(function (w, i) { return { i: w[8] != null ? w[8] : i, field: w[0], value: w[1], how: w[2], n: w[3], hint: w[4], game: w[5], key: w[6], name: w[7] }; });
   var L3_ORDER = ["face", "body", "skin", "eyes", "hair", "beard", "hat", "acc", "outfit", "bg", "expr"];
   var L3_COLOR = { skin: "skin", hair: "hairColor" };   // де кольори обирають кружечками
   // Образ із бота (рядок номерів) або об'єкт → лише значення з каталогу; усе інше стає стандартним. Сирий текст у малюнок не йде.
   function l3look(v) {
     var o = {};
-    if (typeof v === "string") L3R.fields.forEach(function (f, i) { var val = f[1][parseInt(v.charAt(i), 36)]; if (val) o[f[0]] = val; });
+    if (typeof v === "string") { var ix = TTChar.codeIdx(v); L3R.fields.forEach(function (f, i) { var val = f[1][ix[i]]; if (val) o[f[0]] = val; }); }
     else if (v && typeof v === "object") L3R.fields.forEach(function (f) { if (f[1].indexOf(v[f[0]]) >= 0) o[f[0]] = v[f[0]]; });
     o = Object.assign({}, TTChar.DEFAULT, o);
     if (o.sex !== "m" && o.sex !== "f") o.sex = o.eyes === "f" ? "f" : "m";   // образ, збережений до появи статі: як раніше, за очима
@@ -4915,13 +5802,13 @@ body.tts .mt-demo { margin: 12px 16px 0; }
   var HAS_SEX = L3R.fields.some(function (f) { return f[0] === "sex"; });
   function char3(look) { return TTChar.render(look).replace("<svg ", '<svg preserveAspectRatio="xMidYMid slice" '); }
   function l3Item(field, value) { for (var i = 0; i < L3ITEMS.length; i++) if (L3ITEMS[i].field === field && L3ITEMS[i].value === value) return L3ITEMS[i]; return null; }
-  function l3Open(it) { return !it || !!(((D && D.o3) || 0) >> it.i & 1); }
+  function l3Open(it) { return !it || TTChar.bit(D && typeof D.o3x === "string" ? D.o3x : (D && D.o3) || 0, it.i); }   // маска довша за 32 біти — без «>>»
   function l3Same(a, b) { return L3R.fields.every(function (f) { return a[f[0]] === b[f[0]]; }); }
   var ROLE_KEYS = Object.keys(R.roles);
 
   // ---------- профіль гравця: один на всі ігри Time Town ----------
   // Дані приходять з посилання (?p= / startapp) або з бота (/api/profile), коли вікно відкрили як стіл.
-  var own = false, L = levelOf(0), current = FRAMES[0], SP = null, fromSpy = false, hasLook = false, LOOK = {}, LOOK3 = null, PHOTO = "", WAPI = [], earnedCount = 0;
+  var own = false, L = levelOf(0), current = FRAMES[0], SP = null, fromSpy = false, spyHidden = false, hasLook = false, LOOK = {}, LOOK3 = null, PHOTO = "", WAPI = [], earnedCount = 0;
   var state = { tab: "profile", open: "", gtab: "dossier", filter: "all", pick: "none", scope: "a", slot: "hat", wpick: "", wsub: "look", showChar: false, bioDraft: null, l3: null, l3cat: "face" };
   function earned(a) { return D ? (D.e >> a.i) & 1 : 0; }
   function spyEarned(a) { return SP ? (SP.e >> a.i) & 1 : 0; }
@@ -4937,6 +5824,11 @@ body.tts .mt-demo { margin: 12px 16px 0; }
     current = FRAMES.filter(function (f) { return f.key === D.r && frameOwned(f); })[0] || FRAMES[0];
     state.pick = current.key;
     fromSpy = D.go === "spy";   // вікно відкрили з бота Шпигуна
+    if (!fromSpy && !spyHidden) {   // Шпигун ще не вийшов (рішення 03.12): у Мафії — ні картки, ні досягнень, ні речей «за Шпигуна»
+      spyHidden = true; SPY = [];
+      WITEMS = WITEMS.filter(function (w) { return w.game !== "spy"; });
+      L3ITEMS = L3ITEMS.filter(function (w) { return w.game !== "spy"; });
+    }
     SP = D.sp ? { x: D.sp[0], games: D.sp[1], wins: D.sp[2], spy_games: D.sp[3], spy_wins: D.sp[4],
                   guessed: D.sp[5], hunted: D.sp[6], e: D.sp[7] } : null;
     hasLook = !!(D.lk && D.lk.length) || !!D.l3 || demo;
@@ -5246,6 +6138,7 @@ body.tts .mt-demo { margin: 12px 16px 0; }
     // Discord: підписаний ключ гравця приходить у частині адреси після «#» (на сервер GitHub вона не потрапляє)
     var dk = DK;
     var S = null, pick = null, mode = null, busy = false, lastFetch = 0, toastTimer = null, netError = "";
+    var lastSpot = "";
     var peek = false, panel = "act", lastTurn = "", lastEv = -1, lastMine = -1, lastStage = "", lastChat = -1;
     var splash = null, splashTimer = null, confirmHidden = false, lastCand = 0, sending = false, firstFeed = true;
     var evMark = 0, mineMark = 0, seenGid = "";
@@ -5365,6 +6258,7 @@ body.tts .mt-demo { margin: 12px 16px 0; }
       var aliveNow = {};
       S.seats.forEach(function (x) { aliveNow[x.id] = x.alive; });
       if (prevAlive) S.seats.forEach(function (x) { if (!x.alive && prevAlive[x.id]) dying.push({ id: x.id, lynch: /vote|confirm/.test(prevStage) }); });
+      if (dying.some(function (d) { return d.lynch; })) sfx("gavel");
       prevAlive = aliveNow;
       lobbyDiff();
       var A = S.act, turn = A && !A.done ? A.kind + "|" + S.stage + "|" + S.day : "";
@@ -5394,6 +6288,9 @@ body.tts .mt-demo { margin: 12px 16px 0; }
       }
       lastChat = chatNewest;
       if (S.candidate !== lastCand) { confirmHidden = false; lastCand = S.candidate || 0; }
+      var sk = S.spot ? S.spot.id + "|" + S.spot.kind + "|" + S.day : "", meNow = S.seats.filter(function (x) { return x.me; })[0];
+      if (sk !== lastSpot && S.spot && meNow && S.spot.next && S.spot.next[0] === meNow.id) { buzz("event"); toast("⏳ Ти наступний — готуйся"); }
+      lastSpot = sk;
       if (prevStage && S.stage !== prevStage) phaseSplash(prevStage);
       if (S.stage === "night" && prevStage !== "night") { evMark = newest; mineMark = mineNewest; }
       if (S.stage !== prevStage) setColors();
@@ -5574,6 +6471,9 @@ body.tts .mt-demo { margin: 12px 16px 0; }
         sp = { title: "День " + S.day, sub: ev.length ? "" : "Підсумок ночі — у стрічці", lines: ev.map(function (e) { return e.t; }), mine: mine.map(function (e) { return e.t; }) };
       } else if (st === "vote") sp = { title: "Голосування", sub: "Обери, кого винести з гри", small: true, fx: "vote" };
       else if (st === "finished") sp = { title: S.won ? "Перемога!" : "Гру завершено", sub: S.result || "", small: true, fx: S.won ? "win" : "lose" };
+      else if (st === "confirm") { var cd = seatById(S.candidate); sp = { title: "Суд", sub: cd ? cd.name + " — під ліхтарем" : "Місто вирішує долю", small: true, fx: "trial", ico: "⚖️" }; }
+      else if (st === "kamikaze") sp = { title: "Камікадзе", sub: "Він не піде сам…", small: true, fx: "kami", ico: "💥" };
+      sfxStage(st, prev);
       if (!sp) return;
       splash = sp;
       clearTimeout(splashTimer);
@@ -5641,6 +6541,8 @@ body.tts .mt-demo { margin: 12px 16px 0; }
         arc.setAttribute("stroke-dasharray", (len * frac).toFixed(1) + " " + len.toFixed(1));
         arc.classList.toggle("low", left <= 10);
       });
+      root.querySelectorAll(".js-spl").forEach(function (x) { x.textContent = Math.ceil(spotLeft()); });
+      if (SFX && left > 0 && left <= 5 && /vote|confirm|kamikaze/.test(S.stage) && SFX.last !== left) { SFX.last = left; sfx("tick"); }
     }
     function face(st) {
       if (st.look3 && HAS3) return char3(l3look(st.look3)) + (st.alive ? "" : '<span class="x">✕</span>');
@@ -5820,7 +6722,7 @@ body.tts .mt-demo { margin: 12px 16px 0; }
     function drawHead(fin) {
       if (S.stage === "lobby") {
         return put("tHead", ring(46, '<b class="js-time">' + clockText(leftNow()) + '</b>') +
-          '<div class="t2-ttl"><div class="t2-kick">' + (leftNow() ? "⏳ Йде набір" : "⏳ Починаємо…") + (S.voice ? ' <span>🎙 голосова гра</span>' : "") + '</div>' +
+          '<div class="t2-ttl"><div class="t2-kick">' + (leftNow() ? "⏳ Йде набір" : "⏳ Починаємо…") + (S.voice || S.rtc ? ' <span>🎙 голосова гра</span>' : "") + '</div>' +
           '<div class="t2-stage one">' + escT(S.chat || "Гра") + '</div>' +
           '<div class="t2-sub">Гравців ' + S.seats.length + ' з ' + (+S.max || 0) + ', для старту треба ' + (+S.min || 0) + '</div></div>' + fsBtn());
       }
@@ -5837,13 +6739,18 @@ body.tts .mt-demo { margin: 12px 16px 0; }
       var top = 0;
       Object.keys(tally).forEach(function (k) { if (tally[k] > top) top = tally[k]; });
       if (prevTally && !fin) Object.keys(tally).forEach(function (k) { if (tally[k] > (prevTally[k] || 0)) votePop[k] = 1; });
+      var meS = S.seats.filter(function (x) { return x.me; })[0];
+      if (meS && votePop[meS.id] && meS.alive) { buzz("turn"); toast("🎯 Проти тебе вже " + tally[meS.id]); }
+      var spot = !fin && S.spot && seatById(S.spot.id) ? S.spot : null;
+      var spotNext = spot && spot.next && spot.next.length ? spot.next[0] : 0;
       prevTally = /vote|confirm/.test(S.stage) ? tally : null;
-      var h = '<div class="t2-grid">';
+      var h = '<div class="t2-grid' + (spot ? " spotlit" : "") + '">';
       S.seats.forEach(function (st) {
         var can = targets.indexOf(st.id) >= 0;
         var hot = !fin && st.alive && top >= 2 && tally[st.id] === top;   // на кого зараз найбільше голосів
         var cls = "t2-seat" + (st.alive ? "" : " dead") + (st.me ? " me" : "") + (st.ally ? " ally" : "") + (st.won ? " won" : "") +
-          (st.talk ? " talk" : "") + (pick === st.id ? " pick" : "") + (can ? " can" : "") + (st.look || st.look3 ? " has-look" : "") + (hot ? " hot" : "");
+          (st.talk ? " talk" : "") + (pick === st.id ? " pick" : "") + (can ? " can" : "") + (st.look || st.look3 ? " has-look" : "") + (hot ? " hot" : "") +
+          (spot && spot.id === st.id ? " spot" : "") + (spotNext === st.id ? " nextup" : "") + (st.me && st.alive && !fin && tally[st.id] && /vote|confirm/.test(S.stage) ? " aimed" : "");
         var sub = (!st.alive || fin) && st.role ? '<span class="rl">' + escT(st.role) + '</span>' :
           st.known ? '<span class="rl kn" title="Результат твоєї перевірки">🔍 ' + escT(st.known) + '</span>' :
           st.ally ? '<span class="rl al">свій</span>' : st.id === S.host ? '<span class="rl host">засновник</span>' : "";
@@ -5855,7 +6762,10 @@ body.tts .mt-demo { margin: 12px 16px 0; }
           (st.mic === undefined || !st.alive ? "" : '<span class="mic' + (st.mic ? " on" : "") + '" title="' + (st.mic ? "Може говорити" : "Мікрофон вимкнено") + '">' + (st.mic ? MIC_ON : MIC_OFF) + '</span>') +
           (st.talk ? '<span class="say" aria-hidden="true"><i></i><i></i><i></i></span>' : "") +
           (tally[st.id] ? '<span class="votes">' + tally[st.id] + '</span>' : "") + noteBadge(st.id) +
-          '<span class="nm">' + escT(st.name) + '</span>' + sub + '</button>';
+          '<span class="nm">' + escT(st.name) + '</span>' + sub +
+          (spot && spot.id === st.id ? '<span class="spl">' + (spot.kind === "defense" ? "⚖️ Захист" : spot.kind === "turn" ? "🎙 Слово" : "🕯 Останнє слово") +
+            (spot.left > 0 ? ' · <span class="js-spl">' + Math.ceil(spotLeft()) + '</span> с' : "") + '</span>' :
+            spotNext === st.id ? '<span class="spl nx">далі</span>' : "") + '</button>';
       });
       put("tSeats", h + '</div>');
       if (!reduced) dying.forEach(function (d) {
@@ -5930,9 +6840,10 @@ body.tts .mt-demo { margin: 12px 16px 0; }
       else if (night && !chatOpen) status = '<div class="t2-state night">🌙 <div><b>Місто спить</b><span>Уночі чат закрито — чекай ранку</span></div></div>';
       else if (!chatOpen) status = '<div class="t2-state">🤐 <div><b>Зараз тобі писати не можна</b><span>Слухай інших і стеж за стрічкою</span></div></div>';
       put("tStatus", status);
-      // Голосова гра: чи можна тобі зараз говорити. Мікрофон вмикається в самому Telegram — кнопка веде до голосового чату.
+      // Стара голосова гра через голосовий чат Telegram: чи можна говорити й кнопка туди.
+      // Коли за столом свій голос (S.rtc), рядок не потрібен — мікрофон і його стан у панелі голосу стола.
       var vc = "";
-      if (!fin && S.voice && meSeat.id) {
+      if (!fin && S.voice && !S.rtc && meSeat.id) {
         var canTalk = meSeat.alive && meSeat.mic;
         vc = '<div class="vc-row"><span class="vc-state' + (canTalk ? " on" : "") + '">' +
           (!meSeat.alive ? (fem ? "💀 Ти вибула: слухай мовчки" : "💀 Ти вибув: слухай мовчки") : canTalk ? "🎙 Тобі можна говорити" : "🔇 Зараз говорити не можна") + '</span>' +
@@ -5963,7 +6874,7 @@ body.tts .mt-demo { margin: 12px 16px 0; }
       if (A && A.kind !== "night") return hint('Зараз голосування — <button class="linkbtn" data-panel="vote">відкрий «Голос»</button>');
       if (S.role && !S.role.alive) return hint("Ти вже не ходиш — дивись, чим скінчиться.");
       if (night) return hint("🌙 Цієї ночі в тебе немає дії. Чекай ранку.");
-      if (S.stage === "discussion" || S.stage === "morning") return hint("☀️ Обговорення: переконуй у чаті. Голосування — згодом.");
+      if (S.stage === "discussion" || S.stage === "morning") return hint(S.rtc ? "☀️ Обговорення: говоріть за столом. Голосування — згодом." : "☀️ Обговорення: переконуй у чаті. Голосування — згодом.");
       return hint("Зараз твого ходу немає.");
     }
     function votePanel(A) {
@@ -6009,6 +6920,7 @@ body.tts .mt-demo { margin: 12px 16px 0; }
         return put("tOver", '<button class="t2-splash' + (sp.night ? " night" : sp.small ? "" : " day") + (sp.small ? " small" : "") + (sp.fx ? " fx-" + sp.fx : "") + '" id="splash" aria-label="Закрити заставку">' +
           '<span class="sp-sky" aria-hidden="true"></span>' + (sp.small ? "" : '<span class="sp-rays" aria-hidden="true"></span><span class="sp-city" aria-hidden="true">' + citySVG() + '</span>') +
           (sp.fx === "win" ? confetti() : "") + (sp.fx === "vote" ? '<span class="sp-ballot" aria-hidden="true"><i></i><b></b></span>' : "") +
+          (sp.ico ? '<span class="sp-ico" aria-hidden="true">' + sp.ico + '</span>' : "") +
           '<span class="orb" aria-hidden="true"></span>' +
           '<span class="ttl">' + escT(sp.title) + '</span>' + (sp.sub ? '<span class="sub">' + escT(sp.sub) + '</span>' : "") +
           (sp.lines && sp.lines.length ? '<span class="lst"><span class="lh">Цієї ночі</span>' + sp.lines.map(function (t) { return '<span class="li">' + escT(t) + '</span>'; }).join("") + '</span>' : "") +
@@ -6027,7 +6939,7 @@ body.tts .mt-demo { margin: 12px 16px 0; }
           '<div class="q">' + (isMe ? "Місто вирішує твою долю" : 'Винести <b>' + escT(c.name) + '</b> з гри?') + '</div>' +
           '<div class="yn"><button class="yes' + (mineV === true ? " on" : "") + '" data-confirm="1"' + (canVote ? "" : " disabled") + '><span>👍 За</span><b>' + S.confirm.yes + '</b></button>' +
           '<button class="no' + (mineV === false ? " on" : "") + '" data-confirm="0"' + (canVote ? "" : " disabled") + '><span>✋ Проти</span><b>' + S.confirm.no + '</b></button></div>' +
-          '<div class="t2-sub2">' + (isMe ? "Переконай місто в чаті, поки йде відлік" : canVote ? "Зроби вибір до кінця відліку — його можна змінити" : "Ти не голосуєш у цьому колі") + '</div>' +
+          '<div class="t2-sub2">' + (isMe ? (S.rtc ? "Твій захист: переконай місто вголос, поки йде відлік" : "Переконай місто в чаті, поки йде відлік") : canVote ? "Зроби вибір до кінця відліку — його можна змінити" : "Ти не голосуєш у цьому колі") + '</div>' +
           '<button class="linkbtn" id="hideConfirm">Згорнути</button></div></div>');
       }
       put("tOver", "");
@@ -6094,13 +7006,23 @@ body.tts .mt-demo { margin: 12px 16px 0; }
       V.gen++;
       var room = V.room; V.room = null; V.mt = null;
       rtcClose(room);
+      if (next !== "joining" && SFX) ambStop();   // перехід між кімнатами — фон лишається
       if (V.box) V.box.innerHTML = "";
       clearInterval(V.demoTimer);
       V.state = next || "off"; V.mic = false; V.noMic = false; V.busy = false; V.fixing = false; V.note = ""; V.speakers = {}; V.n = 0; V.sound = true;
       rtcWake(false);
       rtcMark(); drawVoice();
     }
-    function rtcCount() { var room = V.room; V.n = room && room.remoteParticipants ? room.remoteParticipants.size + 1 : 0; drawVoice(); }
+    // Хто в голосі й чи ввімкнув мікрофон: позначки на картках (🎧 слухає / 🎙 мікрофон увімкнено).
+    function rtcCount() {
+      var room = V.room, pres = {};
+      V.n = room && room.remoteParticipants ? room.remoteParticipants.size + 1 : 0;
+      if (room && room.remoteParticipants) room.remoteParticipants.forEach(function (p) { pres[p.identity] = p.isMicrophoneEnabled ? 2 : 1; });
+      var me = ((S && S.seats) || []).filter(function (x) { return x.me; })[0];
+      if (room && me) pres[me.id] = V.mic ? 2 : 1;
+      V.pres = pres;
+      rtcMark(); drawVoice();
+    }
     async function rtcConnect(my) {
       var LK;
       try { LK = await rtcLib(); } catch (e) { throw rtcSay("Не вдалося завантажити голос — перевір інтернет і спробуй ще раз"); }
@@ -6111,7 +7033,7 @@ body.tts .mt-demo { margin: 12px 16px 0; }
       var room = new LK.Room({ adaptiveStream: false, dynacast: false, audioCaptureDefaults: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
       var E = LK.RoomEvent, joined = false;
       function mine() { return V.room === room; }
-      room.on(E.TrackSubscribed, function (track) { if (mine() && track.kind === "audio") rtcBox().appendChild(track.attach()); });
+      room.on(E.TrackSubscribed, function (track) { if (mine() && track.kind === "audio") { rtcBox().appendChild(track.attach()); rtcDuck(); } });
       room.on(E.TrackUnsubscribed, function (track) { try { track.detach().forEach(function (a) { a.remove(); }); } catch (e) {} });
       room.on(E.ActiveSpeakersChanged, function (list) {   // sub у пропуску — id гравця, він же id місця за столом
         if (!mine()) return;
@@ -6119,6 +7041,9 @@ body.tts .mt-demo { margin: 12px 16px 0; }
         V.speakers = m; rtcMark();
       });
       room.on(E.ParticipantConnected, function () { if (mine()) rtcCount(); });
+      [E.TrackMuted, E.TrackUnmuted, E.TrackPublished, E.TrackUnpublished, E.LocalTrackPublished, E.LocalTrackUnpublished].forEach(function (ev) {
+        if (ev) room.on(ev, function () { if (mine()) rtcCount(); });
+      });
       room.on(E.ParticipantDisconnected, function () { if (mine()) rtcCount(); });
       room.on(E.AudioPlaybackStatusChanged, function () { if (mine()) { V.sound = !!room.canPlaybackAudio; drawVoice(); } });
       room.on(E.Reconnecting, function () { if (mine()) { V.note = "Відновлюю зв’язок…"; drawVoice(); } });
@@ -6179,6 +7104,7 @@ body.tts .mt-demo { margin: 12px 16px 0; }
         }
         V.state = "on"; V.mic = false;
         rtcWake(true);
+        if (S && S.stage === "night") ambStart();
         if (move) { roomFx(V.rk); toast((S && S.rtcNote) || (V.rk === "solo" ? "🌙 Ніч — у голосі тиша до ранку" : "☀️ Знову за спільним столом")); }
         else toast(!rtcTalk() ? "🎧 Ти в голосі. " + ((S && S.rtcWhy) || "Поки лише слухаєш") : V.noMic ? "Мікрофон не дали — поки що лише слухаєш" : "🎧 Ти в голосі. Натисни 🎙, щоб говорити");
       } catch (e) {
@@ -6263,7 +7189,7 @@ body.tts .mt-demo { margin: 12px 16px 0; }
     function rtcWatch() {
       if (rtcDemo && S && S.rtcDemo && !V.demoSet) {   // перегляд без бота: одразу показати потрібний стан (&rtc=on|lost|moved)
         V.demoSet = true;
-        if (S.rtcDemo === "on") { V.state = "on"; V.mic = true; rtcDemoTalk(); }
+        if (S.rtcDemo === "on") { V.state = "on"; V.mic = true; V.pres = { 101: 2, 102: 1, 104: 2, 105: 1 }; rtcDemoTalk(); }
         else if (S.rtcDemo === "lost" || S.rtcDemo === "moved") V.state = S.rtcDemo;
       }
       narrWatch();
@@ -6281,10 +7207,28 @@ body.tts .mt-demo { margin: 12px 16px 0; }
         if (!can) {   // мікрофон вимкнути (сервер голосу теж забере право)
           if (V.mic || V.noMic) { V.mic = false; V.noMic = false; if (!rtcDemo) rtcMic(false); }
           toast(S.rtcWhy || "🤐 Зараз лише слухаєш");
-        } else toast("🎙 Можна говорити — натисни мікрофон");
+        } else rtcTurn();
         drawVoice();
       }
       V.could = V.state === "on" ? can : undefined;
+    }
+    // Тобі дали слово: помітно — вібрація, тост із причиною й пульс на кнопці мікрофона кілька секунд.
+    // Черга слова: моє слово зараз (не суд) — кнопка «Завершити» віддає його наступному.
+    function myFloor() {
+      var me = ((S && S.seats) || []).filter(function (x) { return x.me; })[0];
+      return !!(S && S.spot && me && S.spot.id === me.id && S.spot.kind !== "defense");
+    }
+    function spotLeft() { return S && S.spot ? Math.max(0, (S.spot.left || 0) - (Date.now() - lastFetch) / 1000) : 0; }
+    function passBtn() { return myFloor() ? '<button class="btn primary rv-pass" id="rvPass">✅ Завершити</button>' : ""; }
+    function rtcTurn() {
+      var me = ((S && S.seats) || []).filter(function (x) { return x.me; })[0] || {};
+      var t = S && S.stage === "confirm" ? "⚖️ Твій захист — натисни мікрофон і переконай місто" :
+        myFloor() && S.spot.kind === "turn" ? "🎙 Твоє слово — " + Math.ceil(spotLeft()) + " с. Закінчив — «✅ Завершити»" :
+        me.alive === false ? "🕯 Твоє останнє слово — натисни мікрофон" : "🎙 Можна говорити — натисни мікрофон";
+      toast(t);
+      buzz("turn");
+      V.pulseTill = Date.now() + 6000;
+      setTimeout(drawVoice, 6100);
     }
     // Ніч / ранок: бот веде в іншу кімнату (таємна кімната мафії чи поліції, уночі сам, удень — спільний стіл).
     // Пропуск бот дає не частіше ніж раз на 3 с — тож кілька спроб.
@@ -6324,7 +7268,70 @@ body.tts .mt-demo { margin: 12px 16px 0; }
       setTimeout(function () { d.remove(); }, 2000);
     }
     window.__roomFx = roomFx;   // для перевірки вигляду
+    // Звуки гри (лише тим, хто в голосі; вимикач 🔔 у панелі голосу): дзвін голосування, молоток вироку,
+    // цокання останніх секунд, тихий нічний фон. Синтез у самому вікні — без файлів і без затримки.
+    var SFX = { on: true, ctx: null, amb: null, last: -1 };
+    try { SFX.on = localStorage.getItem("tt_sfx") !== "0"; } catch (e) {}
+    function voiceOf() {
+      var tot = ((S && S.seats) || []).filter(function (x) { return x.alive !== false; }).length;
+      return tot > V.n ? " з " + tot : "";
+    }
+    function sfxCtx() {
+      try {
+        if (!SFX.ctx) { var C = window.AudioContext || window.webkitAudioContext; if (!C) return null; SFX.ctx = new C(); }
+        if (SFX.ctx.state === "suspended") SFX.ctx.resume();
+        return SFX.ctx;
+      } catch (e) { return null; }
+    }
+    function sfxTone(c, t0, f, dur, vol, type) {
+      var o = c.createOscillator(), g = c.createGain();
+      o.type = type || "sine"; o.frequency.setValueAtTime(f, t0);
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + dur + 0.05);
+    }
+    function sfxNoise(c, t0, dur, vol, freq) {
+      var n = Math.floor(c.sampleRate * dur), buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
+      for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+      var s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+      s.buffer = buf; f.type = "lowpass"; f.frequency.value = freq; g.gain.value = vol;
+      s.connect(f); f.connect(g); g.connect(c.destination); s.start(t0);
+    }
+    function sfx(kind) {
+      if (!SFX.on || V.state !== "on" || rtcDemo) return;
+      var c = sfxCtx(); if (!c) return;
+      var t = c.currentTime + 0.02;
+      try {
+        if (kind === "bell") { [[660, 1.6, .12], [990, 1.1, .06], [1320, .7, .035]].forEach(function (p) { sfxTone(c, t, p[0], p[1], p[2]); }); }
+        else if (kind === "gavel") { [0, 0.32].forEach(function (d) { sfxTone(c, t + d, 110, .22, .32); sfxNoise(c, t + d, .09, .5, 1400); }); }
+        else if (kind === "tick") sfxTone(c, t, 1250, .05, .05, "square");
+        else if (kind === "dawn") { [523, 659, 784].forEach(function (f, i) { sfxTone(c, t + i * .12, f, 1.2, .05); }); }
+      } catch (e) {}
+    }
+    function ambStart() {
+      if (SFX.amb || !SFX.on || V.state !== "on" || rtcDemo) return;
+      var c = sfxCtx(); if (!c) return;
+      try {   // тихий нічний вітер: «коричневий» шум крізь фільтр, плавно наростає
+        var n = c.sampleRate * 4, buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0), last = 0;
+        for (var i = 0; i < n; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.5; }
+        var s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+        s.buffer = buf; s.loop = true; f.type = "lowpass"; f.frequency.value = 420;
+        g.gain.setValueAtTime(0.0001, c.currentTime); g.gain.exponentialRampToValueAtTime(0.05, c.currentTime + 2.5);
+        s.connect(f); f.connect(g); g.connect(c.destination); s.start();
+        SFX.amb = { s: s, g: g };
+      } catch (e) {}
+    }
+    function ambStop() {
+      var a = SFX.amb, c = SFX.ctx; SFX.amb = null;
+      if (!a || !c) return;
+      try { a.g.gain.cancelScheduledValues(c.currentTime); a.g.gain.setValueAtTime(a.g.gain.value, c.currentTime); a.g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 1.5); a.s.stop(c.currentTime + 1.6); } catch (e) {}
+    }
+    function sfxStage(st, prev) {
+      if (st === "night") ambStart(); else ambStop();
+      if (st === "vote") sfx("bell");
+      else if (prev === "night" && (st === "morning" || st === "discussion")) sfx("dawn");
+    }
     function narrUnlock() {
+      sfxCtx();   // той самий дотик «Увійти в голос» розблоковує й звуки гри
       if (V.narrA || rtcDemo) return;
       try {
         V.narrA = new Audio();
@@ -6332,30 +7339,60 @@ body.tts .mt-demo { margin: 12px 16px 0; }
         var q = V.narrA.play(); if (q && q.catch) q.catch(function () {});
       } catch (e) {}
     }
+    // Фрази йдуть чергою (страта й одразу кінець гри — обидві): id — мітка часу, тож після перезапуску бота
+    // старі номери не плутаються. Поки вікно переходить між кімнатами голосу, фразу не позначаємо зіграною —
+    // заграє, щойно голос повернеться (бот тримає її 40 с).
     function narrWatch() {
       if (!S) return;
-      var n = S.narr, k = n ? (S.gid || "") + ":" + n.n : "";
-      if (V.narrK === null) { V.narrK = k; return; }   // давню фразу при відкритті вікна не граємо
-      if (!n || k === V.narrK) return;
-      V.narrK = k;
-      if (V.state !== "on" || !V.narrA || !/^[a-z_0-9]+\.mp3$/.test(n.f)) return;
+      var n = S.narr, q = n ? (n.q || [{ id: n.n, f: n.f }]) : [], top = 0;
+      q.forEach(function (x) { if (x.id > top) top = x.id; });
+      if (V.narrK === null) { V.narrK = top; return; }   // давню фразу при відкритті вікна не граємо
+      if (top <= V.narrK) return;
+      if (V.state === "joining" || V.moving) return;      // перехід між кімнатами — дочекаємось
+      var fresh = q.filter(function (x) { return x.id > V.narrK && /^[a-z_0-9]+\.mp3$/.test(x.f); });
+      V.narrK = top;
+      if (V.state !== "on" || !V.narrA) return;
+      V.narrQ = (V.narrQ || []).concat(fresh).slice(-3);
+      narrNext();
+    }
+    function narrNext() {
+      if (V.narrBusy && Date.now() - V.narrT < 20000) return;
+      var x = (V.narrQ || []).shift();
+      if (!x) { V.narrBusy = false; return; }
       try {
-        if (!V.narrA.__hooked) {   // поки грає фраза — у панелі голосу «🎙 Ведучий» з еквалайзером
+        if (!V.narrA.__hooked) {   // поки грає фраза — у панелі голосу «🎙 Ведучий» з еквалайзером, гравці тихіші
           V.narrA.__hooked = true;
-          var on = function () { if (!V.narrOn) { V.narrOn = true; drawVoice(); } };
-          var off = function () { if (V.narrOn) { V.narrOn = false; drawVoice(); } };
+          var on = function () { if (!V.narrOn) { V.narrOn = true; rtcDuck(); drawVoice(); } };
+          var off = function () { if (V.narrOn) { V.narrOn = false; rtcDuck(); drawVoice(); } };
+          var done = function () { V.narrBusy = false; setTimeout(narrNext, 350); };
           V.narrA.addEventListener("playing", on);
           ["ended", "pause", "error", "emptied"].forEach(function (e) { V.narrA.addEventListener(e, off); });
+          ["ended", "error"].forEach(function (e) { V.narrA.addEventListener(e, done); });
         }
-        V.narrA.src = api.replace(/\/$/, "") + "/voice/" + n.f;
-        var q = V.narrA.play(); if (q && q.catch) q.catch(function () {});
+        V.narrBusy = true; V.narrT = Date.now();
+        V.narrA.src = api.replace(/\/$/, "") + "/voice/" + x.f;
+        var p = V.narrA.play(); if (p && p.catch) p.catch(function () { V.narrBusy = false; });
+      } catch (e) { V.narrBusy = false; }
+    }
+    // Гравців приглушуємо, поки говорить ведучий (на iPhone гучність елемента не змінюється — там без змін).
+    function rtcDuck() {
+      try {
+        var list = rtcBox().querySelectorAll("audio");
+        for (var i = 0; i < list.length; i++) list[i].volume = V.narrOn ? 0.3 : 1;
       } catch (e) {}
     }
     // Кільце на картці того, хто говорить. Класи ставимо прямо на картки: стіл через це не перемальовується.
     function rtcMark() {
       [el.tSeats, el.tLobby].forEach(function (box) {
         var list = box.querySelectorAll("[data-seat]");
-        for (var i = 0; i < list.length; i++) list[i].classList.toggle("rtalk", !!V.speakers[list[i].dataset.seat]);
+        for (var i = 0; i < list.length; i++) {
+          var b = list[i], vp = b.querySelector(".vp"),
+            p = V.state !== "on" ? 0 : b.classList.contains("me") ? (V.mic ? 2 : 1) : (V.pres || {})[b.dataset.seat];
+          b.classList.toggle("rtalk", !!V.speakers[b.dataset.seat]);
+          if (!p) { if (vp) vp.remove(); continue; }
+          if (!vp) { vp = document.createElement("span"); vp.className = "vp"; vp.setAttribute("aria-hidden", "true"); b.appendChild(vp); }
+          vp.textContent = p === 2 ? "🎙" : "🎧"; vp.classList.toggle("off", p !== 2);
+        }
       });
     }
     function drawVoice() {
@@ -6369,12 +7406,14 @@ body.tts .mt-demo { margin: 12px 16px 0; }
         h = (V.rk && room && room.chip ? '<span class="rv-room" title="' + escT(room.t) + '"><span aria-hidden="true">' + room.chip[0] + '</span><span class="lb">' + room.chip[1] + '</span></span>' : "") +
           (V.narrOn ? '<span class="rv-host" role="status"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="lb">Ведучий</span></span>' : "") +
           (!rtcTalk() ? '<span class="rv-note">' + escT((S && S.rtcWhy) || "💀 Лише слухаєш") + '</span>' :
-          '<button class="rv-mic' + (V.mic ? " on" : "") + '" id="rvMic" aria-pressed="' + V.mic + '"' + (V.busy || V.fixing ? " disabled" : "") + '>' +
+          '<button class="rv-mic' + (V.mic ? " on" : !V.mic && V.pulseTill > Date.now() ? " turn" : "") + '" id="rvMic" aria-pressed="' + V.mic + '"' + (V.busy || V.fixing ? " disabled" : "") + '>' +
           (V.noMic ? "🎙 Дозволити мікрофон" : V.mic ? "🎙 Говориш" : "🔇 Мікрофон вимкнено") + '</button>') +
+          passBtn() +
           (V.sound ? "" : '<button class="btn primary" id="rvSound">🔊 Увімкнути звук</button>') +
-          '<span class="rv-note">' + (V.note ? escT(V.note) : S && S.rtcNote ? escT(S.rtcNote) : V.n > 1 ? "У голосі " + V.n : V.n === 1 ? "Поки ти тут сам" : "") + '</span>' +
+          '<span class="rv-note">' + (V.note ? escT(V.note) : S && S.rtcNote ? escT(S.rtcNote) : V.n > 1 ? "У голосі " + V.n + voiceOf() : V.n === 1 ? "Поки ти тут сам" : "") + '</span>' +
+          (SFX ? '<button class="rv-x" id="rvSfx" aria-pressed="' + SFX.on + '" aria-label="' + (SFX.on ? "Вимкнути звуки гри" : "Увімкнути звуки гри") + '">' + (SFX.on ? "🔔" : "🔕") + '</button>' : "") +
           '<button class="rv-x" id="rvLeave" aria-label="Вийти з голосу">Вийти</button>';
-      } else h = '<button class="btn" id="rvJoin">🎧 Увійти в голос</button><span class="rv-note">Говори просто за столом</span>';
+      } else h = '<button class="btn" id="rvJoin">🎧 Увійти в голос</button>' + passBtn() + '<span class="rv-note">Говори просто за столом</span>';
       put("tVoice", '<div class="rv"' + (V.state === "on" && V.rk ? ' data-room="' + escT(V.rk) + '"' : "") + '>' + h + '</div>');
     }
     // Перегляд без бота (&rtc=1): з'єднання немає, лише вигляд — вхід, вмикач і кільце мовця по черзі.
@@ -6396,6 +7435,7 @@ body.tts .mt-demo { margin: 12px 16px 0; }
       setTimeout(function () {
         if (my !== V.gen) return;
         V.state = "on"; V.mic = false;
+        V.pres = { 101: 2, 102: 1, 104: 2, 105: 1 };   // демо: хто в голосі й з мікрофоном
         toast("🎧 Ти в голосі. Натисни 🎙, щоб говорити");
         rtcDemoTalk();
       }, 700);
@@ -6462,6 +7502,13 @@ body.tts .mt-demo { margin: 12px 16px 0; }
       if (b.id === "rvJoin" || b.id === "rvFix" || b.id === "rvBack") return rtcJoin();
       if (b.id === "rvMic") return rtcToggle();
       if (b.id === "rvLeave") { rtcDrop("off"); return toast("Ти більше не в голосі"); }
+      if (b.id === "rvPass") { if (!busy) act({ kind: "floor" }); return; }
+      if (b.id === "rvSfx") {
+        SFX.on = !SFX.on;
+        try { localStorage.setItem("tt_sfx", SFX.on ? "1" : "0"); } catch (e) {}
+        if (!SFX.on) ambStop(); else { sfxCtx(); if (S && S.stage === "night") ambStart(); }
+        drawVoice(); return toast(SFX.on ? "🔔 Звуки гри увімкнено" : "🔕 Звуки гри вимкнено");
+      }
       if (b.id === "rvSound") { rtcSound(); return; }
       if (b.id === "tFs") return fsToggle();
       if (b.id === "splash") { splash = null; clearTimeout(splashTimer); return drawOver(); }
@@ -6593,7 +7640,7 @@ body.tts .mt-demo { margin: 12px 16px 0; }
     if (meLeft) h += meCard();
     if (wide) h += '</div><div class="pw-r">';
     h += '<div class="section"><div class="label big">Ігри</div><div class="games">' +
-      (fromSpy ? spyCard() + mafiaCard() : mafiaCard() + spyCard()) + '</div></div>';
+      (fromSpy ? spyCard() + mafiaCard() : mafiaCard() + (spyHidden ? "" : spyCard())) + '</div></div>';
     h += achSection(all, gotAll);
     if (!meLeft) h += meCard();
     if (!own) h += '<div class="lock-note">' + ICON_LOCK + '<div>Склад і баланс видно лише власнику профілю.</div></div>';
@@ -6612,7 +7659,7 @@ body.tts .mt-demo { margin: 12px 16px 0; }
         '<button class="btn primary" id="bioSave">Зберегти</button></div>' +
         '<div class="note">Один рядок до 140 символів, без посилань і @. Його бачать усі, кому ти покажеш профіль.</div>';
       if (demo || D.ht !== undefined) h += '<button class="me-sw" id="htToggle" role="switch" aria-checked="' + !!D.ht + '"><span><b>Ховати мене з топів</b>' +
-        '<small>Тебе не буде в /top Мафії та Шпигуна. Ігри, статистика й нагороди рахуються, як і раніше.</small></span><i class="sw' + (D.ht ? " on" : "") + '" aria-hidden="true"></i></button>';
+        '<small>Тебе не буде в /top. Ігри, статистика й нагороди рахуються, як і раніше.</small></span><i class="sw' + (D.ht ? " on" : "") + '" aria-hidden="true"></i></button>';
       else h += '<div class="note">Сховатися з топів чи повернутися: <b>/hidetop</b> у боті.</div>';
     } else h += '<div class="note" style="margin-top:0">Напиши про себе в боті: <b>/about твій текст</b> (до 140 символів, без посилань). Сховатися з топів чи повернутися: <b>/hidetop</b>.</div>';
     return h + '</div>' + (DK ? "" : '<button class="btn" id="howBtn" style="margin-top:10px;width:100%">❔ Як це працює?</button>') + '</div>';   // знайомство — про Telegram, у Discord його не показуємо
@@ -6647,7 +7694,7 @@ body.tts .mt-demo { margin: 12px 16px 0; }
       if (fav) h += '<div class="card row" style="margin-top:8px"><div style="font-size:28px">' + fav[0] + '</div><div>' +
         '<div class="cap">Улюблена роль</div><div style="font-weight:600;margin-top:2px">' + esc(fav[1]) + ', ' + D.f[1] + ' ' + plural(D.f[1], "гра", "гри", "ігор") + '</div></div></div>';
       if (!games) h += '<div class="note">Ще жодної гри. Почни: ' + (DK ? "/mafia start у каналі сервера." : "/game у групі з ботом Мафії.") + '</div>';
-      else if (D.kl !== undefined) h += '<div class="note">Вбивств — скільки гравців загинуло вночі від твоєї ролі: постріли Комісара, жертви Маньяка, а в мафії — вбивства всієї сім’ї.</div>';
+      else if (D.kl !== undefined) h += '<div class="note">Вбивств — скільки гравців загинуло вночі від твоєї ролі: постріли Комісара, жертви Маніяка, а в мафії — вбивства всієї сім’ї.</div>';
       return h;
     });
   }
@@ -6717,7 +7764,8 @@ body.tts .mt-demo { margin: 12px 16px 0; }
 
   // ---------- досягнення обох ігор ----------
   function achSection(all, gotAll) {
-    var filters = [["all", "Усі"], ["mafia", "🎭 Мафія"], ["spy", "🕵️ Шпигун"], ["done", "Отримані"], ["rare", "Рідкісні"]];
+    var filters = [["all", "Усі"], ["mafia", "🎭 Мафія"], ["spy", "🕵️ Шпигун"], ["done", "Отримані"], ["rare", "Рідкісні"]]
+      .filter(function (f) { return f[0] !== "spy" || !spyHidden; });
     var h = '<div class="section" id="achSec"><div class="sec-h"><div class="label big">Досягнення</div><span class="sec-n">' + gotAll + ' з ' + all.length + '</span></div>' +
       '<div class="bar" style="margin-bottom:14px"><div style="width:' + (all.length ? gotAll / all.length * 100 : 0) + '%"></div></div>' +
       '<div class="chips" role="tablist">' + filters.map(function (f) { return '<button class="chip' + (state.filter === f[0] ? " on" : "") + '" data-filter="' + f[0] + '" aria-pressed="' + (state.filter === f[0]) + '">' + f[1] + '</button>'; }).join("") + '</div>';
@@ -6818,7 +7866,7 @@ body.tts .mt-demo { margin: 12px 16px 0; }
     var sexRow = !HAS_SEX ? "" : '<div class="sexrow" role="group" aria-label="Стать"><span class="cap">Стать</span>' + [["m", "👨 Чоловік"], ["f", "👩 Жінка"]].map(function (x) {
       return '<button class="chip' + (draft.sex === x[0] ? " on" : "") + '" data-l3sex="' + x[0] + '" aria-pressed="' + (draft.sex === x[0]) + '">' + x[1] + '</button>';
     }).join("") + '</div>';
-    var note = '<div class="note">Стать, обличчя, тіло, шкіра, очі, зачіска, борода й вираз — безкоштовні. Капелюхи, аксесуари, одяг і тло купуються за спільні 💵 або відкриваються рівнем і досягненнями з Мафії та Шпигуна.</div>';
+    var note = '<div class="note">Стать, обличчя, тіло, шкіра, очі, зачіска, борода й вираз — безкоштовні. Капелюхи, аксесуари, одяг і тло купуються за спільні 💵 або відкриваються рівнем і досягненнями в іграх Time Town.</div>';
     var h;
     // На ПК усі розділи видно одразу (як і було в гардеробі), на телефоні — по одному, за чіпами.
     // На ПК розділи стоять поруч (сіткою колонок), щоб короткі розділи на 2–3 варіанти не лишали порожнечі праворуч.
@@ -6849,7 +7897,7 @@ body.tts .mt-demo { margin: 12px 16px 0; }
           '<div class="thumb">' + charSVG(look) + '</div><div class="n">' + esc(w.name) + '</div><div class="t" style="color:' + color + '">' + esc(wTag(w, false)) + '</div></button>';
       }).join("") + '</div>';
     }
-    var note = '<div class="note">Персонаж один на всі ігри Time Town. Речі відкриваються рівнем, досягненнями з Мафії й Шпигуна або купуються за спільні 💵.</div>';
+    var note = '<div class="note">Персонаж один на всі ігри Time Town. Речі відкриваються рівнем, досягненнями в іграх або купуються за спільні 💵.</div>';
     var h;
     if (wide) h = WR.slots.map(function (s) { return '<div class="section"><div class="label">' + esc(s[1]) + '</div>' + grid(s[0]) + '</div>'; }).join("") + note;
     else h = '<div class="chips slots" role="tablist">' + WR.slots.map(function (s) {
@@ -6885,10 +7933,10 @@ body.tts .mt-demo { margin: 12px 16px 0; }
     var maf = '<div><div class="label mt">Досвід у Мафії</div><div class="list">' +
       src.map(function (s) { return '<div class="li"><span' + (s[1] === "0" ? ' style="color:var(--muted)"' : "") + '>' + s[0] + '</span><b style="color:' + (s[1] === "0" ? "var(--muted)" : "var(--green)") + ';white-space:nowrap">' + s[1] + '</b></div>'; }).join("") +
       '</div></div>';
-    var spy = SPY_R.xp && SPY_R.xp.play ? '<div><div class="label mt">Досвід у Шпигуні</div><div class="list">' +
+    var spy = !spyHidden && SPY_R.xp && SPY_R.xp.play ? '<div><div class="label mt">Досвід у Шпигуні</div><div class="list">' +
         [["Зіграна гра", "+" + SPY_R.xp.play + " XP"], ["Перемога", "+" + SPY_R.xp.win + " XP"], ["Вгадав слово шпигуном", "+" + SPY_R.xp.guess + " XP"], ["Вистежив шпигуна", "+" + SPY_R.xp.hunt + " XP"]]
           .map(function (s) { return '<div class="li"><span>' + s[0] + '</span><b style="color:var(--green);white-space:nowrap">' + s[1] + '</b></div>'; }).join("") + '</div></div>' : "";
-    var note = '<div class="note">Рівень один на всі ігри Time Town: досвід з Мафії та Шпигуна складається. З рівня N на N+1 треба ' + R.levelStep + ' XP × N.</div>';
+    var note = '<div class="note">Рівень один на всі ігри Time Town: досвід з усіх ігор складається. З рівня N на N+1 треба ' + R.levelStep + ' XP × N.</div>';
     var ranks = '<div class="label mt">Звання</div>' +
       R.ranks.map(function (r, i) {
         var next = R.ranks[i + 1], me = L.level >= r[0] && (!next || L.level < next[0]);
@@ -6914,7 +7962,7 @@ body.tts .mt-demo { margin: 12px 16px 0; }
       (own && gameCtl ? (profErr ? esc(profErr) : "Завантажую твій баланс і склад…") :
         "Баланс і предмети видно лише власнику: відкрий свій профіль з бота (/profile).") + '</div></div>';
     var bal = '<div class="card balance"><div class="cap">На рахунку</div>' +
-      '<b>' + num(D.m) + ' 💵</b><div class="sub">Гроші спільні для Мафії й Шпигуна: заробляєш в одній грі — витрачаєш в іншій.</div></div>';
+      '<b>' + num(D.m) + ' 💵</b><div class="sub">Гроші спільні для всіх ігор Time Town: заробляєш в одній — витрачаєш в іншій.</div></div>';
     var canShop = own && !fromSpy && (demo || WAPI.length > 0);
     var items = '<div class="label big mt">Предмети</div><div class="sitems">' +
       SITEMS.map(function (it, i) {
@@ -7092,7 +8140,7 @@ body.tts .mt-demo { margin: 12px 16px 0; }
         wBusy = false;
         if (!res) { render(); return showToast("Немає зв’язку з ботом"); }
         if (res.l3) { D.l3 = res.l3; LOOK3 = l3look(res.l3); }
-        if (res.o3 !== undefined) D.o3 = res.o3;
+        if (res.o3 !== undefined) { D.o3 = res.o3; D.o3x = res.o3x; }
         if (res.m !== undefined) D.m = res.m;
         if (res.ok) {
           if (act3 === "save") state.l3 = null;
@@ -7101,7 +8149,7 @@ body.tts .mt-demo { margin: 12px 16px 0; }
         render(); showToast(res.text || (res.ok ? "Готово" : "Не вийшло"));
       }
       if (demo) {   // без бота: показуємо лише, як це виглядатиме
-        if (act3 === "buy" && it3) return l3Done({ ok: true, o3: (D.o3 || 0) | (1 << it3.i), m: (D.m || 0) - it3.n, text: "Демо: куплено лише на цьому екрані" });
+        if (act3 === "buy" && it3) return l3Done({ ok: true, o3: l3Open(it3) ? (D.o3 || 0) : (D.o3 || 0) + Math.pow(2, it3.i), m: (D.m || 0) - it3.n, text: "Демо: куплено лише на цьому екрані" });
         return l3Done({ ok: true, l3: draft3, text: "Демо: збережено лише на цьому екрані" });
       }
       if (!WAPI.length) return showToast("Немає зв’язку з ботом. Відкрий профіль кнопкою в особистих з ботом.");
@@ -7160,7 +8208,7 @@ body.tts .mt-demo { margin: 12px 16px 0; }
 
   // ---------- знайомство для новачка: чотири короткі екрани при першому відкритті ----------
   var ONB = [
-    { t: "Вітаємо в Time Town", d: "Це місто ігор у Telegram. Тут грають у Мафію та Шпигуна, а гаманець, рівень і персонаж у тебе одні на всі ігри.",
+    { t: "Вітаємо в Time Town", d: "Це місто ігор у Telegram. Тут можна зіграти в Мафію з друзями, а гаманець, рівень і персонаж у тебе одні на всі ігри.",
       art: function () { return sky(true) + '<div class="onb-masks"><span>🎭</span><span>🕵️</span></div>'; } },
     { t: "Як почати гру", d: "Додай бота в групу з друзями й напиши там <code>/game</code>. Тисни «Приєднатися» — роль прийде в особисті, а тут з’явиться живий стіл.",
       art: function () { return '<div class="onb-chat"><span class="cmd">/game</span><span>Набір відкрито! Хто з нами?</span><span class="go">🎭 Приєднатися</span></div>'; } },
