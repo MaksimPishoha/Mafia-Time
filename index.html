@@ -1956,7 +1956,9 @@ html[data-tt-season="winter"][data-tt-theme="light"], .tts.tts-winter.tts-light 
 /*TTPROFILE-CSS*//* Єдиний профіль Time Town (town-profile.js): Профіль / Гардероб / Склад. Усі класи — з префіксом ttp-, усі правила — всередині .ttp:
  * сторінки стола (body, html, її теги й класи) цей файл не зачіпає. Кольори — змінні --ttp-*: за замовчуванням
  * нічна палітра Time Town (як у вікні Мафії); стіл може перевизначити їх на .ttp або передати theme у модуль.
- * --ttp-bottom — скільки місця знизу зайняте меню стола (кнопка «Зберегти» й підказки стають над ним). */
+ * --ttp-bottom — скільки місця знизу зайняте меню стола (кнопка «Зберегти» й підказки стають над ним).
+ * --ttp-stick — відступ липкої кнопки «Зберегти» від низу блоку, що гортається; стіл ставить 0px, коли профіль
+ *   гортається у своєму блоці, який і так закінчується над меню (інакше кнопка зависає на висоту меню вище). */
 .ttp {
   /* кольори — з токенів ядра (tt-tokens.css: --bg, --card…, світла й зимова теми); число після коми — запас для
      сторінки без токенів (та сама нічна палітра). Стіл може перевизначити --ttp-* на .ttp. */
@@ -2085,7 +2087,7 @@ html[data-tt-season="winter"][data-tt-theme="light"], .tts.tts-winter.tts-light 
 .ttp-sws { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; padding: 2px 0 14px; }
 .ttp-csw { flex: none; width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 3px solid var(--ttp-line); cursor: pointer; }
 .ttp-csw.ttp-on { border-color: var(--ttp-bg); box-shadow: 0 0 0 3px var(--ttp-gold); }
-.ttp-bottom { position: sticky; bottom: var(--ttp-bottom, 0px); z-index: 5; padding: 12px 16px; background: var(--ttp-bg); border-top: 1px solid var(--ttp-line2); }
+.ttp-bottom { position: sticky; bottom: var(--ttp-stick, var(--ttp-bottom, 0px)); z-index: 5; padding: 12px 16px; background: var(--ttp-bg); border-top: 1px solid var(--ttp-line2); }
 .ttp-reset { width: 100%; min-height: 44px; margin-top: 4px; background: none; border: 0; color: var(--ttp-soft); font-size: 14px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 
 /* гардероб: рамки й рівні */
@@ -3627,8 +3629,10 @@ body.tts .mt-demo { margin: 12px 16px 0; }
     croc: {say: ["Кіт?", "Тигр!", "Це будинок?", "Ще підказку!", "Я знаю!", "Схоже на кота"]},
     gambit: {say: ["Все на червоне!", "Ще одну руку…", "Джекпот!", "Ставлю 50 💰", "Блекджек!", "Ну давай, сімка!"]}
   };
+  // малювалка: глобальна (Мафія вбудовує свою) або та, що в профілі ядра (Шпигун, Крокодил… — з 20.12 лише там)
+  function scChar() { return window.TTChar || (window.TTProfile && window.TTProfile.char) || null; }
   function scLook(o) {
-    var T = window.TTChar, l = {};
+    var T = scChar(), l = {};
     if (!T) return null;
     Object.keys(T.DEFAULT).forEach(function (k) { l[k] = T.DEFAULT[k]; });
     Object.keys(o || {}).forEach(function (k) {
@@ -3639,7 +3643,7 @@ body.tts .mt-demo { margin: 12px 16px 0; }
     return l;
   }
   function scPerson(i, x, y, cls, scene, me) {
-    var T = window.TTChar, look = scLook(me && i === 0 ? me : SC_LOOKS[i % SC_LOOKS.length]);
+    var T = scChar(), look = scLook(me && i === 0 ? me : SC_LOOKS[i % SC_LOOKS.length]);
     var face = T && look ? T.render(look) : '<b class="tts-sc-l">' + "АБВГДЕЖЗ".charAt(i % 8) + "</b>";
     var say = SCENES[scene].say[i % SCENES[scene].say.length];
     return '<span class="tts-sc-p ' + (cls || "") + '" style="left:' + x.toFixed(1) + "%;top:" + y.toFixed(1) + "%;--i:" + i +
